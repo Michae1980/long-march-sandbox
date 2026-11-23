@@ -581,3 +581,102 @@ body.edit-mode #editModeBtn {
   border-color: var(--red);
   color: #fff;
 }
+
+/* ---------- elevation profile chart ---------- */
+.elev-chart {
+  width: 100%;
+  height: 92px;
+  display: block;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+/* ---------- waypoint property popover (?edit=1) ---------- */
+.edit-popover {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 30;
+  width: 310px;
+  max-height: calc(100% - 86px);
+  overflow-y: auto;
+  padding: 11px 12px;
+  background: rgba(252, 249, 242, 0.97);
+  border: 1px solid rgba(184, 50, 39, 0.35);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(34, 44, 53, 0.22);
+  font-size: 12px;
+  color: var(--ink);
+}
+.edit-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--red);
+}
+.edit-pop-head button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 15px;
+  line-height: 1;
+}
+.edit-pop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.edit-pop-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.edit-pop-field label {
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+.edit-pop-field input,
+.edit-pop-field select,
+.edit-pop-field textarea {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11.5px;
+}
+.edit-pop-field textarea {
+  resize: vertical;
+  min-height: 46px;
+}
+.edit-pop-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.edit-pop-foot button {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 11.5px;
+}
+.edit-pop-foot button.primary {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.edit-pop-foot button.danger {
+  color: var(--red);
+  border-color: rgba(184, 50, 39, 0.35);
+  margin-left: auto;
+}

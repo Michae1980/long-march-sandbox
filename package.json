@@ -1,6 +1,6 @@
 {
   "name": "long-march-sandbox",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "description": "红军长征高精度地形与敌我态势动态沙盘（纯静态、零第三方前端框架、MIT 许可）",
@@ -9,6 +9,7 @@
     "serve": "node scripts/serve.mjs",
     "build:tiles": ".venv/bin/python scripts/build_tiles.py",
     "build:admin": ".venv/bin/python scripts/build_admin.py",
+    "sample:elev": ".venv/bin/python scripts/sample_elevation.py",
     "check": "node --check js/tile-engine.js js/tactical-layer.js js/editor.js js/app.js scripts/serve.mjs scripts/validate.mjs && node scripts/validate.mjs"
   }
 }

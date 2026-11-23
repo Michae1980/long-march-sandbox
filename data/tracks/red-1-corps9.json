@@ -1,0 +1,102 @@
+{
+  "unit_id": "red-1-corps9",
+  "notes": "红九军团在湘江战役（右翼侧卫）与四渡赤水（北留乌江佯动牵制敌军主力）的关键日轨迹。",
+  "points": [
+    {
+      "date": "1934-11-26",
+      "place": "湖南道县—灌阳北路（右翼掩护）",
+      "lon": 111.41,
+      "lat": 25.58,
+      "elev_m": 277,
+      "day_km": 26,
+      "activity": "march",
+      "summary": "红九军团在军委纵队侧翼掩护西进，抗击侧后追敌。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1934-12-01",
+      "place": "广西全州大坪渡（强渡湘江）",
+      "lon": 110.94,
+      "lat": 25.73,
+      "elev_m": 255,
+      "day_km": 24,
+      "activity": "crossing",
+      "summary": "在湘江激战尾声经大坪渡口抢渡湘江，突出第四道封锁线。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-29",
+      "place": "贵州习水元厚（一渡赤水）",
+      "lon": 106.15,
+      "lat": 28.4,
+      "elev_m": 1458,
+      "day_km": 28,
+      "activity": "crossing",
+      "summary": "自元厚渡口西渡赤水河进入川南。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-02-20",
+      "place": "四川古蔺太平渡（二渡赤水）",
+      "lon": 106.11,
+      "lat": 28.2,
+      "elev_m": 630,
+      "day_km": 32,
+      "activity": "crossing",
+      "summary": "二渡赤水回师黔北，向遵义东翼桐梓、绥阳方向机动。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-03-16",
+      "place": "贵州仁怀茅台（三渡赤水）",
+      "lon": 106.38,
+      "lat": 27.86,
+      "elev_m": 463,
+      "day_km": 26,
+      "activity": "crossing",
+      "summary": "随主力三渡赤水西进古蔺，迷惑川黔敌军。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-03-22",
+      "place": "贵州仁怀马鬃岭—长干山（四渡后独立佯动）",
+      "lon": 106.48,
+      "lat": 27.79,
+      "elev_m": 1192,
+      "day_km": 24,
+      "activity": "blocking",
+      "summary": "奉中革军委命令故意留在乌江以北，大张旗鼓伪装主力在马鬃岭、打鼓新场一带牵制敌军重兵。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-04-03",
+      "place": "贵州金沙老木孔（击溃黔军五团）",
+      "lon": 106.21,
+      "lat": 27.45,
+      "elev_m": 921,
+      "day_km": 28,
+      "activity": "battle",
+      "summary": "在菜籽坳、老木孔一举击溃黔军五个团，成功把周浑元等部吸引在乌江以北。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-04-22",
+      "place": "云南宣威—会泽（独立西进云南）",
+      "lon": 104.1,
+      "lat": 26.22,
+      "elev_m": 1960,
+      "day_km": 36,
+      "activity": "march",
+      "summary": "完成战略牵制后自黔西长途奔袭入滇，攻占宣威、会泽筹粮扩红并北渡金沙江归建。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    }
+  ]
+}

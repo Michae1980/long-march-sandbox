@@ -224,6 +224,11 @@
       });
     }
     window.LM.Tactical.updateScaleBar(el.scaleLabel, el.scaleLine, engine);
+    const hqTrack = S.tracks.find((t) => t.unit_id === 'red-1-hq');
+    window.LM.Tactical.renderElevationProfile(
+      el.elevChart, hqTrack, START_DATE, END_DATE, currentDate,
+      (dateStr) => setDayOffset(dateToOffset(dateStr)),
+    );
     renderSituation(currentDate, livePositions, activeBarriers);
 
     if (engine.loadedCount === 0 && engine.missingCount > 0 && S.showTerrain) {
@@ -413,9 +418,14 @@
       'data/tracks/red-1-hq.json',
       'data/tracks/red-1-corps1.json',
       'data/tracks/red-1-corps3.json',
+      'data/tracks/red-1-corps5.json',
+      'data/tracks/red-1-corps9.json',
       'data/tracks/kmt-xueyue.json',
       'data/tracks/kmt-xiang.json',
+      'data/tracks/kmt-gui.json',
+      'data/tracks/kmt-qian.json',
       'data/tracks/kmt-chuan.json',
+      'data/tracks/kmt-dian.json',
     ];
     const [unitsDoc, barriersDoc, hydroDoc, campaignsDoc, provincesDoc, ...tracks] = await Promise.all([
       fetch('data/units.json').then((r) => r.json()),
@@ -457,6 +467,7 @@
     el.sitDate = $('sitDate');
     el.sitCampaign = $('sitCampaign');
     el.sitMetrics = $('sitMetrics');
+    el.elevChart = $('elevChart');
     el.sitBarriers = $('sitBarriers');
     el.detailBody = $('detailBody');
     el.playBtn = $('playBtn');

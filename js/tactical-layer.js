@@ -480,6 +480,116 @@
     scaleLabel.textContent = `${chosen / 1000} km`;
   }
 
+  /**
+   * Render interactive SVG elevation profile for Central Red Army HQ track.
+   * Clicking anywhere on the chart jumps the timeline to the corresponding date.
+   */
+  function renderElevationProfile(svgNode, track, startDate, endDate, currentDate, onJumpDate) {
+    if (!svgNode) return;
+    svgNode.replaceChildren();
+    const pts = (track && Array.isArray(track.points)) ? track.points.filter((p) => p.elev_m != null) : [];
+    if (pts.length < 2) return;
+
+    const W = 296;
+    const H = 92;
+    const padL = 28;
+    const padR = 8;
+    const padT = 10;
+    const padB = 18;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const totalDays = Math.max(1, daysDiff(startDate, endDate));
+    const maxElev = Math.max(4500, ...pts.map((p) => p.elev_m));
+
+    const xOf = (dateStr) => padL + (Math.max(0, Math.min(totalDays, daysDiff(startDate, dateStr))) / totalDays) * plotW;
+    const yOf = (m) => padT + (1 - Math.max(0, Math.min(maxElev, m)) / maxElev) * plotH;
+
+    const frag = document.createDocumentFragment();
+
+    // Horizontal elevation reference lines (0m, 2000m, 4000m)
+    for (const refM of [0, 2000, 4000]) {
+      const y = yOf(refM);
+      frag.appendChild(svgEl('line', {
+        x1: padL, y1: y.toFixed(1), x2: W - padR, y2: y.toFixed(1),
+        stroke: refM === 4000 ? 'rgba(184, 50, 39, 0.22)' : 'rgba(34, 44, 53, 0.1)',
+        'stroke-width': 0.8,
+        'stroke-dasharray': refM > 0 ? '3 3' : null,
+      }));
+      const t = svgEl('text', {
+        x: (padL - 3).toFixed(1), y: (y + 3).toFixed(1),
+        'text-anchor': 'end', 'font-size': 8.5, fill: '#6c7a86',
+      });
+      t.textContent = refM === 0 ? '0' : `${refM / 1000}k`;
+      frag.appendChild(t);
+    }
+
+    // Elevation area & line path
+    const coords = pts.map((p) => [xOf(p.date), yOf(p.elev_m)]);
+    const lineD = coords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+    const areaD = `${lineD} L${coords[coords.length - 1][0].toFixed(1)} ${(padT + plotH).toFixed(1)} L${coords[0][0].toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+    frag.appendChild(svgEl('path', { d: areaD, fill: 'rgba(184, 50, 39, 0.14)' }));
+    frag.appendChild(svgEl('path', {
+      d: lineD, fill: 'none', stroke: '#b83227', 'stroke-width': 1.5, 'stroke-linejoin': 'round',
+    }));
+
+    // Peak label (highest point, e.g. Jiajinshan)
+    let peak = pts[0];
+    for (const p of pts) if (p.elev_m > peak.elev_m) peak = p;
+    const peakX = xOf(peak.date);
+    const peakY = yOf(peak.elev_m);
+    const peakTxt = svgEl('text', {
+      x: Math.min(W - padR - 2, peakX + 3).toFixed(1),
+      y: Math.max(padT + 8, peakY - 2).toFixed(1),
+      'font-size': 8.5, fill: '#8e2420', 'font-weight': 600,
+    });
+    peakTxt.textContent = `${peak.elev_m}m`;
+    frag.appendChild(peakTxt);
+
+    // Current date cursor + interpolated elevation marker
+    const sampled = sampleTrack(pts, currentDate, 0);
+    const curX = xOf(currentDate);
+    frag.appendChild(svgEl('line', {
+      x1: curX.toFixed(1), y1: padT, x2: curX.toFixed(1), y2: padT + plotH,
+      stroke: '#222c35', 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: 0.65,
+    }));
+    if (sampled && sampled.current && sampled.current.elev_m != null) {
+      const curY = yOf(sampled.current.elev_m);
+      frag.appendChild(svgEl('circle', {
+        cx: curX.toFixed(1), cy: curY.toFixed(1), r: 3.3,
+        fill: '#b83227', stroke: '#fff', 'stroke-width': 1.2,
+      }));
+    }
+
+    // Axis date captions
+    for (const [label, xPos, anchor] of [
+      ['1934.10', padL, 'start'],
+      ['1935.04', padL + plotW * 0.5, 'middle'],
+      ['1935.10', W - padR, 'end'],
+    ]) {
+      const dt = svgEl('text', {
+        x: xPos.toFixed(1), y: (H - 4).toFixed(1),
+        'text-anchor': anchor, 'font-size': 8.5, fill: '#6c7a86',
+      });
+      dt.textContent = label;
+      frag.appendChild(dt);
+    }
+
+    // Transparent hit-rect for click-to-scrub date
+    const hit = svgEl('rect', { x: padL, y: 0, width: plotW, height: H, fill: 'transparent' });
+    hit.addEventListener('click', (e) => {
+      if (!onJumpDate) return;
+      const rect = svgNode.getBoundingClientRect();
+      const relX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * W;
+      const ratio = Math.max(0, Math.min(1, (relX - padL) / plotW));
+      const targetDay = Math.round(ratio * totalDays);
+      const ms = toDayMs(startDate) + targetDay * 86400000;
+      onJumpDate(new Date(ms).toISOString().slice(0, 10));
+    });
+    frag.appendChild(hit);
+
+    svgNode.appendChild(frag);
+  }
+
   LM.Tactical = {
     daysDiff,
     renderGrid,
@@ -488,6 +598,7 @@
     renderBarriers,
     renderManeuvers,
     renderTracksAndUnits,
+    renderElevationProfile,
     updateScaleBar,
   };
 })();

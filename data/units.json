@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "units": [
     {
       "id": "red-1",
@@ -58,6 +58,34 @@
       "source": "《中国工农红军长征史》"
     },
     {
+      "id": "red-1-corps5",
+      "name": "红五军团（后卫铁卫）",
+      "short_name": "五军团",
+      "faction": "red",
+      "echelon": "corps",
+      "parent_id": "red-1",
+      "commander": "董振堂、李卓然",
+      "color": "#8e2420",
+      "line_style": "solid",
+      "from_date": "1934-10-10",
+      "to_date": "1935-06-30",
+      "source": "《中国工农红军长征史》"
+    },
+    {
+      "id": "red-1-corps9",
+      "name": "红九军团（战略翼侧）",
+      "short_name": "九军团",
+      "faction": "red",
+      "echelon": "corps",
+      "parent_id": "red-1",
+      "commander": "罗炳辉、何长工",
+      "color": "#c95b3c",
+      "line_style": "solid",
+      "from_date": "1934-10-10",
+      "to_date": "1935-06-30",
+      "source": "《中国工农红军长征史》"
+    },
+    {
       "id": "kmt-xueyue",
       "name": "国民党军第二路追剿兵团（薛岳部）",
       "short_name": "薛岳兵团",
@@ -86,6 +114,34 @@
       "source": "《中国工农红军长征史》"
     },
     {
+      "id": "kmt-gui",
+      "name": "桂军堵截部队（白崇禧部）",
+      "short_name": "桂军",
+      "faction": "kmt",
+      "echelon": "route_army",
+      "parent_id": null,
+      "commander": "白崇禧",
+      "color": "#386b8c",
+      "line_style": "dashed",
+      "from_date": "1934-11-20",
+      "to_date": "1934-12-10",
+      "source": "《中国工农红军长征史》"
+    },
+    {
+      "id": "kmt-qian",
+      "name": "黔军堵截部队（王家烈部）",
+      "short_name": "黔军",
+      "faction": "kmt",
+      "echelon": "route_army",
+      "parent_id": null,
+      "commander": "王家烈",
+      "color": "#527a9c",
+      "line_style": "dashed",
+      "from_date": "1934-12-20",
+      "to_date": "1935-04-15",
+      "source": "《中国工农红军长征史》"
+    },
+    {
       "id": "kmt-chuan",
       "name": "川军堵截部队（刘湘部）",
       "short_name": "川军",
@@ -97,6 +153,20 @@
       "line_style": "dashed",
       "from_date": "1935-01-15",
       "to_date": "1935-07-31",
+      "source": "《中国工农红军长征史》"
+    },
+    {
+      "id": "kmt-dian",
+      "name": "滇军东援部队（孙渡部）",
+      "short_name": "滇军",
+      "faction": "kmt",
+      "echelon": "route_army",
+      "parent_id": null,
+      "commander": "龙云、孙渡",
+      "color": "#264d73",
+      "line_style": "dashed",
+      "from_date": "1935-02-05",
+      "to_date": "1935-05-15",
       "source": "《中国工农红军长征史》"
     }
   ]

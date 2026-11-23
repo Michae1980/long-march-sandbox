@@ -1,0 +1,66 @@
+{
+  "unit_id": "kmt-qian",
+  "notes": "黔军王家烈部（第25军）在乌江防线、娄山关与遵义战役中的布防与溃退轨迹。",
+  "points": [
+    {
+      "date": "1934-12-28",
+      "place": "贵州乌江北岸江界河—回龙场",
+      "lon": 107.44,
+      "lat": 27.18,
+      "elev_m": 942,
+      "day_km": 0,
+      "activity": "blocking",
+      "summary": "王家烈急调黔军沿乌江北岸设防，企图凭险阻挡红军入黔北。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-05",
+      "place": "贵州遵义城（退守黔北）",
+      "lon": 106.95,
+      "lat": 27.7,
+      "elev_m": 883,
+      "day_km": 35,
+      "activity": "blocking",
+      "summary": "乌江防线被突破后退守遵义，旋即在红军突袭下放弃遵义北撤桐梓。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-02-24",
+      "place": "贵州桐梓—娄山关（二次布防）",
+      "lon": 106.82,
+      "lat": 28.01,
+      "elev_m": 1235,
+      "day_km": 22,
+      "activity": "battle",
+      "summary": "红军二渡赤水回师黔北，黔军急在桐梓、娄山关仓促布防，被红三军团迅速击溃。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-02-28",
+      "place": "贵州遵义南郊忠庄铺（遵义溃败）",
+      "lon": 106.91,
+      "lat": 27.64,
+      "elev_m": 848,
+      "day_km": 26,
+      "activity": "battle",
+      "summary": "与吴奇伟部在遵义城郊遭红军内外夹击大败，王家烈主力基本被打残。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-04-02",
+      "place": "贵州息烽—贵阳北郊（退守贵阳）",
+      "lon": 106.72,
+      "lat": 26.82,
+      "elev_m": 1382,
+      "day_km": 28,
+      "activity": "blocking",
+      "summary": "残部退守乌江南岸与贵阳外围，不久王家烈被蒋介石削去贵州军政实权。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "approx"
+    }
+  ]
+}

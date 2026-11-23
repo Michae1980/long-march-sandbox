@@ -11,7 +11,8 @@
 | **高程与多向山体阴影底图（DEM）** | [AWS Terrain Tiles（Terrarium PNG）](https://registry.opendata.aws/terrain-tiles/)，陆地高程主源为 NASA/USGS SRTM 30m | 公有领域（SRTM/USGS Public Domain） | 构建期离线抓取，本地计算双光源山体阴影（Hillshade）、分层高程设色与等高线，合并水系输出至 `tiles/{z}/{x}/{y}.webp`；原始缓存不入库 |
 | **真实精细水系、湖泊与海洋** | [Natural Earth 1:10m Physical Vectors](https://www.naturalearthdata.com/)（`ne_10m_rivers_lake_centerlines`、`ne_10m_lakes`、`ne_10m_ocean`） | 公有领域（Public Domain） | 与高程山体阴影离线烘焙合并为单一高精地形底图图层（`tiles/{z}/{x}/{y}.webp`），还原中国中东部与西南西北真实曲折河道、湖泊与海岸线 |
 | **现代中国行政区划（省级）** | [geoBoundaries gbOpen CHN ADM1](https://www.geoboundaries.org/)（William & Mary geoLab） | 公有领域（Public Domain） / CC BY 4.0 署名 | 经 `scripts/build_admin.py` 简化并匹配规范中文省名，输出至 `data/admin/provinces.json` |
-| **现代中国行政区划（县 / 县级市）** | [geoBoundaries gbOpen CHN ADM2](https://www.geoboundaries.org/)（William & Mary geoLab） | ODC PDDL v1.0（Public Domain） / CC BY 4.0 署名 | 包含 2,179 个县与县级市边界，经 `scripts/build_admin.py` 简化并补充长征沿线及主要县级市中文映射，输出至 `data/admin/counties.json`（故意排除采用 ODbL 1.0 的 ADM3） |
+| **现代中国行政区划（县 / 县级市）** | [geoBoundaries gbOpen CHN ADM2](https://www.geoboundaries.org/)（William & Mary geoLab） | ODC PDDL v1.0（Public Domain） / CC BY 4.0 署名 | 包含 2,179 个县与县级市边界，经 `scripts/build_admin.py` 简化并输出至 `data/admin/counties.json`（故意排除采用 ODbL 1.0 的 ADM3） |
+| **中国县/县级市中文地名索引** | [Administrative-divisions-of-China](https://github.com/modood/Administrative-divisions-of-China)（民政部/国家统计局公开区划名录） | WTFPL（公有领域等效，MIT 兼容） | 构建期通过 `scripts/enrich_admin_zh.py` 结合省级多边形消歧，将 `data/admin/counties.json` 的县/县级市名称全量补全为规范中文；原始缓存不入库 |
 | **长征行军轨迹、封锁线与战术态势** | 本项目依据公开权威史料原创整理 | MIT | 每条记录均在 `source` 字段标注史料出处与 `confidence` 可信度 |
 
 ## 明确排除的来源

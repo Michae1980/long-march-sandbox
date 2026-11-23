@@ -1,0 +1,126 @@
+{
+  "unit_id": "red-1-corps5",
+  "notes": "红五军团（后卫铁卫，含红34师湘江东岸殿后）在湘江战役与四渡赤水期间的关键日轨迹。",
+  "points": [
+    {
+      "date": "1934-11-25",
+      "place": "湖南道县东翼（掩护全军后尾）",
+      "lon": 111.72,
+      "lat": 25.56,
+      "elev_m": 194,
+      "day_km": 24,
+      "activity": "blocking",
+      "summary": "红五军团担任全军总后卫，在道县以东阻击尾追之中央军周浑元、薛岳纵队。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-11-28",
+      "place": "广西灌阳新圩—水车（后卫激战）",
+      "lon": 111.16,
+      "lat": 25.49,
+      "elev_m": 247,
+      "day_km": 26,
+      "activity": "battle",
+      "summary": "红五军团主力及红34师在灌阳新圩、水车一线浴血阻击桂军与湘军夹击。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-11-30",
+      "place": "广西全州水车—凤凰嘴东岸（红34师绝命后卫）",
+      "lon": 111.06,
+      "lat": 25.63,
+      "elev_m": 347,
+      "day_km": 18,
+      "activity": "battle",
+      "summary": "红五军团主力拼死掩护军委纵队渡江，陈树湘率红34师在湘江东岸被敌切断仍死战到底。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-12-01",
+      "place": "广西兴安界首西岸（后卫突出重围）",
+      "lon": 110.87,
+      "lat": 25.66,
+      "elev_m": 265,
+      "day_km": 20,
+      "activity": "crossing",
+      "summary": "红五军团主力完成殿后任务后强渡湘江西撤，红34师大部壮烈牺牲。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-28",
+      "place": "贵州习水土城东南（青杠坡后卫参战）",
+      "lon": 106.26,
+      "lat": 28.29,
+      "elev_m": 1476,
+      "day_km": 22,
+      "activity": "battle",
+      "summary": "在青杠坡投入战斗抗击川军增援，随后掩护全军撤出战斗西渡赤水。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-30",
+      "place": "贵州习水土城西岸（一渡赤水殿后）",
+      "lon": 106.17,
+      "lat": 28.32,
+      "elev_m": 1328,
+      "day_km": 12,
+      "activity": "crossing",
+      "summary": "掩护主力全部西渡赤水河后拆除浮桥，转入川南。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-02-20",
+      "place": "四川古蔺二郎滩（二渡赤水）",
+      "lon": 106.14,
+      "lat": 28.14,
+      "elev_m": 1055,
+      "day_km": 30,
+      "activity": "crossing",
+      "summary": "随主力二渡赤水东返黔北，掩护翼侧向桐梓、遵义推进。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-03-17",
+      "place": "贵州仁怀茅台（三渡赤水后卫）",
+      "lon": 106.37,
+      "lat": 27.85,
+      "elev_m": 575,
+      "day_km": 24,
+      "activity": "crossing",
+      "summary": "掩护主力由茅台三渡赤水西进，迟滞国民党军中央军追击。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-03-22",
+      "place": "四川古蔺二郎滩（四渡赤水殿后）",
+      "lon": 106.16,
+      "lat": 28.08,
+      "elev_m": 907,
+      "day_km": 28,
+      "activity": "crossing",
+      "summary": "最后一批东渡赤水河并迅速南进，掩护主力抢渡乌江。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-05-05",
+      "place": "云南禄劝皎平渡南岸（石板河阻击掩护渡江）",
+      "lon": 102.42,
+      "lat": 26.21,
+      "elev_m": 2578,
+      "day_km": 26,
+      "activity": "blocking",
+      "summary": "在皎平渡以南石板河坚守九昼夜阻击吴奇伟纵队，确保全军安全巧渡金沙江。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    }
+  ]
+}

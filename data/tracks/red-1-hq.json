@@ -1,17 +1,36 @@
 {
   "unit_id": "red-1-hq",
-  "notes": "M1 关键日演示轨迹（覆盖四道封锁线、遵义会议、四渡赤水、巧渡金沙江、泸定桥、夹金山至吴起镇）；后续 M2 按逐日史料继续加密。",
+  "notes": "M2 加密中央纵队（军委纵队）全线及湘江战役、四渡赤水核心战区逐日关键驻地轨迹。",
   "points": [
     {
       "date": "1934-10-10",
       "place": "江西瑞金—于都集结出发",
       "lon": 115.415,
       "lat": 25.952,
-      "elev_m": 135,
+      "elev_m": 140,
       "day_km": 0,
       "activity": "march",
-      "strength_est": [86000, 86800],
+      "strength_est": [
+        86000,
+        86800
+      ],
       "summary": "中共中央、中革军委率红一方面军主力从瑞金、于都地区集结出发，开始战略转移。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-10-18",
+      "place": "江西于都渡河出发",
+      "lon": 115.41,
+      "lat": 25.94,
+      "elev_m": 163,
+      "day_km": 12,
+      "activity": "crossing",
+      "strength_est": [
+        86000,
+        86800
+      ],
+      "summary": "中央纵队分批夜渡于都河，正式踏上西征征程。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "exact"
     },
@@ -20,10 +39,13 @@
       "place": "江西信丰—安远间（突破第一道封锁线）",
       "lon": 114.93,
       "lat": 25.38,
-      "elev_m": 210,
+      "elev_m": 183,
       "day_km": 24,
       "activity": "battle",
-      "strength_est": [84000, 86000],
+      "strength_est": [
+        84000,
+        86000
+      ],
       "summary": "中央红军于安远、信丰间突破粤军第一道封锁线，向粤赣边西进。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "exact"
@@ -33,10 +55,13 @@
       "place": "湖南汝城—桂东间（突破第二道封锁线）",
       "lon": 113.68,
       "lat": 25.55,
-      "elev_m": 520,
+      "elev_m": 601,
       "day_km": 26,
       "activity": "battle",
-      "strength_est": [80000, 83000],
+      "strength_est": [
+        80000,
+        83000
+      ],
       "summary": "突破粤汉线以东第二道封锁线，向湘南宜章、郴州方向推进。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "exact"
@@ -46,24 +71,110 @@
       "place": "湖南宜章—临武间（突破第三道封锁线）",
       "lon": 112.95,
       "lat": 25.4,
-      "elev_m": 310,
+      "elev_m": 231,
       "day_km": 28,
       "activity": "battle",
-      "strength_est": [75000, 78000],
+      "strength_est": [
+        75000,
+        78000
+      ],
       "summary": "突破粤汉铁路沿线第三道封锁线，进至湘南道县、江华地区。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "exact"
     },
     {
+      "date": "1934-11-25",
+      "place": "湖南道县（渡潇水西进）",
+      "lon": 111.59,
+      "lat": 25.53,
+      "elev_m": 175,
+      "day_km": 26,
+      "activity": "crossing",
+      "strength_est": [
+        68000,
+        72000
+      ],
+      "summary": "中革军委下达抢渡湘江作战部署，军委纵队携重辎重经道县渡潇水西进。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-11-27",
+      "place": "广西灌阳文市（湘桂边隘口）",
+      "lon": 111.19,
+      "lat": 25.63,
+      "elev_m": 216,
+      "day_km": 24,
+      "activity": "march",
+      "strength_est": [
+        65000,
+        70000
+      ],
+      "summary": "军委纵队进入灌阳文市一带，行军队列长达数十里，行动缓慢延误抢渡时机。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-11-29",
+      "place": "广西全州凤凰嘴—界首东岸",
+      "lon": 110.97,
+      "lat": 25.69,
+      "elev_m": 438,
+      "day_km": 22,
+      "activity": "battle",
+      "strength_est": [
+        55000,
+        62000
+      ],
+      "summary": "南北两翼觉山铺、光华铺与新圩激战正酣，中央纵队抵近湘江东岸准备强渡。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-11-30",
+      "place": "广西兴安界首—大坪渡（湘江血战）",
+      "lon": 110.91,
+      "lat": 25.68,
+      "elev_m": 268,
+      "day_km": 10,
+      "activity": "battle",
+      "strength_est": [
+        42000,
+        48000
+      ],
+      "summary": "敌机狂轰滥炸浮桥，红军各军团以惨重代价死守南北阻击阵地掩护军委纵队昼夜抢渡。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
       "date": "1934-12-01",
-      "place": "广西兴安界首（强渡湘江·第四道封锁线）",
+      "place": "广西兴安界首西岸（突破第四道封锁线）",
       "lon": 110.892,
       "lat": 25.672,
-      "elev_m": 215,
-      "day_km": 28,
+      "elev_m": 263,
+      "day_km": 12,
       "activity": "battle",
-      "strength_est": [30000, 35000],
-      "summary": "全州—兴安—界首一线激战，强渡湘江突破第四道封锁线，但部队锐减至约三万人。",
+      "strength_est": [
+        30000,
+        35000
+      ],
+      "summary": "军委纵队及主力大部强渡湘江突破第四道封锁线，但全军锐减至约三万人。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-12-04",
+      "place": "广西资源老山界（翻越越城岭）",
+      "lon": 110.48,
+      "lat": 25.88,
+      "elev_m": 1143,
+      "day_km": 28,
+      "activity": "mountain",
+      "strength_est": [
+        30000,
+        35000
+      ],
+      "summary": "红军翻越长征途中第一座难走的高山老山界，进入湘桂边崇山峻岭。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "exact"
     },
@@ -72,24 +183,78 @@
       "place": "湖南通道（通道转兵）",
       "lon": 109.784,
       "lat": 26.158,
-      "elev_m": 390,
+      "elev_m": 405,
       "day_km": 22,
       "activity": "meeting",
-      "strength_est": [30000, 35000],
+      "strength_est": [
+        30000,
+        35000
+      ],
       "summary": "通道会议采纳毛泽东建议，放弃北上湘西与红二、六军团会合原计划，改向敌军薄弱的贵州西进。",
       "source": "《中国工农红军长征史》第二章",
       "confidence": "exact"
     },
     {
+      "date": "1934-12-18",
+      "place": "贵州黎平（黎平会议）",
+      "lon": 109.137,
+      "lat": 26.231,
+      "elev_m": 715,
+      "day_km": 26,
+      "activity": "meeting",
+      "strength_est": [
+        30000,
+        35000
+      ],
+      "summary": "政治局黎平会议正式决定向川黔边建立新根据地，否定北上湘西钻口袋的错误方针。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-01",
+      "place": "贵州瓮安猴场（猴场会议）",
+      "lon": 107.55,
+      "lat": 27.01,
+      "elev_m": 1256,
+      "day_km": 24,
+      "activity": "meeting",
+      "strength_est": [
+        30000,
+        35000
+      ],
+      "summary": "猴场会议决定立刻强渡乌江北上，建立以遵义为中心的川黔边根据地。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact"
+    },
+    {
       "date": "1935-01-03",
-      "place": "贵州猴场—江界河（强渡乌江）",
+      "place": "贵州江界河（强渡乌江）",
       "lon": 107.46,
       "lat": 27.14,
-      "elev_m": 620,
-      "day_km": 30,
+      "elev_m": 1012,
+      "day_km": 20,
       "activity": "crossing",
-      "strength_est": [30000, 35000],
+      "strength_est": [
+        30000,
+        35000
+      ],
       "summary": "突破黔军乌江防线，直插黔北重镇遵义。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-07",
+      "place": "贵州遵义城（初占遵义）",
+      "lon": 106.927,
+      "lat": 27.694,
+      "elev_m": 856,
+      "day_km": 28,
+      "activity": "rest",
+      "strength_est": [
+        30000,
+        35000
+      ],
+      "summary": "智取黔北重镇遵义，部队获得长征以来最宝贵的休整与补给窗口。",
       "source": "《中国工农红军长征史》第二章",
       "confidence": "exact"
     },
@@ -98,12 +263,51 @@
       "place": "贵州遵义（遵义会议）",
       "lon": 106.927,
       "lat": 27.694,
-      "elev_m": 850,
+      "elev_m": 856,
       "day_km": 0,
       "activity": "meeting",
-      "strength_est": [30000, 35000],
+      "strength_est": [
+        30000,
+        35000
+      ],
       "summary": "中共中央召开政治局扩大会议（遵义会议），确立毛泽东在党中央和红军的领导地位。",
       "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-19",
+      "place": "贵州遵义北出（移师川南）",
+      "lon": 106.81,
+      "lat": 27.84,
+      "elev_m": 1160,
+      "day_km": 22,
+      "activity": "march",
+      "summary": "中央红军撤离遵义分三路北进，原拟经川南渡长江与红四方面军会合。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-24",
+      "place": "贵州习水土城东郊",
+      "lon": 106.28,
+      "lat": 28.29,
+      "elev_m": 1319,
+      "day_km": 26,
+      "activity": "march",
+      "summary": "军委纵队抵近赤水河东岸土城，川军郭勋祺等部自北尾追压迫。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-28",
+      "place": "贵州习水土城青杠坡（土城战斗）",
+      "lon": 106.22,
+      "lat": 28.31,
+      "elev_m": 1172,
+      "day_km": 10,
+      "activity": "battle",
+      "summary": "青杠坡激战因情报低估川军兵力而陷入胶着，毛泽东果断提议撤出战斗西渡赤水。",
+      "source": "《中国工农红军长征史》第三章",
       "confidence": "exact"
     },
     {
@@ -111,10 +315,22 @@
       "place": "贵州习水土城—元厚（一渡赤水）",
       "lon": 106.192,
       "lat": 28.326,
-      "elev_m": 312,
-      "day_km": 32,
+      "elev_m": 1158,
+      "day_km": 12,
       "activity": "crossing",
-      "summary": "青杠坡受挫后西渡赤水河进入川南叙永、扎西地区，甩开川军重兵。",
+      "summary": "拂晓西渡赤水河进入川南叙永、古蔺边境，摆脱川军正面合击。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-02-04",
+      "place": "四川叙永水潦—石厢子（鸡鸣三省）",
+      "lon": 105.45,
+      "lat": 27.95,
+      "elev_m": 1291,
+      "day_km": 30,
+      "activity": "meeting",
+      "summary": "在川滇黔交界石厢子召开鸡鸣三省会议，张闻天接替博古负总责。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "exact"
     },
@@ -123,10 +339,22 @@
       "place": "云南威信扎西（扎西整编）",
       "lon": 105.048,
       "lat": 27.847,
-      "elev_m": 1180,
+      "elev_m": 1185,
       "day_km": 20,
       "activity": "rest",
-      "summary": "在扎西地区缩编部队并回师东进，出敌不意寻机歼敌。",
+      "summary": "在扎西地区缩编部队、轻装简从，决定放弃北渡长江改向敌军空虚的黔北回师东进。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-02-15",
+      "place": "四川古蔺白沙—大村（回师东进）",
+      "lon": 105.78,
+      "lat": 28.09,
+      "elev_m": 1113,
+      "day_km": 32,
+      "activity": "march",
+      "summary": "红军突然调头向东急进，出敌不意奔袭赤水河太平渡与二郎滩。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "exact"
     },
@@ -135,10 +363,22 @@
       "place": "四川古蔺太平渡—二郎滩（二渡赤水）",
       "lon": 106.122,
       "lat": 28.185,
-      "elev_m": 340,
+      "elev_m": 749,
       "day_km": 34,
       "activity": "crossing",
-      "summary": "挥师东渡赤水河杀回黔北，随后攻克娄山关、再占遵义，歼灭王家烈及吴奇伟部两个师又八个团。",
+      "summary": "挥师东渡赤水河杀回黔北，重夺桐梓与娄山关直扑遵义。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-02-25",
+      "place": "贵州桐梓—娄山关（攻克娄山关）",
+      "lon": 106.83,
+      "lat": 28.01,
+      "elev_m": 1494,
+      "day_km": 28,
+      "activity": "battle",
+      "summary": "击溃黔军王家烈部夺取天险娄山关，向遵义城乘胜追击。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "exact"
     },
@@ -147,10 +387,46 @@
       "place": "贵州遵义（遵义大捷）",
       "lon": 106.927,
       "lat": 27.694,
-      "elev_m": 850,
+      "elev_m": 856,
       "day_km": 25,
       "activity": "battle",
-      "summary": "取得中央红军长征以来最大一次胜利，极大提振全军士气。",
+      "summary": "歼灭王家烈及吴奇伟援军两个师又八个团，取得中央红军长征以来最大一次胜利。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-03-05",
+      "place": "贵州遵义鸭溪（成立前敌司令部）",
+      "lon": 106.64,
+      "lat": 27.58,
+      "elev_m": 932,
+      "day_km": 22,
+      "activity": "meeting",
+      "summary": "设前敌司令部，朱德任司令员、毛泽东任政委，在鸭溪、枫香坝一带寻机歼敌。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-03-11",
+      "place": "贵州遵义苟坝（苟坝会议）",
+      "lon": 106.56,
+      "lat": 27.59,
+      "elev_m": 1021,
+      "day_km": 10,
+      "activity": "meeting",
+      "summary": "苟坝会议否定贸然进攻打鼓新场方案，成立由毛泽东、周恩来、王稼祥组成的新三人团。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-03-15",
+      "place": "贵州仁怀鲁班场（鲁班场战斗）",
+      "lon": 106.44,
+      "lat": 27.71,
+      "elev_m": 1035,
+      "day_km": 18,
+      "activity": "battle",
+      "summary": "攻击周浑元纵队未果后主动撤出战斗，当晚折向茅台准备三渡赤水。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "exact"
     },
@@ -159,10 +435,10 @@
       "place": "贵州仁怀茅台（三渡赤水）",
       "lon": 106.375,
       "lat": 27.852,
-      "elev_m": 440,
-      "day_km": 28,
+      "elev_m": 571,
+      "day_km": 18,
       "activity": "crossing",
-      "summary": "再次西渡赤水河进入川南，诱使国民党军重兵向川南、古蔺一带合围。",
+      "summary": "再次西渡赤水河进入川南古蔺，诱使蒋介石急调重兵向川南合围。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "exact"
     },
@@ -171,10 +447,46 @@
       "place": "二郎滩—太平渡（四渡赤水）",
       "lon": 106.15,
       "lat": 28.09,
-      "elev_m": 350,
-      "day_km": 36,
+      "elev_m": 902,
+      "day_km": 30,
       "activity": "crossing",
-      "summary": "秘密东渡赤水河并南渡乌江、佯攻贵阳、威逼昆明，彻底调动敌军跳出包围圈。",
+      "summary": "秘密东渡赤水河，趁敌重兵西调之际迅速挥师南下直插乌江。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-03-31",
+      "place": "贵州息烽江口—梯子岩（南渡乌江）",
+      "lon": 106.66,
+      "lat": 27.14,
+      "elev_m": 1058,
+      "day_km": 32,
+      "activity": "crossing",
+      "summary": "主力成功南渡乌江，将数十万围剿敌军彻底甩在乌江以北。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-04-09",
+      "place": "贵州贵阳东郊—青岩（佯攻贵阳）",
+      "lon": 106.72,
+      "lat": 26.36,
+      "elev_m": 1091,
+      "day_km": 30,
+      "activity": "march",
+      "summary": "佯攻贵阳迫使督战贵阳的蒋介石急调滇军东援，红军随即大踏步西进云南。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-04-28",
+      "place": "云南寻甸—嵩明（威逼昆明）",
+      "lon": 103.11,
+      "lat": 25.35,
+      "elev_m": 1916,
+      "day_km": 36,
+      "activity": "forced_march",
+      "summary": "前锋直逼昆明外围迫敌收兵守城，主力迅速折向西北急奔金沙江。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "exact"
     },
@@ -183,7 +495,7 @@
       "place": "云南禄劝皎平渡（巧渡金沙江）",
       "lon": 102.388,
       "lat": 26.298,
-      "elev_m": 880,
+      "elev_m": 931,
       "day_km": 35,
       "activity": "crossing",
       "summary": "凭借七只木船九天九夜全部渡过金沙江，彻底摆脱数十万国民党军围追堵截。",
@@ -191,11 +503,35 @@
       "confidence": "exact"
     },
     {
+      "date": "1935-05-12",
+      "place": "四川会理铁厂（会理会议）",
+      "lon": 102.25,
+      "lat": 26.66,
+      "elev_m": 1794,
+      "day_km": 22,
+      "activity": "meeting",
+      "summary": "政治局扩大会议统一战略意志，决定北渡大渡河与红四方面军会合。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-05-25",
+      "place": "四川石棉安顺场（强渡大渡河）",
+      "lon": 102.35,
+      "lat": 29.27,
+      "elev_m": 2140,
+      "day_km": 34,
+      "activity": "crossing",
+      "summary": "红一团十七勇士在安顺场强渡大渡河成功，因船少水急决定分兵两岸夹河急进泸定桥。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "exact"
+    },
+    {
       "date": "1935-05-29",
       "place": "四川泸定（飞夺泸定桥）",
       "lon": 102.23,
       "lat": 29.914,
-      "elev_m": 1330,
+      "elev_m": 1329,
       "day_km": 120,
       "activity": "forced_march",
       "summary": "红四团昼夜急行军 240 里夺取泸定铁索桥，为主力打通北上川西通道。",
@@ -207,11 +543,35 @@
       "place": "四川宝兴—小金（翻越夹金山）",
       "lon": 102.72,
       "lat": 30.86,
-      "elev_m": 4114,
+      "elev_m": 3274,
       "day_km": 22,
       "activity": "mountain",
-      "summary": "红一方面军先头部队翻越第一座大雪山夹金山，随后在达维、懋功与红四方面军会师。",
+      "summary": "红一方面军翻越第一座大雪山夹金山，随后在达维、懋功与红四方面军会师。",
       "source": "《中国工农红军长征史》第五章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-08-21",
+      "place": "四川若尔盖毛儿盖—班佑（过松潘草地）",
+      "lon": 102.96,
+      "lat": 33.42,
+      "elev_m": 3532,
+      "day_km": 24,
+      "activity": "grassland",
+      "summary": "右路军穿越人迹罕至的高寒沼泽松潘草地，克服严寒饥饿抵达巴西、班佑地区。",
+      "source": "《中国工农红军长征史》第五章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-09-17",
+      "place": "甘肃迭部腊子口（攻克腊子口）",
+      "lon": 103.89,
+      "lat": 34.12,
+      "elev_m": 2062,
+      "day_km": 26,
+      "activity": "battle",
+      "summary": "红四团夜袭天险腊子口，打开红军进入甘南平原和陕北的最后一道关口。",
+      "source": "《中国工农红军长征史》第六章",
       "confidence": "exact"
     },
     {
@@ -219,10 +579,13 @@
       "place": "陕西吴起镇",
       "lon": 108.176,
       "lat": 36.927,
-      "elev_m": 1310,
+      "elev_m": 1376,
       "day_km": 25,
       "activity": "join",
-      "strength_est": [7000, 8000],
+      "strength_est": [
+        7000,
+        8000
+      ],
       "summary": "中共中央与陕甘支队到达吴起镇，与陕北红军会师，中央红军长征胜利结束。",
       "source": "《中国工农红军长征史》第六章",
       "confidence": "exact"
