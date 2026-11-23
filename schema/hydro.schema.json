@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://long-march-sandbox.local/schema/hydro.schema.json",
+  "title": "Key Campaign Rivers",
+  "description": "长征核心战区水系矢量层定义（MIT 原创整理）",
+  "type": "object",
+  "required": ["version", "rivers"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "rivers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "label_at", "coordinates", "source", "confidence"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string", "minLength": 1 },
+          "label_at": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "number" }
+          },
+          "min_zoom": { "type": "number", "minimum": 4, "maximum": 12 },
+          "coordinates": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "type": "number" }
+            }
+          },
+          "note": { "type": "string" },
+          "source": { "type": "string", "minLength": 1 },
+          "confidence": { "type": "string", "enum": ["exact", "approx", "disputed"] }
+        }
+      }
+    }
+  }
+}

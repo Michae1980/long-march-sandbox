@@ -5,6 +5,9 @@
   "license": "MIT",
   "description": "红军长征高精度地形与敌我态势动态沙盘（纯静态、零第三方前端框架、MIT 许可）",
   "scripts": {
-    "validate": "node scripts/validate.mjs"
+    "validate": "node scripts/validate.mjs",
+    "serve": "node scripts/serve.mjs",
+    "build:tiles": ".venv/bin/python scripts/build_tiles.py --preset pilot",
+    "check": "node --check js/tile-engine.js js/tactical-layer.js js/app.js scripts/serve.mjs scripts/validate.mjs && node scripts/validate.mjs"
   }
 }

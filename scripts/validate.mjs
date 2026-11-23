@@ -79,7 +79,7 @@ function main() {
   check('MIT LICENSE present', /MIT License/.test(licText));
   check('THIRD_PARTY_NOTICES.md present', fs.existsSync(path.join(ROOT, 'THIRD_PARTY_NOTICES.md')));
   check('docs/prior-art.md present', fs.existsSync(path.join(ROOT, 'docs', 'prior-art.md')));
-  check('schema files present', ['units', 'track', 'barriers', 'campaigns'].every((s) =>
+  check('schema files present', ['units', 'track', 'barriers', 'campaigns', 'hydro'].every((s) =>
     fs.existsSync(path.join(ROOT, 'schema', `${s}.schema.json`)),
   ));
 
@@ -171,6 +171,18 @@ function main() {
     if (!c.id || !c.name || !okBox || !okDates || !c.summary || !c.source) campErrors += 1;
   }
   check('campaigns.json schema, bbox & dates valid', campaigns.length > 0 && campErrors === 0, `${campaigns.length} campaigns`);
+
+  // 6. Key campaign hydrography
+  const hydroDoc = readJson('data/hydro.json');
+  const rivers = Array.isArray(hydroDoc.rivers) ? hydroDoc.rivers : [];
+  let hydroErrors = 0;
+  for (const r of rivers) {
+    const okCoords = Array.isArray(r.coordinates) && r.coordinates.length >= 3
+      && r.coordinates.every(([lon, lat]) => inBox(lon, lat));
+    const okLabel = Array.isArray(r.label_at) && r.label_at.length === 2 && inBox(r.label_at[0], r.label_at[1]);
+    if (!r.id || !r.name || !okCoords || !okLabel || !r.source || !CONFIDENCE.has(r.confidence)) hydroErrors += 1;
+  }
+  check('hydro.json schema & coordinates valid', rivers.length >= 5 && hydroErrors === 0, `${rivers.length} rivers`);
 
   console.log(`\nRESULT: ${failures === 0 ? 'PASS' : 'FAIL'} (failures=${failures}, warnings=${warnings})`);
   process.exit(failures === 0 ? 0 : 1);

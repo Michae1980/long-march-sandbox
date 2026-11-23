@@ -7,7 +7,7 @@
       "kind": "blockade_line",
       "from_date": "1934-10-10",
       "breach_date": "1934-10-25",
-      "to_date": "1934-10-28",
+      "to_date": "1934-10-30",
       "breach_point": [114.93, 25.38],
       "defender": "粤军陈济棠部",
       "geometry": {
@@ -23,25 +23,88 @@
       "confidence": "approx"
     },
     {
+      "id": "blockade-line-2",
+      "name": "第二道封锁线（桂东—汝城—城口线）",
+      "kind": "blockade_line",
+      "from_date": "1934-10-25",
+      "breach_date": "1934-11-05",
+      "to_date": "1934-11-10",
+      "breach_point": [113.68, 25.55],
+      "defender": "湘军何键部与粤军一部",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [113.94, 26.07],
+          [113.68, 25.55],
+          [113.52, 25.18]
+        ]
+      },
+      "summary": "红军乘湘粤军结合部防务空隙，于汝城、城口间迅速突破第二道封锁线。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx"
+    },
+    {
+      "id": "blockade-line-3",
+      "name": "第三道封锁线（粤汉铁路郴州—宜章—乐昌线）",
+      "kind": "blockade_line",
+      "from_date": "1934-11-03",
+      "breach_date": "1934-11-15",
+      "to_date": "1934-11-20",
+      "breach_point": [112.95, 25.4],
+      "defender": "湘军、粤军及中央军先头部队",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [113.02, 25.79],
+          [112.95, 25.4],
+          [113.35, 25.13]
+        ]
+      },
+      "summary": "红军强攻宜章、良田等地，突破粤汉铁路沿线第三道封锁线进入湘南。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx"
+    },
+    {
       "id": "blockade-line-4",
       "name": "第四道封锁线（湘江防线）",
       "kind": "river_defense",
       "from_date": "1934-11-20",
       "breach_date": "1934-12-01",
-      "to_date": "1934-12-03",
-      "breach_point": [111.06, 25.79],
+      "to_date": "1934-12-06",
+      "breach_point": [110.892, 25.672],
       "defender": "湘军何键部、桂军白崇禧部及中央军追剿纵队",
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [111.23, 25.95],
           [111.06, 25.79],
-          [110.97, 25.67],
-          [110.89, 25.55]
+          [110.892, 25.672],
+          [110.76, 25.52]
         ]
       },
       "summary": "湘江战役全州—兴安—界首一线激战，中央红军强渡湘江突破第四道封锁线，但付出重大伤亡。",
       "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "id": "wujiang-defense",
+      "name": "乌江天险防线",
+      "kind": "river_defense",
+      "from_date": "1934-12-25",
+      "breach_date": "1935-01-03",
+      "to_date": "1935-01-10",
+      "breach_point": [107.46, 27.14],
+      "defender": "黔军王家烈部",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.85, 27.25],
+          [107.46, 27.14],
+          [107.88, 27.45]
+        ]
+      },
+      "summary": "红军在江界河、回龙场、茶山关多点强渡乌江，打开进军遵义的门户。",
+      "source": "《中国工农红军长征史》第二章",
       "confidence": "exact"
     }
   ]

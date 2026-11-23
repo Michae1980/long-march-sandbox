@@ -1,0 +1,83 @@
+{
+  "unit_id": "kmt-xueyue",
+  "notes": "M1 国民党军主要追剿纵队（薛岳兵团）演示轨迹，用于沙盘敌我距离与态势推演。",
+  "points": [
+    {
+      "date": "1934-10-25",
+      "place": "江西赣州—南康集结追剿",
+      "lon": 114.94,
+      "lat": 25.83,
+      "elev_m": 120,
+      "activity": "pursuit",
+      "summary": "国民党中央军薛岳纵队奉命自赣南向西尾追中央红军。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1934-11-28",
+      "place": "湖南零陵—全州东翼压迫",
+      "lon": 111.58,
+      "lat": 26.22,
+      "elev_m": 160,
+      "activity": "pursuit",
+      "summary": "薛岳、周浑元纵队从湘南猛追，企图配合湘桂军将红军合围于湘江以东。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1935-01-05",
+      "place": "贵州贵阳—息烽一线",
+      "lon": 106.72,
+      "lat": 26.85,
+      "elev_m": 1080,
+      "activity": "blocking",
+      "summary": "进驻贵阳并向乌江南岸推进，企图封堵红军南下或东返。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1935-02-26",
+      "place": "贵州遵义南郊忠庄铺（吴奇伟纵队）",
+      "lon": 106.91,
+      "lat": 27.61,
+      "elev_m": 870,
+      "activity": "battle",
+      "summary": "薛岳兵团主力增援遵义遭红军猛烈反击，两个师被击溃。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-03-19",
+      "place": "贵州仁怀—川南边界合围区",
+      "lon": 106.42,
+      "lat": 27.95,
+      "elev_m": 780,
+      "activity": "pursuit",
+      "summary": "被红军三渡赤水吸引，主力向川南、仁怀方向西进合围，致使东翼空虚。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1935-04-08",
+      "place": "贵州贵阳周边紧急回防",
+      "lon": 106.71,
+      "lat": 26.58,
+      "elev_m": 1070,
+      "activity": "blocking",
+      "summary": "红军四渡赤水后逼近贵阳，蒋介石急调滇军与薛岳部回救贵阳。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-05-06",
+      "place": "云南元谋—金沙江南岸",
+      "lon": 101.88,
+      "lat": 25.72,
+      "elev_m": 1120,
+      "activity": "pursuit",
+      "summary": "薛岳追剿主力赶至金沙江南岸时，红军已毁船渡江北去。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "approx"
+    }
+  ]
+}

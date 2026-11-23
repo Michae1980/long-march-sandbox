@@ -1,0 +1,407 @@
+:root {
+  --paper: #f4efe4;
+  --paper-2: #eae2d1;
+  --card: #fcf9f2;
+  --ink: #222c35;
+  --ink-2: #4b5966;
+  --ink-3: #6c7a86;
+  --line: rgba(34, 44, 53, 0.14);
+  --red: #b83227;
+  --red-soft: rgba(184, 50, 39, 0.12);
+  --kmt: #2e5c8a;
+  --kmt-soft: rgba(46, 92, 138, 0.12);
+  --warn: #c26d1f;
+  --serif: Georgia, 'Songti SC', 'Noto Serif SC', serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+button { font-family: inherit; cursor: pointer; }
+
+/* ---------- header ---------- */
+#topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, #faf6ec, var(--paper));
+  border-bottom: 1px solid var(--line);
+}
+
+.brand h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 19px;
+  letter-spacing: 0.05em;
+}
+.brand p {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.campaign-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.campaign-bar button {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 12px;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.campaign-bar button:hover,
+.campaign-bar button.active {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+/* ---------- main stage ---------- */
+#stageWrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+#mapBox {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  background: #e9e2d2;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+#mapBox.dragging { cursor: grabbing; }
+
+#terrainCanvas,
+#tacticalSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#gGrid line {
+  stroke: rgba(34, 44, 53, 0.09);
+  stroke-width: 0.8;
+}
+#gGrid text {
+  font-size: 10px;
+  fill: rgba(75, 89, 102, 0.58);
+  pointer-events: none;
+}
+
+/* ---------- control overlay ---------- */
+.control-box {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  width: 186px;
+  padding: 10px 11px;
+  background: rgba(252, 249, 242, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(34, 44, 53, 0.1);
+}
+.ctl-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+.ctl-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0;
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ctl-row input { accent-color: var(--red); margin: 0; }
+.ctl-sep { height: 1px; background: var(--line); margin: 8px 0; }
+
+.trail-group {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.trail-group button {
+  padding: 4px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 11px;
+}
+.trail-group button.active {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.scale-bar {
+  position: absolute;
+  left: 14px;
+  bottom: 38px;
+  z-index: 15;
+  pointer-events: none;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+#scaleLine {
+  height: 5px;
+  width: 80px;
+  border: 1.5px solid var(--ink-2);
+  border-top: 0;
+  margin-top: 2px;
+  background: rgba(252, 249, 242, 0.65);
+}
+
+.tile-status {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  z-index: 15;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(252, 249, 242, 0.84);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+/* ---------- side panel ---------- */
+#sidePanel {
+  flex: 0 0 328px;
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: var(--card);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-sec {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.panel-sec:last-child { border-bottom: 0; }
+
+.sec-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+.sit-date {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sit-campaign {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--red);
+}
+
+.metrics {
+  margin: 10px 0 0;
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 6px 8px;
+  font-size: 12.5px;
+}
+.metrics dt { color: var(--ink-3); }
+.metrics dd { margin: 0; color: var(--ink); line-height: 1.45; }
+
+.sit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sit-list li {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 12px;
+  line-height: 1.45;
+  cursor: pointer;
+  border-left: 3px solid var(--warn);
+}
+.sit-list li.breached { border-left-color: var(--red); }
+.sit-list li.empty { cursor: default; border-left-color: var(--line); color: var(--ink-3); }
+
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  margin-left: 6px;
+  background: rgba(194, 109, 31, 0.15);
+  color: var(--warn);
+}
+.badge.breached { background: var(--red-soft); color: var(--red); }
+
+.detail-body {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.detail-body h3 {
+  margin: 0 0 4px;
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--ink);
+}
+.detail-meta {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+.detail-src {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* ---------- timeline ---------- */
+#timeline {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 62px;
+  padding: 0 16px;
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+}
+.tl-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#playBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12px;
+}
+#playBtn.playing {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+#dateLabel {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  min-width: 96px;
+}
+.tl-track { flex: 1 1 auto; display: flex; align-items: center; }
+#dateSlider {
+  width: 100%;
+  accent-color: var(--red);
+}
+.chip {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.chip:hover { border-color: var(--red); color: var(--red); }
+
+/* ---------- svg elements ---------- */
+.track-path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.track-node { cursor: pointer; stroke: #fcf9f2; stroke-width: 1.4; }
+.track-node:hover { stroke: var(--ink); stroke-width: 2.2; }
+.barrier-line { fill: none; stroke-linecap: round; cursor: pointer; }
+.barrier-breach { cursor: pointer; }
+.unit-dot { cursor: pointer; stroke: #fff; stroke-width: 2; }
+.map-label {
+  font-family: var(--serif);
+  font-size: 11px;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: rgba(252, 249, 242, 0.88);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+.hydro-casing {
+  fill: none;
+  stroke: rgba(252, 249, 242, 0.65);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.hydro-line {
+  fill: none;
+  stroke: #467896;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.88;
+  cursor: pointer;
+}
+.hydro-line:hover {
+  stroke: #2c5b78;
+  opacity: 1;
+}
+.hydro-label {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 11px;
+  fill: #33627f;
+  paint-order: stroke;
+  stroke: rgba(252, 249, 242, 0.86);
+  stroke-width: 2.8px;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  #stageWrap { flex-direction: column; }
+  #sidePanel {
+    flex: 0 0 38vh;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .brand p { display: none; }
+}
