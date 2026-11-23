@@ -376,7 +376,11 @@
     for (const tr of tracks) {
       const unit = unitsById.get(tr.unit_id);
       if (!unit) continue;
-      if (unit.faction === 'red' && !opts.showRed) continue;
+      if (unit.faction === 'red') {
+        if (!opts.showRed) continue;
+        const armyKey = unit.parent_id || unit.id;
+        if (opts.armies && opts.armies[armyKey] === false) continue;
+      }
       if (unit.faction === 'kmt' && !opts.showKmt) continue;
 
       const sampled = sampleTrack(tr.points, currentDate, opts.trailDays);
@@ -562,9 +566,9 @@
 
     // Axis date captions
     for (const [label, xPos, anchor] of [
-      ['1934.10', padL, 'start'],
-      ['1935.04', padL + plotW * 0.5, 'middle'],
-      ['1935.10', W - padR, 'end'],
+      [startDate.slice(0, 7).replace('-', '.'), padL, 'start'],
+      ['1935.10', padL + plotW * 0.5, 'middle'],
+      [endDate.slice(0, 7).replace('-', '.'), W - padR, 'end'],
     ]) {
       const dt = svgEl('text', {
         x: xPos.toFixed(1), y: (H - 4).toFixed(1),

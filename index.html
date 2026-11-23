@@ -11,7 +11,7 @@
   <header id="topbar">
     <div class="brand">
       <h1>红军长征路线沙盘</h1>
-      <p>1934.10 — 1935.10 · 中央红军逐日机动与敌我态势推演（MIT）</p>
+      <p>1934.10 — 1936.10 · 四路红军长征逐日机动与三大主力会师推演（MIT）</p>
     </div>
     <div id="campaignWidget" class="campaign-widget">
       <button type="button" id="campaignToggle" class="campaign-pill" aria-haspopup="listbox" aria-expanded="false" aria-label="当前战略阶段（点击切换）">
@@ -56,6 +56,14 @@
         <label class="ctl-row"><input type="checkbox" data-layer="barriers" checked><span>动态封锁线</span></label>
         <label class="ctl-row"><input type="checkbox" data-layer="maneuvers" checked><span>战术态势箭头</span></label>
         <label class="ctl-row"><input type="checkbox" data-layer="grid" checked><span>经纬网标尺</span></label>
+        <div class="ctl-sep"></div>
+        <div class="ctl-title">红军方面军筛选</div>
+        <div class="army-grid">
+          <label class="ctl-row"><input type="checkbox" data-army="red-1" checked><span>红一方面军</span></label>
+          <label class="ctl-row"><input type="checkbox" data-army="red-2" checked><span>红二方面军</span></label>
+          <label class="ctl-row"><input type="checkbox" data-army="red-4" checked><span>红四方面军</span></label>
+          <label class="ctl-row"><input type="checkbox" data-army="red-25" checked><span>红二十五军</span></label>
+        </div>
         <div class="ctl-sep"></div>
         <div class="ctl-title">轨迹拖尾窗口</div>
         <div id="trailGroup" class="trail-group" role="group" aria-label="轨迹拖尾天数">

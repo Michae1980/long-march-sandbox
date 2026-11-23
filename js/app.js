@@ -3,10 +3,10 @@
   'use strict';
 
   const START_DATE = '1934-10-10';
-  const END_DATE = '1935-10-19';
+  const END_DATE = '1936-10-22';
   const START_MS = new Date(`${START_DATE}T00:00:00Z`).getTime();
   const TOTAL_DAYS = Math.round((new Date(`${END_DATE}T00:00:00Z`).getTime() - START_MS) / 86400000);
-  // Broad China Central/East/West context anticipating all Red Army routes
+  // Broad China Central/East/West context covering all four Red Army Long March routes
   const DEFAULT_BBOX = [96.0, 20.5, 121.5, 40.5];
 
   const S = {
@@ -19,6 +19,7 @@
     showBarriers: true,
     showManeuvers: true,
     showGrid: true,
+    armies: { 'red-1': true, 'red-2': true, 'red-4': true, 'red-25': true },
     playing: false,
     speedDaysPerSec: 3,
     unitsById: new Map(),
@@ -211,7 +212,7 @@
     const livePositions = window.LM.Tactical.renderTracksAndUnits(
       { gTracks: el.gTracks, gUnits: el.gUnits, gLabels: el.gLabels },
       engine, S.unitsById, S.tracks, currentDate,
-      { showRed: S.showRed, showKmt: S.showKmt, trailDays: S.trailDays },
+      { showRed: S.showRed, showKmt: S.showKmt, trailDays: S.trailDays, armies: S.armies },
       renderDetail,
     );
     if (editor) {
@@ -220,7 +221,7 @@
         tracks: S.tracks,
         barriers: S.barriers,
         unitsById: S.unitsById,
-        opts: { showRed: S.showRed, showKmt: S.showKmt, showBarriers: S.showBarriers },
+        opts: { showRed: S.showRed, showKmt: S.showKmt, showBarriers: S.showBarriers, armies: S.armies },
       });
     }
     window.LM.Tactical.updateScaleBar(el.scaleLabel, el.scaleLine, engine);
@@ -361,6 +362,13 @@
       });
     }
 
+    for (const cb of document.querySelectorAll('.control-box input[data-army]')) {
+      cb.addEventListener('change', () => {
+        S.armies[cb.dataset.army] = cb.checked;
+        scheduleRender();
+      });
+    }
+
     for (const btn of el.trailGroup.querySelectorAll('button[data-trail]')) {
       btn.addEventListener('click', () => {
         S.trailDays = Number(btn.dataset.trail);
@@ -420,6 +428,9 @@
       'data/tracks/red-1-corps3.json',
       'data/tracks/red-1-corps5.json',
       'data/tracks/red-1-corps9.json',
+      'data/tracks/red-2.json',
+      'data/tracks/red-4.json',
+      'data/tracks/red-25.json',
       'data/tracks/kmt-xueyue.json',
       'data/tracks/kmt-xiang.json',
       'data/tracks/kmt-gui.json',

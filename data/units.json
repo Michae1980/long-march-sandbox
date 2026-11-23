@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "units": [
     {
       "id": "red-1",
@@ -12,13 +12,13 @@
       "color": "#c0392b",
       "line_style": "solid",
       "from_date": "1934-10-10",
-      "to_date": "1935-10-19",
+      "to_date": "1936-10-22",
       "initial_strength": [86000, 86800],
       "source": "《中国工农红军长征史》（中共党史出版社）"
     },
     {
       "id": "red-1-hq",
-      "name": "中央纵队（军委纵队）",
+      "name": "中央纵队（红一方面军主力）",
       "short_name": "中央纵队",
       "faction": "red",
       "echelon": "hq",
@@ -26,7 +26,7 @@
       "color": "#a93226",
       "line_style": "solid",
       "from_date": "1934-10-10",
-      "to_date": "1935-10-19",
+      "to_date": "1936-10-22",
       "source": "《中国工农红军长征史》"
     },
     {
@@ -84,6 +84,51 @@
       "from_date": "1934-10-10",
       "to_date": "1935-06-30",
       "source": "《中国工农红军长征史》"
+    },
+    {
+      "id": "red-2",
+      "name": "中国工农红军第二方面军（红二、六军团）",
+      "short_name": "红二方面军",
+      "faction": "red",
+      "echelon": "front_army",
+      "parent_id": null,
+      "commander": "贺龙、任弼时、关向应、肖克",
+      "color": "#c02942",
+      "line_style": "solid",
+      "from_date": "1935-11-19",
+      "to_date": "1936-10-22",
+      "initial_strength": [17000, 18000],
+      "source": "《中国工农红军长征史》第七章"
+    },
+    {
+      "id": "red-4",
+      "name": "中国工农红军第四方面军",
+      "short_name": "红四方面军",
+      "faction": "red",
+      "echelon": "front_army",
+      "parent_id": null,
+      "commander": "徐向前、陈昌浩、朱德、张国焘",
+      "color": "#8b1e3f",
+      "line_style": "solid",
+      "from_date": "1935-03-28",
+      "to_date": "1936-10-22",
+      "initial_strength": [80000, 82000],
+      "source": "《中国工农红军长征史》第八章"
+    },
+    {
+      "id": "red-25",
+      "name": "中国工农红军第二十五军",
+      "short_name": "红二十五军",
+      "faction": "red",
+      "echelon": "corps",
+      "parent_id": null,
+      "commander": "程子华、吴焕先、徐海东",
+      "color": "#d35400",
+      "line_style": "solid",
+      "from_date": "1934-11-16",
+      "to_date": "1935-09-16",
+      "initial_strength": [2900, 3000],
+      "source": "《中国工农红军长征史》第九章"
     },
     {
       "id": "kmt-xueyue",
