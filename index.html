@@ -34,6 +34,7 @@
         <g id="gTracks"></g>
         <g id="gUnits"></g>
         <g id="gLabels"></g>
+        <g id="gEditor"></g>
       </svg>
 
       <section class="control-box" aria-label="图层与拖尾控制">
@@ -89,12 +90,14 @@
       <input type="range" id="dateSlider" min="0" max="374" step="1" value="0" aria-label="长征日期滑块">
     </div>
     <div class="tl-right">
+      <button type="button" id="editModeBtn" class="chip">标绘修订</button>
       <button type="button" id="resetViewBtn" class="chip">全景视野</button>
     </div>
   </footer>
 
   <script src="js/tile-engine.js"></script>
   <script src="js/tactical-layer.js"></script>
+  <script src="js/editor.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

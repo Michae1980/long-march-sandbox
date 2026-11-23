@@ -24,11 +24,13 @@
     rivers: [],
     campaigns: [],
     activeCampaignId: null,
+    editMode: false,
   };
 
   const $ = (id) => document.getElementById(id);
   const el = {};
   let engine = null;
+  let editor = null;
   let rafId = null;
   let playTimer = null;
 
@@ -154,6 +156,15 @@
       { showRed: S.showRed, showKmt: S.showKmt, trailDays: S.trailDays },
       renderDetail,
     );
+    if (editor) {
+      editor.render({
+        currentDate,
+        tracks: S.tracks,
+        barriers: S.barriers,
+        unitsById: S.unitsById,
+        opts: { showRed: S.showRed, showKmt: S.showKmt, showBarriers: S.showBarriers },
+      });
+    }
     window.LM.Tactical.updateScaleBar(el.scaleLabel, el.scaleLine, engine);
     renderSituation(currentDate, livePositions, activeBarriers);
 
@@ -168,6 +179,7 @@
     p.set('date', offsetToDate(S.dayOffset));
     p.set('trail', String(S.trailDays));
     if (S.activeCampaignId) p.set('campaign', S.activeCampaignId);
+    if (S.editMode) p.set('edit', '1');
     try {
       history.replaceState(null, '', `${location.pathname}?${p.toString()}`);
     } catch { /* ignore */ }
@@ -200,7 +212,7 @@
     let lastY = 0;
 
     el.mapBox.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.control-box')) return;
+      if (e.target.closest('.control-box, .edit-bar, #gEditor')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       dragging = true;
       lastX = e.clientX;
@@ -223,7 +235,7 @@
     el.mapBox.addEventListener('pointercancel', endDrag);
 
     el.mapBox.addEventListener('wheel', (e) => {
-      if (e.target.closest('.control-box')) return;
+      if (e.target.closest('.control-box, .edit-bar')) return;
       e.preventDefault();
       const r = el.mapBox.getBoundingClientRect();
       engine.zoomAt(e.clientX - r.left, e.clientY - r.top, -e.deltaY * 0.0022);
@@ -231,7 +243,7 @@
     }, { passive: false });
 
     el.mapBox.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.control-box')) return;
+      if (e.target.closest('.control-box, .edit-bar, #gEditor')) return;
       const r = el.mapBox.getBoundingClientRect();
       engine.zoomAt(e.clientX - r.left, e.clientY - r.top, 0.85);
       scheduleRender();
@@ -250,6 +262,14 @@
       scheduleRender();
       updateUrl();
     });
+    if (el.editModeBtn) {
+      el.editModeBtn.addEventListener('click', () => {
+        S.editMode = !S.editMode;
+        if (editor) editor.setEnabled(S.editMode);
+        scheduleRender();
+        updateUrl();
+      });
+    }
 
     for (const cb of document.querySelectorAll('.control-box input[data-layer]')) {
       cb.addEventListener('change', () => {
@@ -334,6 +354,7 @@
     el.gTracks = $('gTracks');
     el.gUnits = $('gUnits');
     el.gLabels = $('gLabels');
+    el.gEditor = $('gEditor');
     el.campaignBar = $('campaignBar');
     el.trailGroup = $('trailGroup');
     el.scaleLabel = $('scaleLabel');
@@ -348,12 +369,27 @@
     el.speedBtn = $('speedBtn');
     el.dateLabel = $('dateLabel');
     el.dateSlider = $('dateSlider');
+    el.editModeBtn = $('editModeBtn');
     el.resetViewBtn = $('resetViewBtn');
 
     el.dateSlider.min = '0';
     el.dateSlider.max = String(TOTAL_DAYS);
 
     engine = new window.LM.TileEngine(el.canvas, { onTileUpdate: scheduleRender });
+    if (window.LM.SandboxEditor && el.gEditor) {
+      editor = new window.LM.SandboxEditor({
+        gEditor: el.gEditor,
+        mapBox: el.mapBox,
+        engine,
+        onMutate: scheduleRender,
+        onExit: () => {
+          S.editMode = false;
+          editor.setEnabled(false);
+          scheduleRender();
+          updateUrl();
+        },
+      });
+    }
     const rect = el.mapBox.getBoundingClientRect();
     engine.resize(rect.width, rect.height);
     engine.fitBbox(DEFAULT_BBOX);
@@ -388,6 +424,10 @@
     }
     if (params.get('date')) {
       S.dayOffset = dateToOffset(params.get('date'));
+    }
+    if (params.get('edit') === '1' && editor) {
+      S.editMode = true;
+      editor.setEnabled(true);
     }
 
     el.dateSlider.value = String(S.dayOffset);
