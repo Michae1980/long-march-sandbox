@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://long-march-sandbox.local/schema/campaigns.schema.json",
+  "title": "Strategic Campaigns & Tactical Maneuvers",
+  "description": "长征战略阶段书签、微距推荐视口与敌我态势箭头",
+  "type": "object",
+  "required": ["version", "campaigns"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "campaigns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "from_date", "to_date", "bbox", "summary", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string", "minLength": 1 },
+          "from_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "to_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": { "type": "number" }
+          },
+          "trail_days": { "type": "integer", "minimum": 1, "maximum": 400 },
+          "summary": { "type": "string", "minLength": 1 },
+          "maneuvers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "faction", "kind", "label", "from_date", "to_date", "path"],
+              "properties": {
+                "id": { "type": "string" },
+                "faction": { "type": "string", "enum": ["red", "kmt"] },
+                "kind": { "type": "string", "enum": ["advance", "feint", "pursuit", "intercept", "encircle"] },
+                "label": { "type": "string" },
+                "from_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+                "to_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+                "path": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": { "type": "number" }
+                  }
+                }
+              }
+            }
+          },
+          "source": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "unit_id": "red-1-hq",
+  "notes": "M0 最小骨架验证样本；M1/M2 将按逐日史料加密至完整 375 天节点。",
+  "points": [
+    {
+      "date": "1934-10-10",
+      "place": "江西瑞金—于都集结出发",
+      "lon": 115.415,
+      "lat": 25.952,
+      "elev_m": 135,
+      "day_km": 0,
+      "activity": "march",
+      "strength_est": [86000, 86800],
+      "summary": "中共中央、中革军委率红一方面军主力从瑞金、于都地区集结出发，开始长征。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-12-01",
+      "place": "广西兴安界首（强渡湘江）",
+      "lon": 110.892,
+      "lat": 25.672,
+      "elev_m": 215,
+      "day_km": 28,
+      "activity": "battle",
+      "strength_est": [30000, 35000],
+      "summary": "中央纵队及主力强渡湘江突破第四道封锁线。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-15",
+      "place": "贵州遵义（遵义会议）",
+      "lon": 106.927,
+      "lat": 27.694,
+      "elev_m": 850,
+      "day_km": 0,
+      "activity": "meeting",
+      "strength_est": [30000, 35000],
+      "summary": "中共中央召开政治局扩大会议（遵义会议），确立毛泽东在党中央和红军的领导地位。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-29",
+      "place": "贵州习水土城—元厚（一渡赤水）",
+      "lon": 106.192,
+      "lat": 28.326,
+      "elev_m": 312,
+      "day_km": 32,
+      "activity": "crossing",
+      "summary": "青杠坡受挫后西渡赤水河进入川南，拉开四渡赤水序幕。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-10-19",
+      "place": "陕西吴起镇",
+      "lon": 108.176,
+      "lat": 36.927,
+      "elev_m": 1310,
+      "day_km": 25,
+      "activity": "join",
+      "strength_est": [7000, 8000],
+      "summary": "中共中央与陕甘支队到达吴起镇，与陕北红军会师，中央红军长征胜利结束。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact"
+    }
+  ]
+}

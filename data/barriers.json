@@ -1,0 +1,48 @@
+{
+  "version": "0.1.0",
+  "barriers": [
+    {
+      "id": "blockade-line-1",
+      "name": "第一道封锁线（安远—信丰线）",
+      "kind": "blockade_line",
+      "from_date": "1934-10-10",
+      "breach_date": "1934-10-25",
+      "to_date": "1934-10-28",
+      "breach_point": [114.93, 25.38],
+      "defender": "粤军陈济棠部",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [115.39, 25.13],
+          [114.93, 25.38],
+          [114.76, 25.63]
+        ]
+      },
+      "summary": "中央红军于安远、信丰间突破粤军第一道封锁线，向粤赣边西进。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx"
+    },
+    {
+      "id": "blockade-line-4",
+      "name": "第四道封锁线（湘江防线）",
+      "kind": "river_defense",
+      "from_date": "1934-11-20",
+      "breach_date": "1934-12-01",
+      "to_date": "1934-12-03",
+      "breach_point": [111.06, 25.79],
+      "defender": "湘军何键部、桂军白崇禧部及中央军追剿纵队",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [111.23, 25.95],
+          [111.06, 25.79],
+          [110.97, 25.67],
+          [110.89, 25.55]
+        ]
+      },
+      "summary": "湘江战役全州—兴安—界首一线激战，中央红军强渡湘江突破第四道封锁线，但付出重大伤亡。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    }
+  ]
+}

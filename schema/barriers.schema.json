@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://long-march-sandbox.local/schema/barriers.schema.json",
+  "title": "Dynamic Blockade Lines & Encirclements",
+  "description": "国民党军封锁线、包围圈与防线的动态空间与时间定义",
+  "type": "object",
+  "required": ["version", "barriers"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "barriers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "kind", "from_date", "to_date", "defender", "geometry", "summary", "source", "confidence"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["blockade_line", "encirclement", "garrison", "river_defense"] },
+          "from_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "breach_date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "to_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "breach_point": {
+            "type": ["array", "null"],
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "number" }
+          },
+          "defender": { "type": "string", "minLength": 1 },
+          "geometry": {
+            "type": "object",
+            "required": ["type", "coordinates"],
+            "properties": {
+              "type": { "type": "string", "enum": ["LineString", "Polygon"] },
+              "coordinates": { "type": "array", "minItems": 2 }
+            }
+          },
+          "summary": { "type": "string", "minLength": 1 },
+          "source": { "type": "string", "minLength": 1 },
+          "confidence": { "type": "string", "enum": ["exact", "approx", "disputed"] }
+        }
+      }
+    }
+  }
+}

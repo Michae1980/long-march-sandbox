@@ -1,0 +1,10 @@
+{
+  "name": "long-march-sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "红军长征高精度地形与敌我态势动态沙盘（纯静态、零第三方前端框架、MIT 许可）",
+  "scripts": {
+    "validate": "node scripts/validate.mjs"
+  }
+}

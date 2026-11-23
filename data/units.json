@@ -1,0 +1,103 @@
+{
+  "version": "0.1.0",
+  "units": [
+    {
+      "id": "red-1",
+      "name": "中国工农红军第一方面军（中央红军）",
+      "short_name": "红一方面军",
+      "faction": "red",
+      "echelon": "front_army",
+      "parent_id": null,
+      "commander": "中革军委（朱德、周恩来、毛泽东等）",
+      "color": "#c0392b",
+      "line_style": "solid",
+      "from_date": "1934-10-10",
+      "to_date": "1935-10-19",
+      "initial_strength": [86000, 86800],
+      "source": "《中国工农红军长征史》（中共党史出版社）"
+    },
+    {
+      "id": "red-1-hq",
+      "name": "中央纵队（军委纵队）",
+      "short_name": "中央纵队",
+      "faction": "red",
+      "echelon": "hq",
+      "parent_id": "red-1",
+      "color": "#a93226",
+      "line_style": "solid",
+      "from_date": "1934-10-10",
+      "to_date": "1935-10-19",
+      "source": "《中国工农红军长征史》"
+    },
+    {
+      "id": "red-1-corps1",
+      "name": "红一军团",
+      "short_name": "一军团",
+      "faction": "red",
+      "echelon": "corps",
+      "parent_id": "red-1",
+      "commander": "林彪、聂荣臻",
+      "color": "#d94f3d",
+      "line_style": "solid",
+      "from_date": "1934-10-10",
+      "to_date": "1935-10-19",
+      "source": "《中国工农红军长征史》"
+    },
+    {
+      "id": "red-1-corps3",
+      "name": "红三军团",
+      "short_name": "三军团",
+      "faction": "red",
+      "echelon": "corps",
+      "parent_id": "red-1",
+      "commander": "彭德怀、杨尚昆",
+      "color": "#e67e22",
+      "line_style": "solid",
+      "from_date": "1934-10-10",
+      "to_date": "1935-10-19",
+      "source": "《中国工农红军长征史》"
+    },
+    {
+      "id": "kmt-xueyue",
+      "name": "国民党军第二路追剿兵团（薛岳部）",
+      "short_name": "薛岳兵团",
+      "faction": "kmt",
+      "echelon": "route_army",
+      "parent_id": null,
+      "commander": "薛岳",
+      "color": "#2e5c8a",
+      "line_style": "dashed",
+      "from_date": "1934-10-20",
+      "to_date": "1935-06-30",
+      "source": "《中国工农红军长征史》"
+    },
+    {
+      "id": "kmt-xiang",
+      "name": "湘军追剿部队（何键部）",
+      "short_name": "湘军",
+      "faction": "kmt",
+      "echelon": "route_army",
+      "parent_id": null,
+      "commander": "何键",
+      "color": "#4a749c",
+      "line_style": "dashed",
+      "from_date": "1934-10-25",
+      "to_date": "1934-12-15",
+      "source": "《中国工农红军长征史》"
+    },
+    {
+      "id": "kmt-chuan",
+      "name": "川军堵截部队（刘湘部）",
+      "short_name": "川军",
+      "faction": "kmt",
+      "echelon": "route_army",
+      "parent_id": null,
+      "commander": "刘湘",
+      "color": "#3c6382",
+      "line_style": "dashed",
+      "from_date": "1935-01-15",
+      "to_date": "1935-07-31",
+      "source": "《中国工农红军长征史》"
+    }
+  ]
+}
