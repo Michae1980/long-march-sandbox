@@ -1,0 +1,61 @@
+{
+  "unit_id": "kmt-xiang",
+  "notes": "湘军何键部（刘建绪纵队）在湘江战役阶段由零陵、全州南下进攻觉山铺的关键轨迹。",
+  "points": [
+    {
+      "date": "1934-11-22",
+      "place": "湖南零陵（集结南下）",
+      "lon": 111.61,
+      "lat": 26.22,
+      "elev_m": 150,
+      "activity": "blocking",
+      "summary": "湘军刘建绪部奉命由零陵向广西全州机动，企图封锁湘江西岸。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1934-11-27",
+      "place": "广西全州城郊",
+      "lon": 111.23,
+      "lat": 25.95,
+      "elev_m": 165,
+      "activity": "blocking",
+      "summary": "抢占全州城并沿湘江西岸向南推进，企图夺回屏山渡与界首方向渡口。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-11-30",
+      "place": "广西全州觉山铺（北翼猛攻）",
+      "lon": 111.15,
+      "lat": 25.89,
+      "elev_m": 230,
+      "activity": "battle",
+      "summary": "四个师兵力猛攻觉山铺红一军团阻击阵地，与南翼桂军形成南北对进夹击态势。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-12-02",
+      "place": "全州—界首以北湘江沿岸",
+      "lon": 110.97,
+      "lat": 25.73,
+      "elev_m": 200,
+      "activity": "pursuit",
+      "summary": "突破阻击线抵近渡口时，中共中央与红军主力已渡过湘江，尾追截击落空。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1934-12-10",
+      "place": "湖南城步—通道外围",
+      "lon": 110.32,
+      "lat": 26.36,
+      "elev_m": 480,
+      "activity": "blocking",
+      "summary": "在湘西一线重兵布防等待红军北上，但红军随即在通道转兵西入贵州。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "approx"
+    }
+  ]
+}

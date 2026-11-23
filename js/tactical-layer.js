@@ -192,6 +192,47 @@
     return activeList;
   }
 
+  function renderManeuvers(gManeuvers, engine, campaigns, currentDate, visible) {
+    if (!gManeuvers) return;
+    gManeuvers.replaceChildren();
+    if (!visible || !campaigns || !campaigns.length) return;
+    const frag = document.createDocumentFragment();
+    for (const c of campaigns) {
+      if (!Array.isArray(c.maneuvers)) continue;
+      for (const m of c.maneuvers) {
+        if (currentDate < m.from_date || currentDate > m.to_date) continue;
+        const pts = (m.path || []).map(([lon, lat]) => engine.lonLatToScreen(lon, lat));
+        if (pts.length < 2) continue;
+        let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+        if (pts.length === 3) {
+          d += ` Q${pts[1][0].toFixed(1)} ${pts[1][1].toFixed(1)} ${pts[2][0].toFixed(1)} ${pts[2][1].toFixed(1)}`;
+        } else {
+          for (let i = 1; i < pts.length; i += 1) d += ` L${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}`;
+        }
+        const isRed = m.faction === 'red';
+        const isDashed = m.kind === 'feint' || m.kind === 'encircle' || !isRed;
+        frag.appendChild(svgEl('path', {
+          d,
+          class: 'maneuver-line',
+          stroke: isRed ? 'rgba(184, 50, 39, 0.72)' : 'rgba(46, 92, 138, 0.78)',
+          'stroke-width': m.kind === 'advance' ? 4.2 : 3.4,
+          'stroke-dasharray': isDashed ? '8 5' : null,
+          'marker-end': isRed ? 'url(#arrowRed)' : 'url(#arrowKmt)',
+        }));
+        const anchor = pts[Math.floor(pts.length / 2)];
+        const lbl = svgEl('text', {
+          x: (anchor[0] + 6).toFixed(1),
+          y: (anchor[1] - 6).toFixed(1),
+          class: 'maneuver-label',
+          fill: isRed ? '#9e281f' : '#234a70',
+        });
+        lbl.textContent = m.label;
+        frag.appendChild(lbl);
+      }
+    }
+    gManeuvers.appendChild(frag);
+  }
+
   function renderTracksAndUnits(layers, engine, unitsById, tracks, currentDate, opts, onSelect) {
     const { gTracks, gUnits, gLabels } = layers;
     gTracks.replaceChildren();
@@ -319,6 +360,7 @@
     renderGrid,
     renderHydro,
     renderBarriers,
+    renderManeuvers,
     renderTracksAndUnits,
     updateScaleBar,
   };

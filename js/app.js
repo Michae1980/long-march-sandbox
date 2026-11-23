@@ -14,6 +14,7 @@
     showRed: true,
     showKmt: true,
     showBarriers: true,
+    showManeuvers: true,
     showHydro: true,
     showGrid: true,
     playing: false,
@@ -150,6 +151,7 @@
     const activeBarriers = window.LM.Tactical.renderBarriers(
       el.gBarriers, engine, S.barriers, currentDate, S.showBarriers, renderDetail,
     );
+    window.LM.Tactical.renderManeuvers(el.gManeuvers, engine, S.campaigns, currentDate, S.showManeuvers);
     const livePositions = window.LM.Tactical.renderTracksAndUnits(
       { gTracks: el.gTracks, gUnits: el.gUnits, gLabels: el.gLabels },
       engine, S.unitsById, S.tracks, currentDate,
@@ -277,6 +279,7 @@
         if (k === 'red') S.showRed = cb.checked;
         else if (k === 'kmt') S.showKmt = cb.checked;
         else if (k === 'barriers') S.showBarriers = cb.checked;
+        else if (k === 'maneuvers') S.showManeuvers = cb.checked;
         else if (k === 'hydro') S.showHydro = cb.checked;
         else if (k === 'grid') S.showGrid = cb.checked;
         scheduleRender();
@@ -330,19 +333,26 @@
   }
 
   async function loadData() {
-    const [unitsDoc, barriersDoc, hydroDoc, campaignsDoc, redHq, kmtXue] = await Promise.all([
+    const trackFiles = [
+      'data/tracks/red-1-hq.json',
+      'data/tracks/red-1-corps1.json',
+      'data/tracks/red-1-corps3.json',
+      'data/tracks/kmt-xueyue.json',
+      'data/tracks/kmt-xiang.json',
+      'data/tracks/kmt-chuan.json',
+    ];
+    const [unitsDoc, barriersDoc, hydroDoc, campaignsDoc, ...tracks] = await Promise.all([
       fetch('data/units.json').then((r) => r.json()),
       fetch('data/barriers.json').then((r) => r.json()),
       fetch('data/hydro.json').then((r) => r.json()),
       fetch('data/campaigns.json').then((r) => r.json()),
-      fetch('data/tracks/red-1-hq.json').then((r) => r.json()),
-      fetch('data/tracks/kmt-xueyue.json').then((r) => r.json()),
+      ...trackFiles.map((f) => fetch(f).then((r) => r.json())),
     ]);
     for (const u of unitsDoc.units || []) S.unitsById.set(u.id, u);
     S.barriers = barriersDoc.barriers || [];
     S.rivers = hydroDoc.rivers || [];
     S.campaigns = campaignsDoc.campaigns || [];
-    S.tracks = [redHq, kmtXue];
+    S.tracks = tracks;
   }
 
   async function init() {
@@ -351,6 +361,7 @@
     el.gGrid = $('gGrid');
     el.gHydro = $('gHydro');
     el.gBarriers = $('gBarriers');
+    el.gManeuvers = $('gManeuvers');
     el.gTracks = $('gTracks');
     el.gUnits = $('gUnits');
     el.gLabels = $('gLabels');

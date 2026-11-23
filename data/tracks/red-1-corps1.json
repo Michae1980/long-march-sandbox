@@ -1,0 +1,162 @@
+{
+  "unit_id": "red-1-corps1",
+  "notes": "红一军团在湘江战役（北翼觉山铺阻击）与四渡赤水（主攻与机动前锋）的关键日分路轨迹。",
+  "points": [
+    {
+      "date": "1934-11-25",
+      "place": "湖南道县西进全州方向",
+      "lon": 111.58,
+      "lat": 25.52,
+      "elev_m": 220,
+      "day_km": 30,
+      "activity": "march",
+      "summary": "红一军团作为左路先遣前锋，抢在湘军之前向全州以南湘江渡口急进。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1934-11-27",
+      "place": "广西全州屏山渡—大坪渡",
+      "lon": 111.06,
+      "lat": 25.79,
+      "elev_m": 185,
+      "day_km": 32,
+      "activity": "crossing",
+      "summary": "先头部队控制屏山渡至界首间湘江渡口，并向全州南郊展开防御。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-11-30",
+      "place": "广西全州觉山铺（北翼血战阻击）",
+      "lon": 111.12,
+      "lat": 25.86,
+      "elev_m": 240,
+      "day_km": 12,
+      "activity": "battle",
+      "summary": "红一军团红二师、红一师在觉山铺一线死守阻击南下湘军刘建绪部，为中央纵队渡江争取时间。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1934-12-01",
+      "place": "全州白沙铺—西延山脉",
+      "lon": 110.79,
+      "lat": 25.84,
+      "elev_m": 460,
+      "day_km": 26,
+      "activity": "march",
+      "summary": "完成北翼阻击任务后交替掩护西撤渡过湘江，进入越城岭山区。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-19",
+      "place": "贵州桐梓（遵义北出前锋）",
+      "lon": 106.82,
+      "lat": 28.13,
+      "elev_m": 960,
+      "day_km": 28,
+      "activity": "march",
+      "summary": "遵义会议后红一军团沿川黔公路北出桐梓，掩护主力向赤水方向机动。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-01-29",
+      "place": "贵州习水元厚（一渡赤水）",
+      "lon": 106.16,
+      "lat": 28.41,
+      "elev_m": 300,
+      "day_km": 30,
+      "activity": "crossing",
+      "summary": "自元厚渡口西渡赤水河进入川南古蔺、叙永边境。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-02-07",
+      "place": "云南威信扎西（扎西集结）",
+      "lon": 105.05,
+      "lat": 27.88,
+      "elev_m": 1180,
+      "day_km": 26,
+      "activity": "rest",
+      "summary": "抵达扎西地区进行整编，准备回师东进黔北。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-02-19",
+      "place": "四川古蔺太平渡（二渡赤水）",
+      "lon": 106.11,
+      "lat": 28.21,
+      "elev_m": 340,
+      "day_km": 35,
+      "activity": "crossing",
+      "summary": "乘黔北敌军空虚东渡赤水河，向桐梓、遵义疾进。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-02-26",
+      "place": "贵州桐梓—娄山关北翼",
+      "lon": 106.84,
+      "lat": 28.05,
+      "elev_m": 1220,
+      "day_km": 24,
+      "activity": "battle",
+      "summary": "配合红三军团攻克娄山关后向遵义北郊推进，歼灭回援敌军。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-03-16",
+      "place": "贵州仁怀茅台（三渡赤水）",
+      "lon": 106.38,
+      "lat": 27.86,
+      "elev_m": 440,
+      "day_km": 28,
+      "activity": "crossing",
+      "summary": "自茅台附近再次西渡赤水河，大造北渡长江声势吸引国民党军主力西调。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-03-21",
+      "place": "四川古蔺二郎滩（四渡赤水）",
+      "lon": 106.16,
+      "lat": 28.08,
+      "elev_m": 350,
+      "day_km": 34,
+      "activity": "crossing",
+      "summary": "趁敌军向川南合围之际秘密东渡赤水河，挥师南下直插乌江。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-04-06",
+      "place": "贵州龙里—贵阳东翼（佯攻贵阳）",
+      "lon": 106.98,
+      "lat": 26.45,
+      "elev_m": 1100,
+      "day_km": 32,
+      "activity": "march",
+      "summary": "红一军团一部逼近贵阳东郊龙里、贵定一线，迫使蒋介石急调滇军东援，云南防务由此空虚。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-04-29",
+      "place": "云南寻甸—禄劝（直扑金沙江）",
+      "lon": 102.78,
+      "lat": 25.72,
+      "elev_m": 1750,
+      "day_km": 42,
+      "activity": "forced_march",
+      "summary": "威逼昆明后迅速折向西北，急行军直奔金沙江龙街渡、皎平渡方向。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    }
+  ]
+}
