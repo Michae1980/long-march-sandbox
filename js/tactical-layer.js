@@ -1,9 +1,10 @@
-/* Long March Sandbox — Native SVG Tactical & Blockade Layer Renderer (MIT) */
+/* Long March Sandbox — Native SVG Tactical, Admin Canvas & Blockade Layer Renderer (MIT) */
 (function () {
   'use strict';
 
   const LM = (window.LM = window.LM || {});
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const HAN_RE = /[\u4e00-\u9fff]/;
 
   function svgEl(tag, attrs = {}) {
     const node = document.createElementNS(SVG_NS, tag);
@@ -72,7 +73,6 @@
       current = { ...last, interpolated: false };
     }
 
-    // Apply trailing window filter for crisp visual clarity (e.g., Four Crossings of Chishui)
     let visibleHistory = history;
     if (trailDays > 0 && history.length > 1) {
       visibleHistory = history.filter((pt) => daysDiff(pt.date, currentDate) <= trailDays);
@@ -110,25 +110,154 @@
     gGrid.appendChild(frag);
   }
 
-  function renderHydro(gHydro, engine, rivers, visible, onSelect) {
+  /**
+   * Render modern China administrative boundaries (provinces + county/county-level cities)
+   * onto a dedicated Canvas layer with viewport culling and collision-free labels.
+   */
+  function renderAdminCanvas(canvas, engine, adminData, visible) {
+    if (!canvas) return;
+    const targetW = Math.round(engine.width * engine.dpr);
+    const targetH = Math.round(engine.height * engine.dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.setTransform(engine.dpr, 0, 0, engine.dpr, 0, 0);
+    ctx.clearRect(0, 0, engine.width, engine.height);
+
+    if (!visible || !adminData) {
+      ctx.restore();
+      return;
+    }
+
+    const [minLon, maxLat] = engine.screenToLonLat(0, 0);
+    const [maxLon, minLat] = engine.screenToLonLat(engine.width, engine.height);
+    const zoom = engine.view.zoom;
+
+    const strokeLayer = (items, strokeStyle, lineWidth, dash) => {
+      if (!items || !items.length) return;
+      ctx.save();
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.lineJoin = 'round';
+      ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      for (const item of items) {
+        const b = item.b;
+        if (b[2] < minLon || b[0] > maxLon || b[3] < minLat || b[1] > maxLat) continue;
+        for (const ring of item.r) {
+          if (ring.length < 2) continue;
+          const [x0, y0] = engine.lonLatToScreen(ring[0][0], ring[0][1]);
+          ctx.moveTo(x0, y0);
+          for (let i = 1; i < ring.length; i += 1) {
+            const [x, y] = engine.lonLatToScreen(ring[i][0], ring[i][1]);
+            ctx.lineTo(x, y);
+          }
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // County / county-level city boundaries at zoom >= 6.4
+    if (zoom >= 6.4 && adminData.counties && adminData.counties.length) {
+      const alpha = zoom >= 7.6 ? 0.42 : 0.26;
+      strokeLayer(adminData.counties, `rgba(62, 78, 96, ${alpha})`, zoom >= 7.6 ? 0.85 : 0.65, []);
+    }
+
+    // Provincial boundaries across all zoom levels
+    if (adminData.provinces && adminData.provinces.length) {
+      strokeLayer(adminData.provinces, 'rgba(54, 68, 84, 0.56)', zoom >= 7 ? 1.45 : 1.15, [6, 3]);
+    }
+
+    // Collision-free administrative labels
+    const occupied = [];
+    const canPlace = (x, y, w, h) => {
+      const pad = 4;
+      const x0 = x - w / 2 - pad;
+      const y0 = y - h / 2 - pad;
+      const x1 = x + w / 2 + pad;
+      const y1 = y + h / 2 + pad;
+      if (x0 < 8 || y0 < 8 || x1 > engine.width - 8 || y1 > engine.height - 8) return false;
+      for (const box of occupied) {
+        if (!(x1 < box[0] || x0 > box[2] || y1 < box[1] || y0 > box[3])) return false;
+      }
+      occupied.push([x0, y0, x1, y1]);
+      return true;
+    };
+
+    const drawLabels = (items, font, fillStyle, textHeight, prioritizeHan) => {
+      if (!items || !items.length) return;
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(252, 249, 242, 0.86)';
+      ctx.lineWidth = 3;
+      ctx.fillStyle = fillStyle;
+
+      const visibleItems = [];
+      for (const item of items) {
+        const c = item.c;
+        if (!c || c[0] < minLon || c[0] > maxLon || c[1] < minLat || c[1] > maxLat) continue;
+        visibleItems.push(item);
+      }
+      if (prioritizeHan) {
+        visibleItems.sort((a, b) => (HAN_RE.test(b.n) ? 1 : 0) - (HAN_RE.test(a.n) ? 1 : 0));
+      }
+
+      for (const item of visibleItems) {
+        const [x, y] = engine.lonLatToScreen(item.c[0], item.c[1]);
+        const label = item.n;
+        const w = ctx.measureText(label).width;
+        if (!canPlace(x, y, w, textHeight)) continue;
+        ctx.strokeText(label, x, y);
+        ctx.fillText(label, x, y);
+      }
+      ctx.restore();
+    };
+
+    // Show province names at overview/regional zoom; show county/county-level city names at zoom >= 7.2
+    if (zoom < 7.8 && adminData.provinces) {
+      drawLabels(
+        adminData.provinces,
+        '600 11.5px Georgia, "Songti SC", "Noto Serif SC", serif',
+        'rgba(54, 68, 84, 0.72)',
+        14,
+        false,
+      );
+    }
+    if (zoom >= 7.2 && adminData.counties) {
+      drawLabels(
+        adminData.counties,
+        '500 10px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif',
+        'rgba(66, 82, 98, 0.78)',
+        12,
+        true,
+      );
+    }
+
+    ctx.restore();
+  }
+
+  /**
+   * Real 1:10m rivers & lakes are baked into the unified terrain tiles;
+   * SVG only renders clickable river name labels for historical reference.
+   */
+  function renderHydroLabels(gHydro, engine, rivers, visible, onSelect) {
     gHydro.replaceChildren();
     if (!visible || !rivers || !rivers.length) return;
     const frag = document.createDocumentFragment();
-    const baseWidth = engine.view.zoom >= 8 ? 3.0 : engine.view.zoom >= 6.5 ? 2.2 : 1.6;
     for (const r of rivers) {
-      if (r.min_zoom && engine.view.zoom < r.min_zoom - 0.5) continue;
-      const pts = r.coordinates.map(([lon, lat]) => engine.lonLatToScreen(lon, lat));
-      if (pts.length < 2) continue;
-      const d = pts.map(([x, y], idx) => `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-      frag.appendChild(svgEl('path', { d, class: 'hydro-casing', 'stroke-width': (baseWidth + 2.0).toFixed(1) }));
-      const line = svgEl('path', { d, class: 'hydro-line', 'stroke-width': baseWidth.toFixed(1) });
-      if (onSelect) line.addEventListener('click', () => onSelect({ type: 'river', data: r }));
-      frag.appendChild(line);
-
+      if (r.min_zoom && engine.view.zoom < r.min_zoom - 0.8) continue;
       const [lx, ly] = engine.lonLatToScreen(r.label_at[0], r.label_at[1]);
       if (lx > -40 && lx < engine.width + 40 && ly > -20 && ly < engine.height + 20) {
         const lbl = svgEl('text', { x: (lx + 4).toFixed(1), y: (ly - 4).toFixed(1), class: 'hydro-label' });
         lbl.textContent = r.name;
+        if (onSelect) lbl.addEventListener('click', () => onSelect({ type: 'river', data: r }));
         frag.appendChild(lbl);
       }
     }
@@ -255,7 +384,6 @@
 
       livePositions.push({ unit, current: sampled.current });
 
-      // Full history ghost line (faint) when trailing window is active
       if (opts.trailDays > 0 && sampled.history.length > 1) {
         const ghostPts = sampled.history.map((p) => engine.lonLatToScreen(p.lon, p.lat));
         const gd = ghostPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
@@ -269,7 +397,6 @@
         }));
       }
 
-      // Active trailing path up to interpolated current position
       const activePts = sampled.visibleHistory.map((p) => engine.lonLatToScreen(p.lon, p.lat));
       const curScreen = engine.lonLatToScreen(sampled.current.lon, sampled.current.lat);
       activePts.push(curScreen);
@@ -285,7 +412,6 @@
         }));
       }
 
-      // Clickable historical waypoints within visible trail
       for (const pt of sampled.visibleHistory) {
         const [px, py] = engine.lonLatToScreen(pt.lon, pt.lat);
         const dot = svgEl('circle', {
@@ -305,7 +431,6 @@
         }
       }
 
-      // Live current unit marker
       const halo = svgEl('circle', {
         cx: curScreen[0].toFixed(1),
         cy: curScreen[1].toFixed(1),
@@ -358,7 +483,8 @@
   LM.Tactical = {
     daysDiff,
     renderGrid,
-    renderHydro,
+    renderAdminCanvas,
+    renderHydroLabels,
     renderBarriers,
     renderManeuvers,
     renderTracksAndUnits,

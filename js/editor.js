@@ -1,4 +1,4 @@
-/* Long March Sandbox — In-Browser ?edit=1 Sandbox Editor & JSON Patch Exporter (MIT) */
+/* Long March Sandbox — In-Browser ?edit=1 Sandbox Editor with Direct Save & Patch Export (MIT) */
 (function () {
   'use strict';
 
@@ -37,9 +37,10 @@
       this.onMutate = opts.onMutate;
       this.onExit = opts.onExit;
       this.enabled = false;
+      this.saving = false;
       this.undoStack = [];
       this.modifiedTracks = new Map();   // unit_id -> Map(date -> { date, place, old, new })
-      this.modifiedBarriers = new Map(); // barrier_id -> { id, name, old_coords, old_breach }
+      this.modifiedBarriers = new Map(); // barrier_id -> { id, name, originalCoords, originalBreach }
       this.dragState = null;
       this.barEl = null;
       this.statusEl = null;
@@ -69,24 +70,22 @@
       bar.setAttribute('aria-label', '沙盘标绘编辑工具条');
       bar.innerHTML = `
         <span class="edit-pill">标绘模式</span>
-        <span id="editCount" class="edit-status">拖动圆点改驻地 · 拖动方块改封锁线</span>
+        <span id="editCount" class="edit-status">拖动圆点改驻地 · 拖动方块改封锁线 · Cmd/Ctrl+S 直接保存</span>
         <div class="edit-actions">
+          <button type="button" id="editSave" class="btn-save" disabled>直接保存</button>
           <button type="button" id="editUndo" disabled>撤销</button>
           <button type="button" id="editReset" disabled>重置</button>
-          <button type="button" id="editCopyPatch" disabled>复制补丁</button>
-          <button type="button" id="editExportPatch" disabled>导出补丁 JSON</button>
-          <button type="button" id="editExportFull" disabled>导出完整更新文件</button>
+          <button type="button" id="editExportPatch" disabled>导出补丁</button>
           <button type="button" id="editExit">退出</button>
         </div>`;
       this.mapBox.appendChild(bar);
       this.barEl = bar;
       this.statusEl = bar.querySelector('#editCount');
 
+      bar.querySelector('#editSave').addEventListener('click', () => this.saveDirect());
       bar.querySelector('#editUndo').addEventListener('click', () => this.undo());
       bar.querySelector('#editReset').addEventListener('click', () => this.resetAll());
-      bar.querySelector('#editCopyPatch').addEventListener('click', () => this.copyPatch());
       bar.querySelector('#editExportPatch').addEventListener('click', () => this.exportPatch());
-      bar.querySelector('#editExportFull').addEventListener('click', () => this.exportFullFiles());
       bar.querySelector('#editExit').addEventListener('click', () => {
         if (this.onExit) this.onExit();
       });
@@ -176,24 +175,68 @@
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
           e.preventDefault();
           this.undo();
+        } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          if (this.undoStack.length > 0 && !this.saving) this.saveDirect();
         }
       });
     }
 
-    _updateToolbar() {
+    _updateToolbar(customStatus) {
       if (!this.barEl) return;
       const trackEdits = [...this.modifiedTracks.values()].reduce((sum, m) => sum + m.size, 0);
       const barrierEdits = this.modifiedBarriers.size;
       const hasEdits = this.undoStack.length > 0;
-      this.barEl.querySelector('#editUndo').disabled = !hasEdits;
-      this.barEl.querySelector('#editReset').disabled = !hasEdits;
-      this.barEl.querySelector('#editCopyPatch').disabled = !hasEdits;
-      this.barEl.querySelector('#editExportPatch').disabled = !hasEdits;
-      this.barEl.querySelector('#editExportFull').disabled = !hasEdits;
+      const saveBtn = this.barEl.querySelector('#editSave');
+      saveBtn.disabled = !hasEdits || this.saving;
+      saveBtn.textContent = this.saving ? '保存中…' : '直接保存';
+      this.barEl.querySelector('#editUndo').disabled = !hasEdits || this.saving;
+      this.barEl.querySelector('#editReset').disabled = !hasEdits || this.saving;
+      this.barEl.querySelector('#editExportPatch').disabled = !hasEdits || this.saving;
       if (this.statusEl) {
-        this.statusEl.textContent = hasEdits
-          ? `已修改 ${trackEdits} 处驻地 · ${barrierEdits} 条封锁线（共 ${this.undoStack.length} 步）`
-          : '拖动圆点改驻地 · 拖动方块改封锁线';
+        if (customStatus) {
+          this.statusEl.textContent = customStatus;
+        } else {
+          this.statusEl.textContent = hasEdits
+            ? `未保存：${trackEdits} 处驻地 · ${barrierEdits} 条封锁线（共 ${this.undoStack.length} 步）`
+            : '拖动圆点改驻地 · 拖动方块改封锁线 · Cmd/Ctrl+S 直接保存';
+        }
+      }
+    }
+
+    async saveDirect() {
+      if (!this.lastCtx || this.undoStack.length === 0 || this.saving) return;
+      const tracksToSave = [];
+      for (const unitId of this.modifiedTracks.keys()) {
+        const tr = this.lastCtx.tracks.find((x) => x.unit_id === unitId);
+        if (tr) tracksToSave.push(tr);
+      }
+      const payload = {
+        tracks: tracksToSave,
+        barriers: this.modifiedBarriers.size > 0 ? this.lastCtx.barriers : null,
+      };
+
+      this.saving = true;
+      this._updateToolbar('正在写入本地数据文件…');
+      try {
+        const resp = await fetch('/api/save-edits', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await resp.json().catch(() => null);
+        if (!resp.ok || !result || !result.ok) {
+          throw new Error((result && result.error) || `HTTP ${resp.status}`);
+        }
+        this.undoStack = [];
+        this.modifiedTracks.clear();
+        this.modifiedBarriers.clear();
+        this.saving = false;
+        this._updateToolbar(`✓ 已直接保存至 ${result.saved.join('、')}`);
+        this.onMutate();
+      } catch (err) {
+        this.saving = false;
+        this._updateToolbar(`直存失败（${err.message}），请确认通过 npm run serve 启动或点「导出补丁」`);
       }
     }
 
@@ -265,37 +308,10 @@
       };
     }
 
-    async copyPatch() {
-      const text = JSON.stringify(this.buildPatch(), null, 2);
-      try {
-        await navigator.clipboard.writeText(text);
-        if (this.statusEl) this.statusEl.textContent = '补丁 JSON 已复制到剪贴板';
-      } catch {
-        this.exportPatch();
-      }
-    }
-
     exportPatch() {
       const stamp = new Date().toISOString().slice(0, 10);
       downloadJson(`long-march-patch-${stamp}.json`, this.buildPatch());
-      if (this.statusEl) this.statusEl.textContent = `已导出补丁 long-march-patch-${stamp}.json`;
-    }
-
-    exportFullFiles() {
-      if (!this.lastCtx) return;
-      let exported = 0;
-      for (const unitId of this.modifiedTracks.keys()) {
-        const tr = this.lastCtx.tracks.find((x) => x.unit_id === unitId);
-        if (tr) {
-          downloadJson(`${unitId}.json`, tr);
-          exported += 1;
-        }
-      }
-      if (this.modifiedBarriers.size > 0) {
-        downloadJson('barriers.json', { version: '0.1.0', barriers: this.lastCtx.barriers });
-        exported += 1;
-      }
-      if (this.statusEl) this.statusEl.textContent = `已导出 ${exported} 个可直接覆盖 data/ 的完整 JSON 文件`;
+      this._updateToolbar(`已导出补丁 long-march-patch-${stamp}.json`);
     }
 
     render(ctx) {

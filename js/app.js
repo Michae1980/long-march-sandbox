@@ -6,16 +6,18 @@
   const END_DATE = '1935-10-19';
   const START_MS = new Date(`${START_DATE}T00:00:00Z`).getTime();
   const TOTAL_DAYS = Math.round((new Date(`${END_DATE}T00:00:00Z`).getTime() - START_MS) / 86400000);
-  const DEFAULT_BBOX = [101.2, 24.4, 116.4, 37.6];
+  // Broad China Central/East/West context anticipating all Red Army routes
+  const DEFAULT_BBOX = [96.0, 20.5, 121.5, 40.5];
 
   const S = {
     dayOffset: 0,
     trailDays: 15,
+    showTerrain: true,
+    showAdmin: true,
     showRed: true,
     showKmt: true,
     showBarriers: true,
     showManeuvers: true,
-    showHydro: true,
     showGrid: true,
     playing: false,
     speedDaysPerSec: 3,
@@ -24,6 +26,7 @@
     barriers: [],
     rivers: [],
     campaigns: [],
+    admin: { provinces: [], counties: null, countiesLoading: false },
     activeCampaignId: null,
     editMode: false,
   };
@@ -50,6 +53,24 @@
     return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
 
+  /**
+   * Expand any campaign bbox so each stage retains broad Central China regional context
+   * instead of cropping tightly into an isolated corner.
+   */
+  function expandBboxForContext(bbox) {
+    if (!Array.isArray(bbox) || bbox.length !== 4) return DEFAULT_BBOX;
+    const cx = (bbox[0] + bbox[2]) / 2;
+    const cy = (bbox[1] + bbox[3]) / 2;
+    const halfLon = Math.max((bbox[2] - bbox[0]) / 2 + 2.5, 8.0);
+    const halfLat = Math.max((bbox[3] - bbox[1]) / 2 + 2.0, 5.5);
+    return [
+      Math.max(93.5, cx - halfLon),
+      Math.max(19.5, cy - halfLat),
+      Math.min(123.0, cx + halfLon),
+      Math.min(41.5, cy + halfLat),
+    ];
+  }
+
   function scheduleRender() {
     if (rafId) return;
     rafId = requestAnimationFrame(() => {
@@ -58,8 +79,30 @@
     });
   }
 
+  function ensureCountiesLoaded() {
+    if (S.admin.counties || S.admin.countiesLoading) return;
+    S.admin.countiesLoading = true;
+    fetch('data/admin/counties.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((doc) => {
+        S.admin.counties = doc && Array.isArray(doc.items) ? doc.items : [];
+        S.admin.countiesLoading = false;
+        scheduleRender();
+      })
+      .catch(() => {
+        S.admin.counties = [];
+        S.admin.countiesLoading = false;
+      });
+  }
+
   function findCampaign(dateStr) {
     return S.campaigns.find((c) => dateStr >= c.from_date && dateStr <= c.to_date) || null;
+  }
+
+  function setCampaignMenuOpen(open) {
+    if (!el.campaignMenu || !el.campaignToggle) return;
+    el.campaignMenu.classList.toggle('hidden', !open);
+    el.campaignToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
   function renderDetail(item) {
@@ -102,8 +145,17 @@
     const camp = findCampaign(currentDate);
     el.sitCampaign.textContent = camp ? camp.name : '长征机动阶段';
 
-    for (const btn of el.campaignBar.querySelectorAll('button')) {
-      btn.classList.toggle('active', camp && btn.dataset.id === camp.id);
+    // Update single dynamic campaign display box in header
+    if (el.campaignCurrentName) {
+      el.campaignCurrentName.textContent = camp ? camp.name : '长征机动阶段';
+    }
+    if (el.campaignCurrentDates) {
+      el.campaignCurrentDates.textContent = camp ? `${camp.from_date} — ${camp.to_date}` : currentDate;
+    }
+    if (el.campaignMenu) {
+      for (const btn of el.campaignMenu.querySelectorAll('button')) {
+        btn.classList.toggle('active', !!(camp && btn.dataset.id === camp.id));
+      }
     }
 
     const redMain = livePositions.find((x) => x.unit.id === 'red-1-hq') || livePositions.find((x) => x.unit.faction === 'red');
@@ -145,9 +197,13 @@
 
   function renderAll() {
     const currentDate = offsetToDate(S.dayOffset);
-    engine.render();
+    if (S.showAdmin && engine.view.zoom >= 6.2) {
+      ensureCountiesLoaded();
+    }
+    engine.render(S.showTerrain);
+    window.LM.Tactical.renderAdminCanvas(el.adminCanvas, engine, S.admin, S.showAdmin);
     window.LM.Tactical.renderGrid(el.gGrid, engine, S.showGrid);
-    window.LM.Tactical.renderHydro(el.gHydro, engine, S.rivers, S.showHydro, renderDetail);
+    window.LM.Tactical.renderHydroLabels(el.gHydro, engine, S.rivers, S.showTerrain, renderDetail);
     const activeBarriers = window.LM.Tactical.renderBarriers(
       el.gBarriers, engine, S.barriers, currentDate, S.showBarriers, renderDetail,
     );
@@ -170,7 +226,7 @@
     window.LM.Tactical.updateScaleBar(el.scaleLabel, el.scaleLine, engine);
     renderSituation(currentDate, livePositions, activeBarriers);
 
-    if (engine.loadedCount === 0 && engine.missingCount > 0) {
+    if (engine.loadedCount === 0 && engine.missingCount > 0 && S.showTerrain) {
       el.tileStatus.textContent = '当前为矢量沙盘基底（离线地形瓦片 tiles/ 生成后自动加载）';
     }
   }
@@ -212,6 +268,19 @@
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
+
+    if (el.campaignToggle) {
+      el.campaignToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !el.campaignMenu.classList.contains('hidden');
+        setCampaignMenuOpen(!isOpen);
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (el.campaignWidget && !el.campaignWidget.contains(e.target)) {
+        setCampaignMenuOpen(false);
+      }
+    });
 
     el.mapBox.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.control-box, .edit-bar, #gEditor')) return;
@@ -276,11 +345,12 @@
     for (const cb of document.querySelectorAll('.control-box input[data-layer]')) {
       cb.addEventListener('change', () => {
         const k = cb.dataset.layer;
-        if (k === 'red') S.showRed = cb.checked;
+        if (k === 'terrain') S.showTerrain = cb.checked;
+        else if (k === 'admin') S.showAdmin = cb.checked;
+        else if (k === 'red') S.showRed = cb.checked;
         else if (k === 'kmt') S.showKmt = cb.checked;
         else if (k === 'barriers') S.showBarriers = cb.checked;
         else if (k === 'maneuvers') S.showManeuvers = cb.checked;
-        else if (k === 'hydro') S.showHydro = cb.checked;
         else if (k === 'grid') S.showGrid = cb.checked;
         scheduleRender();
       });
@@ -296,6 +366,10 @@
     }
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setCampaignMenuOpen(false);
+        return;
+      }
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea') return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); setDayOffset(S.dayOffset - (e.shiftKey ? 7 : 1)); }
@@ -310,13 +384,14 @@
     });
   }
 
-  function buildCampaignBar() {
-    el.campaignBar.innerHTML = '';
+  function buildCampaignMenu() {
+    el.campaignMenu.innerHTML = '';
     for (const c of S.campaigns) {
       const btn = document.createElement('button');
       btn.type = 'button';
+      btn.role = 'option';
       btn.dataset.id = c.id;
-      btn.textContent = c.name;
+      btn.innerHTML = `<span>${esc(c.name)}</span><span class="cm-dates">${esc(c.from_date)} — ${esc(c.to_date)}</span>`;
       btn.addEventListener('click', () => {
         S.activeCampaignId = c.id;
         if (c.trail_days) {
@@ -325,10 +400,11 @@
             b.classList.toggle('active', Number(b.dataset.trail) === S.trailDays);
           }
         }
-        engine.fitBbox(c.bbox);
+        engine.fitBbox(expandBboxForContext(c.bbox));
         setDayOffset(dateToOffset(c.from_date));
+        setCampaignMenuOpen(false);
       });
-      el.campaignBar.appendChild(btn);
+      el.campaignMenu.appendChild(btn);
     }
   }
 
@@ -341,23 +417,26 @@
       'data/tracks/kmt-xiang.json',
       'data/tracks/kmt-chuan.json',
     ];
-    const [unitsDoc, barriersDoc, hydroDoc, campaignsDoc, ...tracks] = await Promise.all([
+    const [unitsDoc, barriersDoc, hydroDoc, campaignsDoc, provincesDoc, ...tracks] = await Promise.all([
       fetch('data/units.json').then((r) => r.json()),
       fetch('data/barriers.json').then((r) => r.json()),
       fetch('data/hydro.json').then((r) => r.json()),
       fetch('data/campaigns.json').then((r) => r.json()),
+      fetch('data/admin/provinces.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ...trackFiles.map((f) => fetch(f).then((r) => r.json())),
     ]);
     for (const u of unitsDoc.units || []) S.unitsById.set(u.id, u);
     S.barriers = barriersDoc.barriers || [];
     S.rivers = hydroDoc.rivers || [];
     S.campaigns = campaignsDoc.campaigns || [];
+    S.admin.provinces = provincesDoc && Array.isArray(provincesDoc.items) ? provincesDoc.items : [];
     S.tracks = tracks;
   }
 
   async function init() {
     el.mapBox = $('mapBox');
     el.canvas = $('terrainCanvas');
+    el.adminCanvas = $('adminCanvas');
     el.gGrid = $('gGrid');
     el.gHydro = $('gHydro');
     el.gBarriers = $('gBarriers');
@@ -366,7 +445,11 @@
     el.gUnits = $('gUnits');
     el.gLabels = $('gLabels');
     el.gEditor = $('gEditor');
-    el.campaignBar = $('campaignBar');
+    el.campaignWidget = $('campaignWidget');
+    el.campaignToggle = $('campaignToggle');
+    el.campaignCurrentName = $('campaignCurrentName');
+    el.campaignCurrentDates = $('campaignCurrentDates');
+    el.campaignMenu = $('campaignMenu');
     el.trailGroup = $('trailGroup');
     el.scaleLabel = $('scaleLabel');
     el.scaleLine = $('scaleLine');
@@ -414,7 +497,7 @@
       return;
     }
 
-    buildCampaignBar();
+    buildCampaignMenu();
 
     const params = new URLSearchParams(location.search);
     const trail = parseInt(params.get('trail') || '', 10);
@@ -429,7 +512,7 @@
       const hit = S.campaigns.find((c) => c.id === campId);
       if (hit) {
         S.activeCampaignId = hit.id;
-        engine.fitBbox(hit.bbox);
+        engine.fitBbox(expandBboxForContext(hit.bbox));
         S.dayOffset = dateToOffset(hit.from_date);
       }
     }

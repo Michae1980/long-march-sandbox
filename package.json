@@ -7,7 +7,8 @@
   "scripts": {
     "validate": "node scripts/validate.mjs",
     "serve": "node scripts/serve.mjs",
-    "build:tiles": ".venv/bin/python scripts/build_tiles.py --preset pilot",
+    "build:tiles": ".venv/bin/python scripts/build_tiles.py",
+    "build:admin": ".venv/bin/python scripts/build_admin.py",
     "check": "node --check js/tile-engine.js js/tactical-layer.js js/editor.js js/app.js scripts/serve.mjs scripts/validate.mjs && node scripts/validate.mjs"
   }
 }

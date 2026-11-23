@@ -93,8 +93,8 @@
       const cx = lonToWorldX(this.view.lon, this.view.zoom) - dxPx;
       const cy = latToWorldY(this.view.lat, this.view.zoom) - dyPx;
       const [lon, lat] = worldToLonLat(cx, cy, this.view.zoom);
-      this.view.lon = Math.max(92, Math.min(123, lon));
-      this.view.lat = Math.max(20, Math.min(42, lat));
+      this.view.lon = Math.max(89, Math.min(125, lon));
+      this.view.lat = Math.max(18, Math.min(43, lat));
     }
 
     zoomAt(sx, sy, deltaZoom) {
@@ -154,12 +154,12 @@
       return null;
     }
 
-    render() {
+    render(showTerrain = true) {
       const ctx = this.ctx;
       ctx.save();
       ctx.scale(this.dpr, this.dpr);
 
-      // Parchment topographic base backdrop when offline tiles are absent
+      // Parchment topographic base backdrop when offline tiles are hidden or absent
       const grad = ctx.createRadialGradient(
         this.width * 0.5, this.height * 0.45, 40,
         this.width * 0.5, this.height * 0.5, Math.max(this.width, this.height) * 0.75,
@@ -169,7 +169,12 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, this.width, this.height);
 
-      const tileZ = Math.max(5, Math.min(10, Math.round(this.view.zoom)));
+      if (!showTerrain) {
+        ctx.restore();
+        return;
+      }
+
+      const tileZ = Math.max(5, Math.min(9, Math.round(this.view.zoom)));
       const scaleRatio = Math.pow(2, this.view.zoom - tileZ);
       const drawSize = TILE_SIZE * scaleRatio;
 

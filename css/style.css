@@ -43,6 +43,8 @@ button { font-family: inherit; cursor: pointer; }
   padding: 10px 16px;
   background: linear-gradient(180deg, #faf6ec, var(--paper));
   border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 40;
 }
 
 .brand h1 {
@@ -57,26 +59,103 @@ button { font-family: inherit; cursor: pointer; }
   color: var(--ink-3);
 }
 
-.campaign-bar {
+/* Single dynamic campaign display box + dropdown */
+.campaign-widget {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: flex-end;
+  align-items: center;
 }
-.campaign-bar button {
-  padding: 5px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+.campaign-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 12px;
+  border: 1px solid rgba(184, 50, 39, 0.32);
+  border-radius: 10px;
   background: var(--card);
-  color: var(--ink-2);
-  font-size: 12px;
-  transition: border-color .15s, background .15s, color .15s;
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(34, 44, 53, 0.06);
+  transition: border-color .15s, background .15s, box-shadow .15s;
 }
-.campaign-bar button:hover,
-.campaign-bar button.active {
+.campaign-pill:hover,
+.campaign-pill[aria-expanded="true"] {
   border-color: var(--red);
+  background: #fffdf8;
+  box-shadow: 0 4px 14px rgba(184, 50, 39, 0.12);
+}
+.campaign-kicker {
+  padding: 2px 7px;
+  border-radius: 999px;
   background: var(--red-soft);
   color: var(--red);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.campaign-name {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.campaign-dates {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.campaign-caret {
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-left: 2px;
+}
+
+.campaign-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 290px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(34, 44, 53, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 50;
+}
+.campaign-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  text-align: left;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.campaign-menu button:hover {
+  background: var(--paper);
+}
+.campaign-menu button.active {
+  background: var(--red-soft);
+  border-color: rgba(184, 50, 39, 0.28);
+  color: var(--red);
+  font-weight: 600;
+}
+.campaign-menu .cm-dates {
+  font-size: 11px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  white-space: nowrap;
 }
 
 /* ---------- main stage ---------- */
@@ -98,12 +177,16 @@ button { font-family: inherit; cursor: pointer; }
 #mapBox.dragging { cursor: grabbing; }
 
 #terrainCanvas,
+#adminCanvas,
 #tacticalSvg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+}
+#adminCanvas {
+  pointer-events: none;
 }
 
 #gGrid line {
@@ -122,7 +205,7 @@ button { font-family: inherit; cursor: pointer; }
   top: 12px;
   left: 12px;
   z-index: 20;
-  width: 186px;
+  width: 218px;
   padding: 10px 11px;
   background: rgba(252, 249, 242, 0.94);
   border: 1px solid var(--line);
@@ -366,34 +449,18 @@ button { font-family: inherit; cursor: pointer; }
   stroke-width: 3px;
   pointer-events: none;
 }
-.hydro-casing {
-  fill: none;
-  stroke: rgba(252, 249, 242, 0.65);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-.hydro-line {
-  fill: none;
-  stroke: #467896;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.88;
-  cursor: pointer;
-}
-.hydro-line:hover {
-  stroke: #2c5b78;
-  opacity: 1;
-}
 .hydro-label {
   font-family: var(--serif);
   font-style: italic;
-  font-size: 11px;
-  fill: #33627f;
+  font-size: 11.5px;
+  fill: #275878;
   paint-order: stroke;
-  stroke: rgba(252, 249, 242, 0.86);
-  stroke-width: 2.8px;
-  pointer-events: none;
+  stroke: rgba(252, 249, 242, 0.9);
+  stroke-width: 3px;
+  cursor: pointer;
+}
+.hydro-label:hover {
+  fill: #173d57;
 }
 .maneuver-line {
   fill: none;
@@ -418,7 +485,8 @@ button { font-family: inherit; cursor: pointer; }
     border-left: 0;
     border-top: 1px solid var(--line);
   }
-  .brand p { display: none; }
+  .brand p,
+  .campaign-dates { display: none; }
 }
 
 /* ---------- ?edit=1 sandbox editor ---------- */
@@ -426,7 +494,7 @@ button { font-family: inherit; cursor: pointer; }
 .edit-bar {
   position: absolute;
   top: 12px;
-  left: 210px;
+  left: 242px;
   right: 12px;
   z-index: 25;
   display: flex;
@@ -469,6 +537,15 @@ button { font-family: inherit; cursor: pointer; }
 .edit-actions button:hover:not(:disabled) {
   background: var(--red);
   border-color: var(--red);
+}
+.edit-actions button.btn-save:not(:disabled) {
+  background: var(--red);
+  border-color: var(--red);
+  font-weight: 600;
+}
+.edit-actions button.btn-save:hover:not(:disabled) {
+  background: #9e281f;
+  border-color: #9e281f;
 }
 .edit-actions button:disabled {
   opacity: 0.4;

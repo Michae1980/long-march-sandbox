@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>红军长征路线沙盘 · Long March Sandbox</title>
-  <meta name="description" content="1934—1935 中央红军长征高精度地形与敌我态势、动态封锁线推演沙盘（MIT 开源）">
+  <meta name="description" content="1934—1935 中央红军长征高精度地形水系、现代行政区划与敌我态势、动态封锁线推演沙盘（MIT 开源）">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,12 +13,21 @@
       <h1>红军长征路线沙盘</h1>
       <p>1934.10 — 1935.10 · 中央红军逐日机动与敌我态势推演（MIT）</p>
     </div>
-    <nav id="campaignBar" class="campaign-bar" aria-label="战略阶段书签"></nav>
+    <div id="campaignWidget" class="campaign-widget">
+      <button type="button" id="campaignToggle" class="campaign-pill" aria-haspopup="listbox" aria-expanded="false" aria-label="当前战略阶段（点击切换）">
+        <span class="campaign-kicker">当前阶段</span>
+        <span id="campaignCurrentName" class="campaign-name">突围与前三道封锁线</span>
+        <span id="campaignCurrentDates" class="campaign-dates">1934-10-10 — 1934-11-24</span>
+        <span class="campaign-caret" aria-hidden="true">▾</span>
+      </button>
+      <div id="campaignMenu" class="campaign-menu hidden" role="listbox" aria-label="选择战略阶段"></div>
+    </div>
   </header>
 
   <main id="stageWrap">
     <div id="mapBox">
       <canvas id="terrainCanvas" aria-hidden="true"></canvas>
+      <canvas id="adminCanvas" aria-hidden="true"></canvas>
       <svg id="tacticalSvg" role="img" aria-label="红军长征敌我态势沙盘地图">
         <defs>
           <marker id="arrowRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -40,11 +49,12 @@
 
       <section class="control-box" aria-label="图层与拖尾控制">
         <div class="ctl-title">沙盘图层</div>
+        <label class="ctl-row"><input type="checkbox" data-layer="terrain" checked><span>地形地貌（山丘 · 水系）</span></label>
+        <label class="ctl-row"><input type="checkbox" data-layer="admin" checked><span>现代行政区划（省 · 县级市）</span></label>
         <label class="ctl-row"><input type="checkbox" data-layer="red" checked><span>红军轨迹与驻地</span></label>
         <label class="ctl-row"><input type="checkbox" data-layer="kmt" checked><span>国军追堵态势</span></label>
         <label class="ctl-row"><input type="checkbox" data-layer="barriers" checked><span>动态封锁线</span></label>
         <label class="ctl-row"><input type="checkbox" data-layer="maneuvers" checked><span>战术态势箭头</span></label>
-        <label class="ctl-row"><input type="checkbox" data-layer="hydro" checked><span>核心水系</span></label>
         <label class="ctl-row"><input type="checkbox" data-layer="grid" checked><span>经纬网标尺</span></label>
         <div class="ctl-sep"></div>
         <div class="ctl-title">轨迹拖尾窗口</div>
@@ -61,7 +71,7 @@
         <div id="scaleLine"></div>
       </div>
 
-      <div id="tileStatus" class="tile-status">滚轮缩放 · 拖拽平移 · ← → 逐日 · 空格播放</div>
+      <div id="tileStatus" class="tile-status">滚轮缩放 · 拖拽平移 · 放大自动显示县/县级市界 · ← → 逐日 · 空格播放</div>
     </div>
 
     <aside id="sidePanel" aria-label="当日态势与详情面板">
@@ -77,7 +87,7 @@
       </div>
       <div class="panel-sec" id="detailSec">
         <div class="sec-kicker">节点 / 封锁线详情</div>
-        <div id="detailBody" class="detail-body">点击地图上的红军节点、国军标记或封锁线查看史料出处与详情。</div>
+        <div id="detailBody" class="detail-body">点击地图上的红军节点、国军标记、封锁线或河名标注查看史料出处与详情。</div>
       </div>
     </aside>
   </main>
@@ -93,7 +103,7 @@
     </div>
     <div class="tl-right">
       <button type="button" id="editModeBtn" class="chip">标绘修订</button>
-      <button type="button" id="resetViewBtn" class="chip">全景视野</button>
+      <button type="button" id="resetViewBtn" class="chip">中国全景</button>
     </div>
   </footer>
 

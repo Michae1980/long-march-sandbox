@@ -9,6 +9,8 @@
  *      mandatory source/confidence, daily jump distance warning via Haversine)
  *   4. Barriers integrity (from_date <= breach_date <= to_date, geometry, sources)
  *   5. Campaigns integrity (valid bbox, date spans, sources)
+ *   6. Key hydrography labels & coordinates
+ *   7. Modern China administrative boundaries (province + county/county-level city, Public Domain / PDDL)
  *
  *   node scripts/validate.mjs
  */
@@ -183,6 +185,30 @@ function main() {
     if (!r.id || !r.name || !okCoords || !okLabel || !r.source || !CONFIDENCE.has(r.confidence)) hydroErrors += 1;
   }
   check('hydro.json schema & coordinates valid', rivers.length >= 5 && hydroErrors === 0, `${rivers.length} rivers`);
+
+  // 7. Modern China administrative boundaries (province + county/county-level city, MIT/Public Domain compliant)
+  const adminChecks = [
+    { rel: 'data/admin/provinces.json', minCount: 30, label: 'provinces' },
+    { rel: 'data/admin/counties.json', minCount: 2000, label: 'counties & county-level cities' },
+  ];
+  for (const cfg of adminChecks) {
+    const full = path.join(ROOT, cfg.rel);
+    if (!fs.existsSync(full)) {
+      check(`${cfg.rel} present`, false, 'missing');
+      continue;
+    }
+    const doc = readJson(cfg.rel);
+    const items = Array.isArray(doc.items) ? doc.items : [];
+    const src = String(doc.source || '');
+    const licenseOk = /Public Domain|PDDL/i.test(src) && !/ODbL|GPL|NC/i.test(src);
+    const itemsOk = items.length >= cfg.minCount && items.every(
+      (it) => typeof it.n === 'string' && it.n.length > 0
+        && Array.isArray(it.b) && it.b.length === 4
+        && Array.isArray(it.c) && it.c.length === 2
+        && Array.isArray(it.r) && it.r.length > 0,
+    );
+    check(`${cfg.rel} valid (${cfg.label})`, itemsOk && licenseOk, `${items.length} units · ${src}`);
+  }
 
   console.log(`\nRESULT: ${failures === 0 ? 'PASS' : 'FAIL'} (failures=${failures}, warnings=${warnings})`);
   process.exit(failures === 0 ? 0 : 1);
