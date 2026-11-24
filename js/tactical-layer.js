@@ -439,13 +439,23 @@
     'red-1-corps5': 6500,
     'red-1-corps9': 5500,
     'red-25': 3000,
-    'kmt-xueyue': 28000,
-    'kmt-huzongnan': 22000,
-    'kmt-xiang': 16000,
-    'kmt-chuan': 15000,
-    'kmt-gui': 10000,
-    'kmt-dian': 9000,
-    'kmt-qian': 7000,
+    'kmt-dongbei': 110000,
+    'kmt-xueyue': 85000,
+    'kmt-chuan': 85000,
+    'kmt-xiang': 75000,
+    'kmt-yue': 70000,
+    'kmt-fansongfu': 70000,
+    'kmt-dengxihou': 68000,
+    'kmt-majiajun': 52000,
+    'kmt-gui': 45000,
+    'kmt-zhouhunyuan': 40000,
+    'kmt-chuan-pan': 40000,
+    'kmt-huzongnan': 38000,
+    'kmt-wuqiwei': 36000,
+    'kmt-dian': 35000,
+    'kmt-liuwenhui': 30000,
+    'kmt-qian': 26000,
+    'kmt-ludachang': 11000,
   };
 
   const FRONT_ARMY_IDS = new Set(['red-1-hq', 'red-4', 'red-2']);
@@ -459,13 +469,23 @@
     'red-4': 0.12,
     'red-2': -0.12,
     'red-25': 0.10,
-    'kmt-xueyue': -0.13,
-    'kmt-xiang': 0.13,
+    'kmt-xueyue': -0.12,
+    'kmt-wuqiwei': 0.14,
+    'kmt-zhouhunyuan': -0.19,
+    'kmt-yue': 0.16,
+    'kmt-xiang': 0.12,
     'kmt-gui': -0.15,
     'kmt-qian': 0.15,
-    'kmt-chuan': -0.14,
+    'kmt-chuan': -0.13,
+    'kmt-chuan-pan': 0.17,
     'kmt-dian': 0.14,
+    'kmt-liuwenhui': -0.16,
+    'kmt-dengxihou': 0.15,
     'kmt-huzongnan': -0.12,
+    'kmt-ludachang': 0.16,
+    'kmt-dongbei': -0.15,
+    'kmt-majiajun': 0.18,
+    'kmt-fansongfu': -0.14,
   };
 
   function unitArrowStyle(unit, current, isBoosted, zoom = 6.5) {
@@ -657,7 +677,7 @@
   /**
    * Build a sculpted military-map notched spearhead polygon with warm parchment edge casing.
    */
-  function buildSculptedArrowhead(tip, dir, headLen, headHalfW, fill, opacity = 1) {
+  function buildSculptedArrowhead(tip, dir, headLen, headHalfW, fill, opacity = 1, isBoosted = false) {
     const [ux, uy] = dir;
     const bx = -ux;
     const by = -uy;
@@ -681,11 +701,11 @@
     return svgEl('polygon', {
       points,
       fill,
-      stroke: '#fcf9f2',
-      'stroke-width': Math.max(1.5, Math.min(2.6, headLen * 0.072)).toFixed(2),
+      stroke: isBoosted ? '#fff8df' : '#fcf9f2',
+      'stroke-width': (Math.max(1.5, Math.min(2.6, headLen * 0.072)) + (isBoosted ? 0.7 : 0)).toFixed(2),
       'stroke-linejoin': 'round',
       opacity,
-      class: 'tactical-arrowhead',
+      class: isBoosted ? 'tactical-arrowhead is-boosted' : 'tactical-arrowhead',
     });
   }
 
@@ -792,7 +812,8 @@
     });
 
     for (const { unit, sampled, isDimmed, isBoosted, style } of renderItems) {
-      const unitOpacity = isDimmed ? 0.2 : 1;
+      // Keep unselected units clearly legible (0.64) while distinguishing the selected unit via motion & glow
+      const unitOpacity = isDimmed ? 0.64 : 1;
 
       if (opts.trailDays > 0 && sampled.history.length > 1) {
         const ghostPts = [];
@@ -805,7 +826,7 @@
             class: 'track-path',
             stroke: unit.color,
             'stroke-width': Math.max(1.5, style.strokeW * 0.48).toFixed(2),
-            opacity: isDimmed ? 0.08 : (isBoosted ? 0.42 : 0.24),
+            opacity: isDimmed ? 0.16 : (isBoosted ? 0.44 : 0.24),
             'stroke-dasharray': style.dashArray,
           }));
         }
@@ -824,17 +845,25 @@
         const notchBack = style.headLen * 0.62;
         const geom = buildCurvedArrowGeom(activePts, style.curveBias, pullBack, notchBack, 185);
         if (geom) {
-          // Warm parchment outer halo separates crossing/parallel corps cleanly
-          if (!isDimmed) {
+          // Selected unit outer glow aura
+          if (isBoosted) {
             trackFrag.appendChild(svgEl('path', {
               d: geom.d,
-              class: 'track-path',
-              stroke: 'rgba(252, 249, 242, 0.72)',
-              'stroke-width': (style.strokeW + 2.8).toFixed(2),
-              opacity: isBoosted ? 0.92 : 0.78,
-              'stroke-dasharray': style.dashArray,
+              class: 'track-path track-boost-aura',
+              stroke: unit.color,
+              'stroke-width': (style.strokeW + 7.5).toFixed(2),
+              opacity: 0.24,
             }));
           }
+          // Warm parchment outer halo keeps all corps legible over terrain
+          trackFrag.appendChild(svgEl('path', {
+            d: geom.d,
+            class: 'track-path',
+            stroke: 'rgba(252, 249, 242, 0.74)',
+            'stroke-width': (style.strokeW + (isBoosted ? 3.4 : 2.6)).toFixed(2),
+            opacity: isDimmed ? 0.48 : (isBoosted ? 0.96 : 0.78),
+            'stroke-dasharray': style.dashArray,
+          }));
           // Primary colored curved shaft
           trackFrag.appendChild(svgEl('path', {
             d: geom.d,
@@ -844,17 +873,27 @@
             opacity: unitOpacity,
             'stroke-dasharray': style.dashArray,
           }));
-          // Front Army / Central HQ double-ribbon inner highlight ridge for instant category recognition
-          if (style.isFrontArmy && !isDimmed) {
+          // Front Army / Central HQ double-ribbon inner highlight ridge
+          if (style.isFrontArmy && !isBoosted) {
             trackFrag.appendChild(svgEl('path', {
               d: geom.d,
               class: 'track-path',
               stroke: 'rgba(255, 244, 218, 0.56)',
               'stroke-width': Math.max(1.3, style.strokeW * 0.26).toFixed(2),
-              opacity: 0.85,
+              opacity: isDimmed ? 0.45 : 0.85,
             }));
           }
-          // Intermediate directional arrowheads along long segments (stays visible at max zoom!)
+          // Animated marching flow stream along the selected unit's curved arrow
+          if (isBoosted) {
+            trackFrag.appendChild(svgEl('path', {
+              d: geom.d,
+              class: 'track-path track-flow-stream',
+              stroke: 'rgba(255, 250, 232, 0.94)',
+              'stroke-width': Math.max(2.0, style.strokeW * 0.42).toFixed(2),
+              'stroke-dasharray': '14 18',
+            }));
+          }
+          // Intermediate directional arrowheads along long segments
           if (geom.midHeads && geom.midHeads.length) {
             const midLen = style.headLen * 0.84;
             const midHalfW = style.headHalfW * 0.84;
@@ -862,14 +901,14 @@
               const [mx, my] = mh.tip;
               if (mx < -60 || mx > engine.width + 60 || my < -60 || my > engine.height + 60) continue;
               trackFrag.appendChild(
-                buildSculptedArrowhead(mh.tip, mh.dir, midLen, midHalfW, unit.color, unitOpacity),
+                buildSculptedArrowhead(mh.tip, mh.dir, midLen, midHalfW, unit.color, unitOpacity, isBoosted),
               );
             }
           }
           // Leading sculpted arrowhead at the unit's current spearhead
           if (geom.totalLen >= 18) {
             trackFrag.appendChild(
-              buildSculptedArrowhead(geom.tip, geom.dir, style.headLen, style.headHalfW, unit.color, unitOpacity),
+              buildSculptedArrowhead(geom.tip, geom.dir, style.headLen, style.headHalfW, unit.color, unitOpacity, isBoosted),
             );
           }
         }
@@ -881,17 +920,33 @@
         glyph.addEventListener('click', () => onSelect({ type: 'point', unit, data: pt }));
         unitFrag.appendChild(glyph);
 
-        if (!isDimmed && (isBoosted || zoom >= 6.3 || pt.activity === 'battle' || pt.activity === 'meeting' || pt.activity === 'crossing' || pt.activity === 'join' || pt.activity === 'mountain')) {
-          const t = svgEl('text', { x: (px + 8).toFixed(1), y: (py - 6).toFixed(1), class: 'map-label' });
+        if (isBoosted || zoom >= 6.3 || pt.activity === 'battle' || pt.activity === 'meeting' || pt.activity === 'crossing' || pt.activity === 'join' || pt.activity === 'mountain') {
+          const t = svgEl('text', {
+            x: (px + 8).toFixed(1),
+            y: (py - 6).toFixed(1),
+            class: 'map-label',
+            opacity: isDimmed ? 0.68 : 1,
+          });
           t.textContent = pt.place.split('（')[0];
           labelFrag.appendChild(t);
         }
       }
 
+      if (isBoosted) {
+        unitFrag.appendChild(svgEl('circle', {
+          cx: curScreen[0].toFixed(1),
+          cy: curScreen[1].toFixed(1),
+          r: (style.dotR + 3).toFixed(1),
+          fill: 'none',
+          stroke: unit.color,
+          'stroke-width': 2.2,
+          class: 'unit-beacon-ring',
+        }));
+      }
       const halo = svgEl('circle', {
         cx: curScreen[0].toFixed(1),
         cy: curScreen[1].toFixed(1),
-        r: (style.dotR + (isBoosted ? 5.6 : 4.0)).toFixed(1),
+        r: (style.dotR + (isBoosted ? 6.0 : 4.0)).toFixed(1),
         fill: unit.faction === 'red' ? 'rgba(184, 50, 39, 0.22)' : 'rgba(46, 92, 138, 0.2)',
         opacity: unitOpacity,
       });
@@ -907,16 +962,15 @@
       unitFrag.appendChild(halo);
       unitFrag.appendChild(marker);
 
-      if (!isDimmed) {
-        const nameTag = svgEl('text', {
-          x: (curScreen[0] + style.dotR + 5).toFixed(1),
-          y: (curScreen[1] + 4).toFixed(1),
-          class: 'map-label',
-          'font-weight': '600',
-        });
-        nameTag.textContent = unit.short_name || unit.name;
-        labelFrag.appendChild(nameTag);
-      }
+      const nameTag = svgEl('text', {
+        x: (curScreen[0] + style.dotR + 5).toFixed(1),
+        y: (curScreen[1] + 4).toFixed(1),
+        class: 'map-label',
+        'font-weight': isBoosted ? '700' : '600',
+        opacity: isDimmed ? 0.72 : 1,
+      });
+      nameTag.textContent = unit.short_name || unit.name;
+      labelFrag.appendChild(nameTag);
     }
 
     gTracks.appendChild(trackFrag);

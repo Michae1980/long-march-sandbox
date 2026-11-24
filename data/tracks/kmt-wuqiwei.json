@@ -1,0 +1,90 @@
+{
+  "unit_id": "kmt-wuqiwei",
+  "notes": "国民党中央军第1纵队（吴奇伟部，辖第59、90、92、93师等），为薛岳兵团核心追剿纵队之一。",
+  "points": [
+    {
+      "date": "1934-10-24",
+      "place": "江西南康—大余（中央军第1纵队西进尾追）",
+      "lon": 114.62,
+      "lat": 25.64,
+      "elev_m": 152,
+      "activity": "pursuit",
+      "strength_est": [35000, 40000],
+      "summary": "吴奇伟率中央军第1纵队自赣南出发，沿赣粤湘边紧追中央红军。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1934-11-29",
+      "place": "湖南道县—灌阳东翼（湘江东岸压迫）",
+      "lon": 111.42,
+      "lat": 25.56,
+      "elev_m": 225,
+      "activity": "pursuit",
+      "strength_est": [35000, 38000],
+      "summary": "与周浑元纵队协同自湘江东岸猛烈压缩红军后卫红五军团阵地。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1935-01-12",
+      "place": "贵州贵阳北—修文（乌江南岸布防）",
+      "lon": 106.59,
+      "lat": 26.84,
+      "elev_m": 1280,
+      "activity": "blocking",
+      "strength_est": [32000, 36000],
+      "summary": "随薛岳兵团进驻黔中，前出乌江南岸封锁贵阳门户。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1935-02-28",
+      "place": "贵州遵义忠庄铺（遵义大捷遭红军重创）",
+      "lon": 106.92,
+      "lat": 27.64,
+      "elev_m": 890,
+      "activity": "battle",
+      "strength_est": [24000, 28000],
+      "summary": "率第59、93师星夜北援遵义，在老鸦山、忠庄铺被红一、三军团合击溃败，伤亡被俘逾半，吴奇伟仅以身免。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-04-06",
+      "place": "贵州贵定—龙里（回援贵阳与尾追）",
+      "lon": 107.02,
+      "lat": 26.48,
+      "elev_m": 1120,
+      "activity": "pursuit",
+      "strength_est": [20000, 24000],
+      "summary": "整补后奉命回防贵阳外围，并随后向黔西南追击红军。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1935-05-08",
+      "place": "云南禄劝—皎平渡南岸（追堵落空）",
+      "lon": 102.46,
+      "lat": 25.92,
+      "elev_m": 1580,
+      "activity": "pursuit",
+      "strength_est": [20000, 24000],
+      "summary": "急追至金沙江皎平渡南岸时，红军已全部北渡并销毁渡船。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-06-12",
+      "place": "四川雅安—汉源外围（尾追入川）",
+      "lon": 102.85,
+      "lat": 29.75,
+      "elev_m": 780,
+      "activity": "pursuit",
+      "strength_est": [20000, 24000],
+      "summary": "经川南入川追至大渡河以北，在雅安一带企图阻截红军北上会师。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "approx"
+    }
+  ]
+}

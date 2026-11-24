@@ -1,0 +1,66 @@
+{
+  "unit_id": "kmt-liuwenhui",
+  "notes": "川康边防军第24军（刘文辉部），担负大渡河安顺场—泸定桥防线及川康边堵截任务。",
+  "points": [
+    {
+      "date": "1935-05-12",
+      "place": "四川西昌—越西（川南凉山布防）",
+      "lon": 102.38,
+      "lat": 28.22,
+      "elev_m": 1720,
+      "activity": "blocking",
+      "strength_est": [28000, 35000],
+      "summary": "刘文辉令第24军余松琳、刘元塘部收缩至大渡河北岸及越西一线设防。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1935-05-25",
+      "place": "四川石棉安顺场北岸（大渡河防线被突破）",
+      "lon": 102.28,
+      "lat": 29.26,
+      "elev_m": 980,
+      "activity": "battle",
+      "strength_est": [26000, 32000],
+      "summary": "守军依托大渡河天险封锁渡口，被红一团十七勇士强渡突破。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-05-29",
+      "place": "四川泸定桥（李全山团守桥溃败）",
+      "lon": 102.23,
+      "lat": 29.91,
+      "elev_m": 1330,
+      "activity": "battle",
+      "strength_est": [25000, 30000],
+      "summary": "守桥部队拆毁桥板并纵火阻击，仍被红四团二十二勇士夺取泸定桥，大渡河防线全面瓦解。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-06-20",
+      "place": "四川雅安—康定（退守川康要冲）",
+      "lon": 102.02,
+      "lat": 30.05,
+      "elev_m": 2560,
+      "activity": "blocking",
+      "strength_est": [24000, 28000],
+      "summary": "退守康定、雅安一线，此后在川康边境监视南下及西移的红四方面军。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1936-04-15",
+      "place": "四川道孚—康定西缘（川康边监视）",
+      "lon": 101.42,
+      "lat": 30.65,
+      "elev_m": 3120,
+      "activity": "blocking",
+      "strength_est": [22000, 26000],
+      "summary": "在康定以西监视红四方面军与北上的红二、六军团动向。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "approx"
+    }
+  ]
+}

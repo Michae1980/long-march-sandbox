@@ -90,6 +90,7 @@
     },
     highlightUnitId: null,
     sideCollapsed: false,
+    deployFaction: 'all',    // 'all' | 'red' | 'kmt'
     chronicleScope: 'stage', // 'stage' | 'all'
     chartMode: 'elev',       // 'elev' | 'strength'
     tour: null,              // { unitId, index } | null
@@ -397,7 +398,7 @@
     el.traceKicker.textContent = `节点溯源 · ${actText}`;
     el.traceBody.innerHTML = `
       <h3>${esc(p.place)}</h3>
-      <div class="trace-meta">${esc(rolePrefix)}：${esc(unit.name)} · ${esc(p.date)}${p.interpolated ? '（日间推算）' : ''}${routeNote ? `<br>${esc(routeNote)}` : ''}<br>参考海拔：${esc(elev)}${strength ? ` · 兵力估计：${esc(strength)}` : ''}</div>
+      <div class="trace-meta">${esc(rolePrefix)}：${esc(unit.name)} · ${esc(p.date)}${p.interpolated ? '（日间推算）' : ''}${unit.commander ? `<br>主要将领：${esc(unit.commander)}` : ''}${routeNote ? `<br>${esc(routeNote)}` : ''}<br>参考海拔：${esc(elev)}${strength ? ` · 兵力估计：${esc(strength)}` : ''}</div>
       ${modern ? `<div class="trace-modern">现代政区对照：${esc(modern)}</div>` : ''}
       <p>${esc(p.summary)}</p>
       ${quote ? `<blockquote class="trace-quote">${esc(quote.text)}<cite>—— ${esc(quote.cite)}</cite></blockquote>` : ''}
@@ -579,7 +580,8 @@
     el.tourTitle.textContent = `${unit.short_name || unit.name} · 逐程行军`;
     el.tourStepBadge.textContent = `${idx + 1} / ${tr.points.length}`;
     if (el.tourRouteNote) {
-      const note = ROUTE_CORPS_NOTES[unit.id] || '';
+      const parts = [ROUTE_CORPS_NOTES[unit.id], unit.commander ? `主要将领：${unit.commander}` : ''].filter(Boolean);
+      const note = parts.join(' · ');
       el.tourRouteNote.textContent = note;
       el.tourRouteNote.classList.toggle('hidden', !note);
     }
@@ -648,10 +650,15 @@
       for (const lp of grp.items) {
         const u = lp.unit;
         const note = ROUTE_CORPS_NOTES[u.id] ? `（${ROUTE_CORPS_NOTES[u.id]}）` : '';
+        const isSelected = S.highlightUnitId === u.id;
         const chip = document.createElement('button');
         chip.type = 'button';
-        chip.className = `legend-chip${S.highlightUnitId === u.id ? ' is-hl' : ''}`;
-        chip.title = `悬停高亮 · 点击聚焦 ${u.name}${note}`;
+        chip.className = `legend-chip${isSelected ? ' is-hl' : ''}`;
+        chip.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        const cmdNote = u.commander ? ` · 将领：${u.commander}` : '';
+        chip.title = isSelected
+          ? `已选中（再次单击取消）· ${u.name}${cmdNote}${note}`
+          : `单击选中并开启动态箭头 · ${u.name}${cmdNote}${note}`;
         const swatch = document.createElement('span');
         swatch.className = `legend-swatch${u.faction === 'kmt' ? ' is-dashed' : ''}`;
         swatch.style.backgroundColor = u.color;
@@ -659,21 +666,13 @@
         chip.appendChild(swatch);
         chip.appendChild(document.createTextNode(u.short_name || u.name));
 
-        chip.addEventListener('mouseenter', () => {
-          if (!S.tour) {
-            S.highlightUnitId = u.id;
-            scheduleRender();
-          }
-        });
-        chip.addEventListener('mouseleave', () => {
-          if (!S.tour && S.highlightUnitId === u.id) {
-            S.highlightUnitId = null;
-            scheduleRender();
-          }
-        });
         chip.addEventListener('click', () => {
-          focusLonLat(lp.current.lon, lp.current.lat, Math.max(engine.view.zoom, 7.2));
-          openTraceCard({ type: 'point', unit: u, data: lp.current });
+          if (S.highlightUnitId === u.id) {
+            S.highlightUnitId = null;
+          } else {
+            S.highlightUnitId = u.id;
+          }
+          scheduleRender();
         });
         chipsWrap.appendChild(chip);
       }
@@ -1001,15 +1000,20 @@
     }
     const stageMap = STAGE_CORPS_DEPLOY[camp.id] || {};
     const redLive = livePositions.filter((lp) => lp.unit.faction === 'red');
-    if (el.corpsDeployCount) el.corpsDeployCount.textContent = `${redLive.length} 支活跃`;
+    const kmtLive = livePositions.filter((lp) => lp.unit.faction === 'kmt');
+    if (el.corpsDeployCount) {
+      el.corpsDeployCount.textContent = `当日活跃：红军 ${redLive.length} 支 · 国军追堵 ${kmtLive.length} 支（单击卡片定位溯源）`;
+    }
+    const shown = S.deployFaction === 'red' ? redLive : (S.deployFaction === 'kmt' ? kmtLive : [...redLive, ...kmtLive]);
     el.corpsDeployList.replaceChildren();
-    if (!redLive.length) {
-      el.corpsDeployList.innerHTML = '<li class="sit-list empty">当前筛选下无活跃红军军团</li>';
+    if (!shown.length) {
+      el.corpsDeployList.innerHTML = '<li class="sit-list empty">当前筛选下无活跃部队</li>';
       return;
     }
     const frag = document.createDocumentFragment();
-    for (const lp of redLive) {
+    for (const lp of shown) {
       const u = lp.unit;
+      const isKmt = u.faction === 'kmt';
       const tr = S.tracks.find((x) => x.unit_id === u.id);
       const stagePts = tr ? tr.points.filter((p) => p.date >= camp.from_date && p.date <= currentDate) : [];
       let stageKm = 0;
@@ -1021,24 +1025,31 @@
         stageKm += window.LM.haversineKm(last.lon, last.lat, lp.current.lon, lp.current.lat);
       }
       const info = stageMap[u.id] || {};
+      const fmtRange = (arr) => {
+        const lo = arr[0] >= 10000 ? `${(arr[0] / 10000).toFixed(arr[0] % 10000 === 0 ? 0 : 1)}万` : arr[0].toLocaleString();
+        const hi = arr[1] >= 10000 ? `${(arr[1] / 10000).toFixed(arr[1] % 10000 === 0 ? 0 : 1)}万` : arr[1].toLocaleString();
+        return `约 ${lo}—${hi} 人`;
+      };
       const strengthText = info.strength
         || (Array.isArray(lp.current.strength_est)
-          ? `约 ${lp.current.strength_est[0].toLocaleString()}—${lp.current.strength_est[1].toLocaleString()} 人`
-          : (Array.isArray(u.initial_strength) ? `初编约 ${u.initial_strength[0].toLocaleString()} 人` : '兵力待补'));
+          ? fmtRange(lp.current.strength_est)
+          : (Array.isArray(u.initial_strength) ? fmtRange(u.initial_strength) : '兵力待补'));
       const deployText = info.deploy || lp.current.summary || '按本阶段战局机动部署';
-      const routeTag = u.parent_id ? '属中央纵队' : '主线';
-      const kmText = stageKm > 0 ? `本阶段已行约 ${Math.round(stageKm)} km（折合山地约 ${Math.round(stageKm * 1.65)} km）` : '本阶段起始位置';
+      const routeTag = isKmt ? '国军追堵' : (u.parent_id ? '属中央纵队' : '红军主线');
+      const kmText = stageKm > 0 ? `本阶段已行约 ${Math.round(stageKm)} km` : '本阶段布防/起始位置';
       const li = document.createElement('li');
-      li.className = 'deploy-item';
+      li.className = `deploy-item${isKmt ? ' is-kmt' : ''}`;
       li.style.borderLeftColor = u.color;
       li.innerHTML = `
         <div class="deploy-item-head">
           <span class="deploy-name">${esc(u.short_name || u.name)} <small style="font-weight:400;color:var(--ink-3);">· ${routeTag}</small></span>
           <span class="deploy-strength">${esc(strengthText)}</span>
         </div>
+        ${u.commander ? `<div class="deploy-cmd"><span>主要将领：</span>${esc(u.commander)}</div>` : ''}
         <p class="deploy-role">${esc(deployText)}</p>
         <div class="deploy-march">当前：${esc(lp.current.place)} · ${esc(kmText)}</div>`;
       li.addEventListener('click', () => {
+        S.highlightUnitId = u.id;
         focusLonLat(lp.current.lon, lp.current.lat, Math.max(engine.view.zoom, 7.2));
         openTraceCard({ type: 'point', unit: u, data: lp.current });
       });
@@ -1458,6 +1469,16 @@
         scheduleRender();
       });
     }
+    const syncDeployTabs = (mode) => {
+      S.deployFaction = mode;
+      if (el.deployTabAll) el.deployTabAll.classList.toggle('active', mode === 'all');
+      if (el.deployTabRed) el.deployTabRed.classList.toggle('active', mode === 'red');
+      if (el.deployTabKmt) el.deployTabKmt.classList.toggle('active', mode === 'kmt');
+      scheduleRender();
+    };
+    if (el.deployTabAll) el.deployTabAll.addEventListener('click', () => syncDeployTabs('all'));
+    if (el.deployTabRed) el.deployTabRed.addEventListener('click', () => syncDeployTabs('red'));
+    if (el.deployTabKmt) el.deployTabKmt.addEventListener('click', () => syncDeployTabs('kmt'));
     if (el.chrScopeStage && el.chrScopeAll) {
       el.chrScopeStage.addEventListener('click', () => {
         S.chronicleScope = 'stage';
@@ -1695,6 +1716,10 @@
         closeTraceCard();
         exitTour();
         exitFigureView();
+        if (S.highlightUnitId) {
+          S.highlightUnitId = null;
+          scheduleRender();
+        }
         return;
       }
       if ((e.key === '/' && !inInput) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
@@ -1780,12 +1805,22 @@
       'data/tracks/red-4.json',
       'data/tracks/red-25.json',
       'data/tracks/kmt-xueyue.json',
+      'data/tracks/kmt-wuqiwei.json',
+      'data/tracks/kmt-zhouhunyuan.json',
+      'data/tracks/kmt-yue.json',
       'data/tracks/kmt-xiang.json',
       'data/tracks/kmt-gui.json',
       'data/tracks/kmt-qian.json',
       'data/tracks/kmt-chuan.json',
+      'data/tracks/kmt-chuan-pan.json',
       'data/tracks/kmt-dian.json',
+      'data/tracks/kmt-liuwenhui.json',
+      'data/tracks/kmt-dengxihou.json',
       'data/tracks/kmt-huzongnan.json',
+      'data/tracks/kmt-ludachang.json',
+      'data/tracks/kmt-dongbei.json',
+      'data/tracks/kmt-majiajun.json',
+      'data/tracks/kmt-fansongfu.json',
     ];
     const [unitsDoc, barriersDoc, hydroDoc, campaignsDoc, provincesDoc, refDoc, keyEventsDoc, figuresDoc, ...tracks] = await Promise.all([
       fetch('data/units.json').then((r) => r.json()),
@@ -1892,6 +1927,9 @@
     el.tileStatus = $('tileStatus');
     el.hoverAdminHud = $('hoverAdminHud');
     el.panelCorpsDeploySec = $('panelCorpsDeploySec');
+    el.deployTabAll = $('deployTabAll');
+    el.deployTabRed = $('deployTabRed');
+    el.deployTabKmt = $('deployTabKmt');
     el.corpsDeployCount = $('corpsDeployCount');
     el.corpsDeployList = $('corpsDeployList');
     el.panelProfileSec = $('panelProfileSec');

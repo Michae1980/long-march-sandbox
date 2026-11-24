@@ -1,0 +1,54 @@
+{
+  "unit_id": "kmt-ludachang",
+  "notes": "甘军新编第14师（鲁大昌部），扼守甘南天险腊子口及岷县防线。",
+  "points": [
+    {
+      "date": "1935-08-28",
+      "place": "甘肃岷县—宕昌（甘南防线集结）",
+      "lon": 104.04,
+      "lat": 34.43,
+      "elev_m": 2310,
+      "activity": "blocking",
+      "strength_est": [10000, 12000],
+      "summary": "鲁大昌奉命以新编第14师扼守岷县及白龙江北岸通道，企图将北出草地的红军堵死在迭部深山中。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-09-16",
+      "place": "甘肃迭部腊子口（隘口守军被夜袭攻破）",
+      "lon": 103.90,
+      "lat": 34.12,
+      "elev_m": 2480,
+      "activity": "battle",
+      "strength_est": [9000, 11000],
+      "summary": "凭绝壁隘口与碉堡死守腊子口，被红一军团红四团夜袭迂回夺取隘口，防线崩溃。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact"
+    },
+    {
+      "date": "1935-09-24",
+      "place": "甘肃岷县县城（收缩固守）",
+      "lon": 104.04,
+      "lat": 34.44,
+      "elev_m": 2315,
+      "activity": "blocking",
+      "strength_est": [8000, 10000],
+      "summary": "腊子口失守后退守岷县城垣，不敢出击，眼看陕甘支队经哈达铺北上陇东。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "approx"
+    },
+    {
+      "date": "1936-09-12",
+      "place": "甘肃岷县—临洮（再次堵截红二、四方面军）",
+      "lon": 103.92,
+      "lat": 35.12,
+      "elev_m": 2120,
+      "activity": "blocking",
+      "strength_est": [9000, 11000],
+      "summary": "1936年秋在岷县、临洮一带遭红四方面军围攻并被绕过，未能阻挡红军北上会师。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "approx"
+    }
+  ]
+}

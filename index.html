@@ -111,14 +111,14 @@
               </span>
             </div>
             <div class="lp-route-list">
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-hq" checked><span class="ctl-route-text"><span>军委纵队（中央纵队直属）</span><small>属中央纵队（红一方面军）主线</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-corps1" checked><span class="ctl-route-text"><span>红一军团</span><small>属中央纵队（红一方面军）主线</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-corps3" checked><span class="ctl-route-text"><span>红三军团</span><small>属中央纵队（红一方面军）主线</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-corps5" checked><span class="ctl-route-text"><span>红五军团（后卫铁流）</span><small>属中央纵队（红一方面军）主线</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-corps9" checked><span class="ctl-route-text"><span>红九军团（战略翼侧）</span><small>属中央纵队（红一方面军）主线</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-4" checked><span class="ctl-route-text"><span>红四、九、三十、三十一、三十三军</span><small>属红四方面军主线</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-2" checked><span class="ctl-route-text"><span>红二军团、红六军团、红三十二军</span><small>属红二方面军主线</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-25" checked><span class="ctl-route-text"><span>红二十五军</span><small>属红二十五军主线（独立成军）</small></span></label>
+              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-hq" checked><span class="ctl-route-text"><span>军委纵队（中央纵队直属）</span><small>属中央纵队主线 · 将领：毛泽东、周恩来、朱德、王稼祥</small></span></label>
+              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-corps1" checked><span class="ctl-route-text"><span>红一军团</span><small>属中央纵队主线 · 将领：林彪、聂荣臻、左权</small></span></label>
+              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-corps3" checked><span class="ctl-route-text"><span>红三军团</span><small>属中央纵队主线 · 将领：彭德怀、杨尚昆、邓萍</small></span></label>
+              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-corps5" checked><span class="ctl-route-text"><span>红五军团（后卫铁卫）</span><small>属中央纵队主线 · 将领：董振堂、李卓然</small></span></label>
+              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-corps9" checked><span class="ctl-route-text"><span>红九军团（战略翼侧）</span><small>属中央纵队主线 · 将领：罗炳辉、蔡树藩、何长工</small></span></label>
+              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-4" checked><span class="ctl-route-text"><span>红四、九、三十、三十一、三十三军</span><small>属红四方面军主线 · 将领：徐向前、陈昌浩、朱德、王树声</small></span></label>
+              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-2" checked><span class="ctl-route-text"><span>红二军团、红六军团、红三十二军</span><small>属红二方面军主线 · 将领：贺龙、任弼时、关向应、肖克</small></span></label>
+              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-25" checked><span class="ctl-route-text"><span>红二十五军</span><small>属红二十五军主线 · 将领：程子华、吴焕先、徐海东</small></span></label>
             </div>
           </div>
         </div>
@@ -302,9 +302,14 @@
       </div>
       <div id="panelCorpsDeploySec" class="panel-sec">
         <div class="chronicle-head">
-          <span class="sec-kicker" style="margin:0;">阶段军团部署与行军</span>
-          <span id="corpsDeployCount" class="deploy-count"></span>
+          <span class="sec-kicker" style="margin:0;">阶段军团部署与将领</span>
+          <div class="chronicle-tabs" role="group" aria-label="敌我部署筛选">
+            <button type="button" id="deployTabAll" class="chr-tab active">全部</button>
+            <button type="button" id="deployTabRed" class="chr-tab">红军</button>
+            <button type="button" id="deployTabKmt" class="chr-tab">国军</button>
+          </div>
         </div>
+        <div id="corpsDeployCount" class="deploy-count"></div>
         <ul id="corpsDeployList" class="deploy-list"></ul>
       </div>
       <div id="panelProfileSec" class="panel-sec">
