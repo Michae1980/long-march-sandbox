@@ -213,6 +213,20 @@
       "from_date": "1935-02-05",
       "to_date": "1935-05-15",
       "source": "《中国工农红军长征史》"
+    },
+    {
+      "id": "kmt-huzongnan",
+      "name": "国民党军第一师（胡宗南部）",
+      "short_name": "胡宗南部",
+      "faction": "kmt",
+      "echelon": "route_army",
+      "parent_id": null,
+      "commander": "胡宗南",
+      "color": "#1f4263",
+      "line_style": "dashed",
+      "from_date": "1935-06-15",
+      "to_date": "1936-10-22",
+      "source": "《中国工农红军长征史》"
     }
   ]
 }

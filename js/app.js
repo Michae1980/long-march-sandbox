@@ -60,6 +60,7 @@
     highlightUnitId: null,
     sideCollapsed: false,
     chronicleScope: 'stage', // 'stage' | 'all'
+    chartMode: 'elev',       // 'elev' | 'strength'
     tour: null,              // { unitId, index } | null
     playing: false,
     speedDaysPerSec: 3,
@@ -478,13 +479,25 @@
       }
     }
 
+    const hqTrackForKm = S.tracks.find((t) => t.unit_id === 'red-1-hq');
+    let cumKm = 0;
+    if (hqTrackForKm && redMain) {
+      const pts = hqTrackForKm.points.filter((p) => p.date <= currentDate);
+      for (let i = 1; i < pts.length; i += 1) {
+        cumKm += window.LM.haversineKm(pts[i - 1].lon, pts[i - 1].lat, pts[i].lon, pts[i].lat);
+      }
+      if (pts.length && redMain.current.interpolated) {
+        const last = pts[pts.length - 1];
+        cumKm += window.LM.haversineKm(last.lon, last.lat, redMain.current.lon, redMain.current.lat);
+      }
+    }
     const elevText = redMain && redMain.current.elev_m != null ? `${redMain.current.elev_m} m` : '待采样';
     const posText = redMain ? redMain.current.place : '未出发';
     el.sitMetrics.innerHTML = `
       <dt>红军主力</dt><dd>${esc(posText)}</dd>
       <dt>参考海拔</dt><dd>${esc(elevText)}</dd>
-      <dt>最近追堵</dt><dd>${esc(nearestEnemy)}</dd>
-      <dt>拖尾窗口</dt><dd>${S.trailDays > 0 ? `近 ${S.trailDays} 天` : '全程轨迹'}</dd>`;
+      <dt>累计里程</dt><dd>直线约 ${Math.round(cumKm).toLocaleString()} km（折合山地约 ${Math.round(cumKm * 1.65).toLocaleString()} km）</dd>
+      <dt>最近追堵</dt><dd>${esc(nearestEnemy)}</dd>`;
 
     if (!activeBarriers.length) {
       el.sitBarriers.innerHTML = '<li class="empty">当日无激活封锁线</li>';
@@ -546,10 +559,12 @@
     }
     window.LM.Tactical.updateScaleBar(el.scaleLabel, el.scaleLine, engine);
     const hqTrack = S.tracks.find((t) => t.unit_id === 'red-1-hq');
-    window.LM.Tactical.renderElevationProfile(
-      el.elevChart, hqTrack, START_DATE, END_DATE, currentDate,
-      (dateStr) => setDayOffset(dateToOffset(dateStr)),
-    );
+    const jumpCb = (dateStr) => setDayOffset(dateToOffset(dateStr));
+    if (S.chartMode === 'strength') {
+      window.LM.Tactical.renderStrengthProfile(el.elevChart, hqTrack, START_DATE, END_DATE, currentDate, jumpCb);
+    } else {
+      window.LM.Tactical.renderElevationProfile(el.elevChart, hqTrack, START_DATE, END_DATE, currentDate, jumpCb);
+    }
     renderSituation(currentDate, livePositions, activeBarriers);
 
     if (engine.loadedCount === 0 && engine.missingCount > 0 && S.showTerrain) {
@@ -894,6 +909,20 @@
     if (el.tourPrevBtn) el.tourPrevBtn.addEventListener('click', () => { if (S.tour) { S.tour.index -= 1; syncTourStop(true); } });
     if (el.tourNextBtn) el.tourNextBtn.addEventListener('click', () => { if (S.tour) { S.tour.index += 1; syncTourStop(true); } });
 
+    if (el.chartTabElev && el.chartTabStrength) {
+      el.chartTabElev.addEventListener('click', () => {
+        S.chartMode = 'elev';
+        el.chartTabElev.classList.add('active');
+        el.chartTabStrength.classList.remove('active');
+        scheduleRender();
+      });
+      el.chartTabStrength.addEventListener('click', () => {
+        S.chartMode = 'strength';
+        el.chartTabStrength.classList.add('active');
+        el.chartTabElev.classList.remove('active');
+        scheduleRender();
+      });
+    }
     if (el.chrScopeStage && el.chrScopeAll) {
       el.chrScopeStage.addEventListener('click', () => {
         S.chronicleScope = 'stage';
@@ -1098,6 +1127,7 @@
       'data/tracks/kmt-qian.json',
       'data/tracks/kmt-chuan.json',
       'data/tracks/kmt-dian.json',
+      'data/tracks/kmt-huzongnan.json',
     ];
     const [unitsDoc, barriersDoc, hydroDoc, campaignsDoc, provincesDoc, ...tracks] = await Promise.all([
       fetch('data/units.json').then((r) => r.json()),
@@ -1165,6 +1195,8 @@
     el.sitDate = $('sitDate');
     el.sitCampaign = $('sitCampaign');
     el.sitMetrics = $('sitMetrics');
+    el.chartTabElev = $('chartTabElev');
+    el.chartTabStrength = $('chartTabStrength');
     el.elevChart = $('elevChart');
     el.sitBarriers = $('sitBarriers');
     el.chrScopeStage = $('chrScopeStage');

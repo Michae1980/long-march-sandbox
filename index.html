@@ -184,8 +184,14 @@
         <dl id="sitMetrics" class="metrics"></dl>
       </div>
       <div class="panel-sec">
-        <div class="sec-kicker">主力海拔剖面（点击跳转日期）</div>
-        <svg id="elevChart" class="elev-chart" viewBox="0 0 296 92" role="img" aria-label="中央红军行军海拔剖面图"></svg>
+        <div class="chronicle-head">
+          <span class="sec-kicker" style="margin:0;">主力剖面（点击跳转日期）</span>
+          <div class="chronicle-tabs" role="group" aria-label="剖面图切换">
+            <button type="button" id="chartTabElev" class="chr-tab active">海拔</button>
+            <button type="button" id="chartTabStrength" class="chr-tab">兵力</button>
+          </div>
+        </div>
+        <svg id="elevChart" class="elev-chart" viewBox="0 0 296 92" role="img" aria-label="中央红军行军海拔与兵力剖面图"></svg>
       </div>
       <div class="panel-sec">
         <div class="sec-kicker">活跃封锁线</div>

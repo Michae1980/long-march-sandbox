@@ -106,6 +106,49 @@
       "summary": "红军在江界河、回龙场、茶山关多点强渡乌江，打开进军遵义的门户。",
       "source": "《中国工农红军长征史》第二章",
       "confidence": "exact"
+    },
+    {
+      "id": "jialing-defense",
+      "name": "嘉陵江防线（苍溪—阆中线）",
+      "kind": "river_defense",
+      "from_date": "1935-03-20",
+      "breach_date": "1935-03-28",
+      "to_date": "1935-04-06",
+      "breach_point": [105.96, 31.73],
+      "defender": "川军田颂尧部",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [105.82, 32.42],
+          [105.96, 31.73],
+          [106.05, 31.42]
+        ]
+      },
+      "summary": "红四方面军于塔山湾、鸳溪口多点强渡嘉陵江，突破川军百余里江防西进川西北。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "exact"
+    },
+    {
+      "id": "dadu-defense",
+      "name": "大渡河天险防线（安顺场—泸定桥）",
+      "kind": "river_defense",
+      "from_date": "1935-05-20",
+      "breach_date": "1935-05-29",
+      "to_date": "1935-06-05",
+      "breach_point": [102.23, 29.914],
+      "defender": "川军刘文辉部",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [102.21, 30.15],
+          [102.23, 29.914],
+          [102.35, 29.27],
+          [102.62, 29.18]
+        ]
+      },
+      "summary": "蒋介石妄图令中央红军重蹈石达开覆辙；红一团安顺场强渡、红四团飞夺泸定桥彻底粉碎大渡河封锁。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "exact"
     }
   ]
 }
