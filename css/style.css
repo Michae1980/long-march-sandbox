@@ -1073,3 +1073,368 @@ body.edit-mode #editModeBtn {
   border-color: rgba(184, 50, 39, 0.35);
   margin-left: auto;
 }
+
+/* ---------- tour dropdown & floating cards (Stage 2) ---------- */
+.tour-widget {
+  position: relative;
+}
+.tour-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  min-width: 280px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(34, 44, 53, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 60;
+}
+.tour-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  text-align: left;
+}
+.tour-menu button:hover {
+  background: var(--paper);
+}
+.tour-menu button.active {
+  background: var(--red-soft);
+  border-color: rgba(184, 50, 39, 0.28);
+  color: var(--red);
+  font-weight: 600;
+}
+.tour-menu .cm-dates {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.legend-glyphs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+/* Floating node trace card */
+.trace-card {
+  position: absolute;
+  top: 12px;
+  right: 34px;
+  z-index: 27;
+  width: 326px;
+  max-height: calc(100% - 88px);
+  overflow-y: auto;
+  padding: 12px 14px;
+  background: rgba(252, 249, 242, 0.97);
+  border: 1px solid rgba(184, 50, 39, 0.28);
+  border-radius: 11px;
+  box-shadow: 0 12px 30px rgba(34, 44, 53, 0.18);
+  backdrop-filter: blur(5px);
+}
+.trace-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.trace-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--red);
+}
+.trace-close {
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 17px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+.trace-close:hover {
+  color: var(--red);
+}
+.trace-body h3 {
+  margin: 0 0 4px;
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--ink);
+}
+.trace-meta {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+  line-height: 1.45;
+}
+.trace-modern {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--ink);
+}
+.trace-body p {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: var(--ink-2);
+}
+.trace-quote {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--red);
+  background: rgba(184, 50, 39, 0.05);
+  border-radius: 0 6px 6px 0;
+  font-family: var(--serif);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.trace-quote cite {
+  display: block;
+  margin-top: 3px;
+  font-style: normal;
+  font-family: var(--sans);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+.trace-src {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+.trace-actions {
+  margin-top: 9px;
+  display: flex;
+  gap: 6px;
+}
+.trace-act-btn {
+  padding: 4px 10px;
+  border: 1px solid rgba(184, 50, 39, 0.35);
+  border-radius: 999px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.trace-act-btn:hover {
+  background: var(--red);
+  color: #fff;
+}
+
+/* Floating route tour card */
+.tour-card {
+  position: absolute;
+  top: 12px;
+  right: 34px;
+  z-index: 28;
+  width: 332px;
+  padding: 12px 14px;
+  background: rgba(252, 249, 242, 0.97);
+  border: 1px solid rgba(184, 50, 39, 0.42);
+  border-radius: 11px;
+  box-shadow: 0 14px 32px rgba(34, 44, 53, 0.2);
+}
+.tour-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+}
+.tour-title {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--red);
+  margin-right: auto;
+}
+.tour-step-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tour-mini-btn {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink-2);
+  font-size: 11px;
+}
+.tour-mini-btn:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+.tour-stop-body h4 {
+  margin: 0 0 3px;
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--ink);
+}
+.tour-stop-body p {
+  margin: 6px 0;
+  font-size: 12.5px;
+  line-height: 1.58;
+  color: var(--ink-2);
+}
+.tour-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tour-nav-btn {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+.tour-nav-btn.primary {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.tour-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Sidebar chronicle stream */
+.chronicle-sec {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.chronicle-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.chronicle-tabs {
+  display: inline-flex;
+  gap: 4px;
+}
+.chr-tab {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-3);
+  font-size: 11px;
+}
+.chr-tab.active {
+  background: var(--red-soft);
+  border-color: rgba(184, 50, 39, 0.35);
+  color: var(--red);
+  font-weight: 600;
+}
+.chronicle-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.chronicle-item {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(244, 239, 228, 0.6);
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+}
+.chronicle-item:hover {
+  background: var(--paper);
+  border-color: var(--line);
+}
+.chronicle-item.is-active {
+  background: var(--red-soft);
+  border-color: rgba(184, 50, 39, 0.35);
+}
+.chr-date {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+}
+.chr-place {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.38;
+}
+.chr-unit {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+/* Tour numbered badges & differentiated tactical glyphs */
+.tour-leg-arc {
+  fill: none;
+  stroke: #b83227;
+  stroke-width: 3.6;
+  stroke-dasharray: 7 4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.tour-badge-circle {
+  cursor: pointer;
+  stroke: #fffdf8;
+  stroke-width: 1.8;
+}
+.tour-badge-num {
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: #fff;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.tactical-glyph {
+  cursor: pointer;
+}
+.tactical-glyph:hover {
+  filter: drop-shadow(0 0 3px rgba(34, 44, 53, 0.45));
+}

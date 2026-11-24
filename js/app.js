@@ -6,7 +6,6 @@
   const END_DATE = '1936-10-22';
   const START_MS = new Date(`${START_DATE}T00:00:00Z`).getTime();
   const TOTAL_DAYS = Math.round((new Date(`${END_DATE}T00:00:00Z`).getTime() - START_MS) / 86400000);
-  // Broad China Central/East/West context covering all four Red Army Long March routes
   const DEFAULT_BBOX = [96.0, 20.5, 121.5, 40.5];
   const BAND_COLORS = [
     'rgba(184, 50, 39, 0.16)',
@@ -21,7 +20,31 @@
     'rgba(139, 30, 63, 0.16)',
     'rgba(184, 50, 39, 0.24)',
   ];
-  const MAJOR_ACTIVITIES = new Set(['battle', 'meeting', 'crossing', 'join', 'mountain']);
+  const MAJOR_ACTIVITIES = new Set(['battle', 'meeting', 'crossing', 'join', 'mountain', 'grassland']);
+  const ACT_LABELS = {
+    march: '常规行军',
+    forced_march: '昼夜急行军',
+    crossing: '江河抢渡',
+    battle: '重大战斗',
+    mountain: '翻越雪山',
+    grassland: '穿越草地',
+    meeting: '重要会议',
+    rest: '休整整编',
+    join: '胜利会师',
+    blocking: '阻击掩护',
+    pursuit: '追剿堵截',
+  };
+
+  // Curated classical poetry & historical excerpts for iconic Long March landmarks
+  const LANDMARK_QUOTES = [
+    { key: '娄山关', text: '雄关漫道真如铁，而今迈步从头越。从头越，苍山如海，残阳如血。', cite: '毛泽东《忆秦娥·娄山关》（1935年2月）' },
+    { key: '金沙江', text: '金沙水拍云崖暖，大渡桥横铁索寒。', cite: '毛泽东《七律·长征》（1935年10月）' },
+    { key: '泸定', text: '金沙水拍云崖暖，大渡桥横铁索寒。', cite: '毛泽东《七律·长征》（1935年10月）' },
+    { key: '夹金山', text: '更喜岷山千里雪，三军过后尽开颜。', cite: '毛泽东《七律·长征》（1935年10月）' },
+    { key: '吴起镇', text: '山高路远坑深，大军纵横驰奔。谁敢横刀立马？唯我彭大将军！', cite: '毛泽东赠彭德怀诗（1935年10月吴起镇切尾巴战斗）' },
+    { key: '遵义会议', text: '这次会议在极端危急的历史关头，挽救了党，挽救了红军，挽救了中国革命。', cite: '《中国共产党历史》第一卷' },
+    { key: '将台堡', text: '红军三大主力在会宁、将台堡胜利会师，宣告二万五千里长征圆满结束。', cite: '《中国工农红军长征史》' },
+  ];
 
   const S = {
     dayOffset: 0,
@@ -36,6 +59,8 @@
     armies: { 'red-1': true, 'red-2': true, 'red-4': true, 'red-25': true },
     highlightUnitId: null,
     sideCollapsed: false,
+    chronicleScope: 'stage', // 'stage' | 'all'
+    tour: null,              // { unitId, index } | null
     playing: false,
     speedDaysPerSec: 3,
     unitsById: new Map(),
@@ -43,7 +68,8 @@
     barriers: [],
     rivers: [],
     campaigns: [],
-    majorEvents: [],   // sorted [{ date, offset, label, lon, lat }]
+    majorEvents: [],
+    chronicleItems: [],
     searchIndex: [],
     admin: { provinces: [], counties: null, countiesLoading: false },
     activeCampaignId: null,
@@ -86,6 +112,48 @@
     ];
   }
 
+  function pointInRing(x, y, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+      const xi = ring[i][0];
+      const yi = ring[i][1];
+      const xj = ring[j][0];
+      const yj = ring[j][1];
+      const intersect = ((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-12) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function locateModernAdmin(lon, lat) {
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
+    let prov = null;
+    for (const p of S.admin.provinces || []) {
+      const b = p.b;
+      if (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) continue;
+      if (p.r.some((ring) => pointInRing(lon, lat, ring))) {
+        prov = p.n;
+        break;
+      }
+    }
+    let county = null;
+    for (const c of S.admin.counties || []) {
+      const b = c.b;
+      if (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) continue;
+      if (c.r.some((ring) => pointInRing(lon, lat, ring))) {
+        county = c.n;
+        break;
+      }
+    }
+    if (!prov && !county) return null;
+    return [prov, county].filter(Boolean).join(' · ');
+  }
+
+  function findQuote(place) {
+    if (!place) return null;
+    return LANDMARK_QUOTES.find((q) => place.includes(q.key)) || null;
+  }
+
   function scheduleRender() {
     if (rafId) return;
     rafId = requestAnimationFrame(() => {
@@ -114,18 +182,27 @@
     return S.campaigns.find((c) => dateStr >= c.from_date && dateStr <= c.to_date) || null;
   }
 
-  function setCampaignMenuOpen(open) {
-    if (!el.campaignMenu || !el.campaignToggle) return;
-    el.campaignMenu.classList.toggle('hidden', !open);
-    el.campaignToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) setLayersPopoverOpen(false);
+  function closeAllTopMenus() {
+    if (el.campaignMenu && el.campaignToggle) {
+      el.campaignMenu.classList.add('hidden');
+      el.campaignToggle.setAttribute('aria-expanded', 'false');
+    }
+    if (el.layersPopover && el.layersToggle) {
+      el.layersPopover.classList.add('hidden');
+      el.layersToggle.setAttribute('aria-expanded', 'false');
+    }
+    if (el.tourMenu && el.tourToggle) {
+      el.tourMenu.classList.add('hidden');
+      el.tourToggle.setAttribute('aria-expanded', 'false');
+    }
   }
 
-  function setLayersPopoverOpen(open) {
-    if (!el.layersPopover || !el.layersToggle) return;
-    el.layersPopover.classList.toggle('hidden', !open);
-    el.layersToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) setCampaignMenuOpen(false);
+  function setMenuOpen(menuEl, toggleEl, open) {
+    closeAllTopMenus();
+    if (open && menuEl && toggleEl) {
+      menuEl.classList.remove('hidden');
+      toggleEl.setAttribute('aria-expanded', 'true');
+    }
   }
 
   function focusLonLat(lon, lat, zoom = 7.6) {
@@ -135,39 +212,150 @@
     scheduleRender();
   }
 
-  function renderDetail(item) {
-    if (!item) return;
-    if (S.sideCollapsed) setSideCollapsed(false);
+  function closeTraceCard() {
+    if (el.traceCard) el.traceCard.classList.add('hidden');
+  }
+
+  function openTraceCard(item) {
+    if (!item || !el.traceCard || !el.traceBody) return;
+    ensureCountiesLoaded();
+    // If tour mode is open, close tour card only if user inspects a different entity
+    if (S.tour) exitTour();
+
     if (item.type === 'river') {
       const r = item.data;
-      el.detailBody.innerHTML = `
-        <h3>${esc(r.name)}（核心战区水系）</h3>
-        <div class="detail-meta">可信度：${esc(r.confidence)}</div>
+      el.traceKicker.textContent = '水系溯源 · 核心战区河道';
+      el.traceBody.innerHTML = `
+        <h3>${esc(r.name)}</h3>
+        <div class="trace-meta">可信度：${esc(r.confidence)}</div>
         <p>${esc(r.note || '')}</p>
-        <div class="detail-src">来源：${esc(r.source)}</div>`;
+        <div class="trace-src">来源：${esc(r.source)}</div>`;
+      el.traceCard.classList.remove('hidden');
       return;
     }
+
     if (item.type === 'barrier') {
       const b = item.data;
       const statusText = b.breached ? `已突破（${b.breach_date}）` : '封锁警戒中';
-      el.detailBody.innerHTML = `
+      const modern = b.breach_point ? locateModernAdmin(b.breach_point[0], b.breach_point[1]) : null;
+      el.traceKicker.textContent = '动态封锁线 · 突破考据';
+      el.traceBody.innerHTML = `
         <h3>${esc(b.name)}</h3>
-        <div class="detail-meta">${esc(statusText)} · 守军：${esc(b.defender)}</div>
+        <div class="trace-meta">${esc(statusText)} · 守军：${esc(b.defender)}<br>激活区间：${esc(b.from_date)} 至 ${esc(b.to_date)}</div>
+        ${modern ? `<div class="trace-modern">今属：${esc(modern)}</div>` : ''}
         <p>${esc(b.summary)}</p>
-        <div class="detail-src">区间：${esc(b.from_date)} 至 ${esc(b.to_date)} · 可信度：${esc(b.confidence)}<br>来源：${esc(b.source)}</div>`;
+        <div class="trace-src">可信度：${esc(b.confidence)} · 来源：${esc(b.source)}</div>`;
+      el.traceCard.classList.remove('hidden');
       return;
     }
+
     const p = item.data;
     const unit = item.unit;
+    const actText = ACT_LABELS[p.activity] || p.activity || '行军';
     const elev = p.elev_m != null ? `${p.elev_m} m` : '待采样';
     const strength = Array.isArray(p.strength_est)
       ? `${p.strength_est[0].toLocaleString()}—${p.strength_est[1].toLocaleString()} 人`
-      : '—';
-    el.detailBody.innerHTML = `
+      : null;
+    const modern = locateModernAdmin(p.lon, p.lat);
+    const quote = findQuote(p.place);
+    const canTour = ['red-1-hq', 'red-1-corps1', 'red-2', 'red-4', 'red-25'].includes(unit.id);
+
+    el.traceKicker.textContent = `节点溯源 · ${actText}`;
+    el.traceBody.innerHTML = `
       <h3>${esc(p.place)}</h3>
-      <div class="detail-meta">${esc(unit.name)} · ${esc(p.date)}${p.interpolated ? '（日间推算）' : ''}</div>
+      <div class="trace-meta">${esc(unit.name)} · ${esc(p.date)}${p.interpolated ? '（日间推算）' : ''}<br>参考海拔：${esc(elev)}${strength ? ` · 兵力估计：${esc(strength)}` : ''}</div>
+      ${modern ? `<div class="trace-modern">现代政区对照：${esc(modern)}</div>` : ''}
       <p>${esc(p.summary)}</p>
-      <div class="detail-src">海拔：${esc(elev)} · 兵力估计：${esc(strength)} · 可信度：${esc(p.confidence)}<br>来源：${esc(p.source)}</div>`;
+      ${quote ? `<blockquote class="trace-quote">${esc(quote.text)}<cite>—— ${esc(quote.cite)}</cite></blockquote>` : ''}
+      <div class="trace-src">可信度：${esc(p.confidence)} · 来源：${esc(p.source)}</div>
+      ${canTour ? `<div class="trace-actions"><button type="button" class="trace-act-btn" id="traceStartTourBtn">进入 ${esc(unit.short_name || unit.name)} 分路巡礼 ›</button></div>` : ''}`;
+    el.traceCard.classList.remove('hidden');
+
+    const startBtn = el.traceBody.querySelector('#traceStartTourBtn');
+    if (startBtn) {
+      startBtn.addEventListener('click', () => {
+        const tr = S.tracks.find((x) => x.unit_id === unit.id);
+        const idx = tr ? Math.max(0, tr.points.findIndex((pt) => pt.date === p.date)) : 0;
+        startTour(unit.id, idx);
+      });
+    }
+  }
+
+  function startTour(unitId, startIndex = 0) {
+    const tr = S.tracks.find((x) => x.unit_id === unitId);
+    const unit = S.unitsById.get(unitId);
+    if (!tr || !unit || !tr.points.length) return;
+    closeTraceCard();
+    closeAllTopMenus();
+    S.tour = { unitId, index: Math.max(0, Math.min(tr.points.length - 1, startIndex)) };
+    S.highlightUnitId = unitId;
+    // Show full trail during route tour for spatial continuity
+    S.trailDays = 0;
+    for (const b of el.trailGroup.querySelectorAll('button')) {
+      b.classList.toggle('active', Number(b.dataset.trail) === 0);
+    }
+    syncTourStop(true);
+  }
+
+  function exitTour() {
+    if (!S.tour) return;
+    S.tour = null;
+    S.highlightUnitId = null;
+    if (el.tourCard) el.tourCard.classList.add('hidden');
+    for (const btn of el.tourMenu.querySelectorAll('button')) btn.classList.remove('active');
+    scheduleRender();
+  }
+
+  function syncTourStop(panToStop = true) {
+    if (!S.tour) return;
+    const tr = S.tracks.find((x) => x.unit_id === S.tour.unitId);
+    const unit = S.unitsById.get(S.tour.unitId);
+    if (!tr || !unit) { exitTour(); return; }
+    const idx = Math.max(0, Math.min(tr.points.length - 1, S.tour.index));
+    S.tour.index = idx;
+    const pt = tr.points[idx];
+
+    for (const btn of el.tourMenu.querySelectorAll('button')) {
+      btn.classList.toggle('active', btn.dataset.tour === S.tour.unitId);
+    }
+
+    el.tourTitle.textContent = `${unit.short_name || unit.name} · 巡礼`;
+    el.tourStepBadge.textContent = `${idx + 1} / ${tr.points.length}`;
+    const modern = locateModernAdmin(pt.lon, pt.lat);
+    const quote = findQuote(pt.place);
+    const actText = ACT_LABELS[pt.activity] || pt.activity;
+    el.tourStopBody.innerHTML = `
+      <h4>${idx + 1}. ${esc(pt.place)}</h4>
+      <div class="trace-meta">${esc(pt.date)} · ${esc(actText)} · 海拔 ${pt.elev_m != null ? `${pt.elev_m} m` : '—'}</div>
+      ${modern ? `<div class="trace-modern">今属：${esc(modern)}</div>` : ''}
+      <p>${esc(pt.summary)}</p>
+      ${quote ? `<blockquote class="trace-quote">${esc(quote.text)}<cite>—— ${esc(quote.cite)}</cite></blockquote>` : ''}`;
+    el.tourPrevBtn.disabled = idx <= 0;
+    el.tourNextBtn.disabled = idx >= tr.points.length - 1;
+    el.tourCard.classList.remove('hidden');
+
+    S.dayOffset = dateToOffset(pt.date);
+    if (panToStop) {
+      focusLonLat(pt.lon, pt.lat, Math.max(engine.view.zoom, 7.2));
+    } else {
+      scheduleRender();
+    }
+    updateUrl();
+  }
+
+  function fitTourOverview() {
+    if (!S.tour) return;
+    const tr = S.tracks.find((x) => x.unit_id === S.tour.unitId);
+    if (!tr || !tr.points.length) return;
+    let minLon = 999; let minLat = 999; let maxLon = -999; let maxLat = -999;
+    for (const p of tr.points) {
+      minLon = Math.min(minLon, p.lon);
+      minLat = Math.min(minLat, p.lat);
+      maxLon = Math.max(maxLon, p.lon);
+      maxLat = Math.max(maxLat, p.lat);
+    }
+    engine.fitBbox([minLon - 1.2, minLat - 1.0, maxLon + 1.2, maxLat + 1.0]);
+    scheduleRender();
   }
 
   function renderLegend(camp, livePositions) {
@@ -193,22 +381,53 @@
       chip.appendChild(document.createTextNode(u.short_name || u.name));
 
       chip.addEventListener('mouseenter', () => {
-        S.highlightUnitId = u.id;
-        scheduleRender();
+        if (!S.tour) {
+          S.highlightUnitId = u.id;
+          scheduleRender();
+        }
       });
       chip.addEventListener('mouseleave', () => {
-        if (S.highlightUnitId === u.id) {
+        if (!S.tour && S.highlightUnitId === u.id) {
           S.highlightUnitId = null;
           scheduleRender();
         }
       });
       chip.addEventListener('click', () => {
         focusLonLat(lp.current.lon, lp.current.lat, Math.max(engine.view.zoom, 7.2));
-        renderDetail({ type: 'point', unit: u, data: lp.current });
+        openTraceCard({ type: 'point', unit: u, data: lp.current });
       });
       frag.appendChild(chip);
     }
     el.legendUnits.appendChild(frag);
+  }
+
+  function renderChronicleStream(currentDate, camp) {
+    if (!el.chronicleList) return;
+    const list = S.chronicleScope === 'stage' && camp
+      ? S.chronicleItems.filter((it) => it.date >= camp.from_date && it.date <= camp.to_date)
+      : S.chronicleItems;
+
+    // Pick the most recent event on or before currentDate to highlight
+    let activeKey = null;
+    for (const it of list) {
+      if (it.date <= currentDate) activeKey = it.key;
+    }
+    if (!activeKey && list.length) activeKey = list[0].key;
+
+    el.chronicleList.replaceChildren();
+    const frag = document.createDocumentFragment();
+    for (const it of list) {
+      const li = document.createElement('li');
+      li.className = `chronicle-item${it.key === activeKey ? ' is-active' : ''}`;
+      li.innerHTML = `<span class="chr-date">${esc(it.date)}</span><div><span class="chr-place">${esc(it.place)}</span><span class="chr-unit">${esc(it.unitShort)} · ${esc(it.actLabel)}</span></div>`;
+      li.addEventListener('click', () => {
+        setDayOffset(dateToOffset(it.date));
+        focusLonLat(it.point.lon, it.point.lat, Math.max(engine.view.zoom, 7.4));
+        openTraceCard({ type: 'point', unit: it.unit, data: it.point });
+      });
+      frag.appendChild(li);
+    }
+    el.chronicleList.appendChild(frag);
   }
 
   function updateTimelineUI(currentDate, camp) {
@@ -217,7 +436,6 @@
     if (el.timelineRail) el.timelineRail.setAttribute('aria-valuenow', String(S.dayOffset));
     if (el.railBubble) {
       el.railBubble.textContent = camp ? `${currentDate} · ${camp.name}` : currentDate;
-      // Keep bubble inside rail horizontal bounds
       const clampedPct = Math.max(11, Math.min(89, pct));
       el.railBubble.style.left = `${clampedPct}%`;
     }
@@ -243,6 +461,7 @@
 
     updateTimelineUI(currentDate, camp);
     renderLegend(camp, livePositions);
+    renderChronicleStream(currentDate, camp);
 
     const redMain = livePositions.find((x) => x.unit.id === 'red-1-hq') || livePositions.find((x) => x.unit.faction === 'red');
     const kmtUnits = livePositions.filter((x) => x.unit.faction === 'kmt');
@@ -275,7 +494,7 @@
         const li = document.createElement('li');
         if (b.breached) li.classList.add('breached');
         li.innerHTML = `${esc(b.name)}<span class="badge${b.breached ? ' breached' : ''}">${b.breached ? '已突破' : '封锁中'}</span>`;
-        li.addEventListener('click', () => renderDetail({ type: 'barrier', data: b }));
+        li.addEventListener('click', () => openTraceCard({ type: 'barrier', data: b }));
         el.sitBarriers.appendChild(li);
       }
     }
@@ -289,9 +508,9 @@
     engine.render(S.showTerrain);
     window.LM.Tactical.renderAdminCanvas(el.adminCanvas, engine, S.admin, S.showAdmin);
     window.LM.Tactical.renderGrid(el.gGrid, engine, S.showGrid);
-    window.LM.Tactical.renderHydroLabels(el.gHydro, engine, S.rivers, S.showTerrain, renderDetail);
+    window.LM.Tactical.renderHydroLabels(el.gHydro, engine, S.rivers, S.showTerrain, openTraceCard);
     const activeBarriers = window.LM.Tactical.renderBarriers(
-      el.gBarriers, engine, S.barriers, currentDate, S.showBarriers, renderDetail,
+      el.gBarriers, engine, S.barriers, currentDate, S.showBarriers, openTraceCard,
     );
     window.LM.Tactical.renderManeuvers(el.gManeuvers, engine, S.campaigns, currentDate, S.showManeuvers);
     const livePositions = window.LM.Tactical.renderTracksAndUnits(
@@ -304,7 +523,17 @@
         armies: S.armies,
         highlightUnitId: S.highlightUnitId,
       },
-      renderDetail,
+      openTraceCard,
+    );
+    const tourTrack = S.tour ? S.tracks.find((t) => t.unit_id === S.tour.unitId) : null;
+    window.LM.Tactical.renderTourOverlay(
+      el.gTour, engine, tourTrack, S.tour ? S.tour.index : -1,
+      (idx) => {
+        if (S.tour) {
+          S.tour.index = idx;
+          syncTourStop(true);
+        }
+      },
     );
     if (editor) {
       editor.render({
@@ -334,6 +563,7 @@
     p.set('date', offsetToDate(S.dayOffset));
     p.set('trail', String(S.trailDays));
     if (S.activeCampaignId) p.set('campaign', S.activeCampaignId);
+    if (S.tour) p.set('tour', S.tour.unitId);
     if (S.editMode) p.set('edit', '1');
     try {
       history.replaceState(null, '', `${location.pathname}?${p.toString()}`);
@@ -354,7 +584,6 @@
       el.toggleSideBtn.querySelector('.ts-arrow').textContent = S.sideCollapsed ? '‹' : '›';
       el.toggleSideBtn.querySelector('.ts-label').textContent = S.sideCollapsed ? '态势' : '全图';
     }
-    // Wait for flex transition to settle, then resize canvas cleanly
     setTimeout(() => {
       const r = el.mapBox.getBoundingClientRect();
       engine.resize(r.width, r.height);
@@ -363,6 +592,11 @@
   }
 
   function stepMajorEvent(dir) {
+    if (S.tour) {
+      S.tour.index += dir;
+      syncTourStop(true);
+      return;
+    }
     if (!S.majorEvents.length) {
       setDayOffset(S.dayOffset + dir * 7);
       return;
@@ -418,13 +652,17 @@
         meta: unit.short_name || '',
         keywords: `${unit.name} ${unit.short_name || ''} ${unit.commander || ''}`.toLowerCase(),
         action: () => {
+          if (['red-1-hq', 'red-1-corps1', 'red-2', 'red-4', 'red-25'].includes(unit.id)) {
+            startTour(unit.id, 0);
+            return;
+          }
           const first = tr.points[0];
           if (!first) return;
           S.highlightUnitId = unit.id;
           setDayOffset(dateToOffset(first.date));
           focusLonLat(first.lon, first.lat, 6.8);
-          renderDetail({ type: 'point', unit, data: first });
-          setTimeout(() => { S.highlightUnitId = null; scheduleRender(); }, 2500);
+          openTraceCard({ type: 'point', unit, data: first });
+          setTimeout(() => { if (!S.tour) { S.highlightUnitId = null; scheduleRender(); } }, 2500);
         },
       });
       for (const pt of tr.points) {
@@ -436,7 +674,7 @@
           action: () => {
             setDayOffset(dateToOffset(pt.date));
             focusLonLat(pt.lon, pt.lat, 7.8);
-            renderDetail({ type: 'point', unit, data: pt });
+            openTraceCard({ type: 'point', unit, data: pt });
           },
         });
       }
@@ -451,7 +689,7 @@
           const targetDate = b.breach_date || b.from_date;
           setDayOffset(dateToOffset(targetDate));
           if (b.breach_point) focusLonLat(b.breach_point[0], b.breach_point[1], 8.2);
-          renderDetail({ type: 'barrier', data: { ...b, breached: !!b.breach_date } });
+          openTraceCard({ type: 'barrier', data: { ...b, breached: !!b.breach_date } });
         },
       });
     }
@@ -463,14 +701,14 @@
         keywords: `${r.name} ${r.note || ''}`.toLowerCase(),
         action: () => {
           focusLonLat(r.label_at[0], r.label_at[1], 7.8);
-          renderDetail({ type: 'river', data: r });
+          openTraceCard({ type: 'river', data: r });
         },
       });
     }
     S.searchIndex = idx;
   }
 
-  function buildTimelineRail() {
+  function buildChronicleAndTimeline() {
     if (el.stageBands) {
       el.stageBands.replaceChildren();
       S.campaigns.forEach((c, i) => {
@@ -484,33 +722,48 @@
         band.style.width = `${widthPct}%`;
         band.style.background = BAND_COLORS[i % BAND_COLORS.length];
         band.title = `${c.name}（${c.from_date} — ${c.to_date}）`;
-        if (widthPct >= 7) {
+        if (widthPct >= 6.5) {
           band.textContent = c.name.replace(/（.*?）/g, '').slice(0, 6);
         }
         el.stageBands.appendChild(band);
       });
     }
 
-    // Collect deduplicated major historical events along primary Red Army tracks
     const seenDates = new Set();
     const events = [];
+    const chronicles = [];
     const primaryIds = new Set(['red-1-hq', 'red-2', 'red-4', 'red-25']);
+
     for (const tr of S.tracks) {
       if (!primaryIds.has(tr.unit_id)) continue;
+      const unit = S.unitsById.get(tr.unit_id);
+      if (!unit) continue;
       for (const pt of tr.points) {
-        if (!MAJOR_ACTIVITIES.has(pt.activity)) continue;
-        if (seenDates.has(pt.date)) continue;
-        seenDates.add(pt.date);
-        events.push({
+        if (!MAJOR_ACTIVITIES.has(pt.activity) && pt.activity !== 'forced_march') continue;
+        chronicles.push({
+          key: `${tr.unit_id}:${pt.date}:${pt.place}`,
           date: pt.date,
-          offset: dateToOffset(pt.date),
-          label: pt.place,
-          lon: pt.lon,
-          lat: pt.lat,
+          place: pt.place,
+          unit,
+          unitShort: unit.short_name || unit.name,
+          actLabel: ACT_LABELS[pt.activity] || pt.activity,
+          point: pt,
         });
+        if (!seenDates.has(pt.date)) {
+          seenDates.add(pt.date);
+          events.push({
+            date: pt.date,
+            offset: dateToOffset(pt.date),
+            label: pt.place,
+            lon: pt.lon,
+            lat: pt.lat,
+          });
+        }
       }
     }
+    chronicles.sort((a, b) => a.date.localeCompare(b.date));
     events.sort((a, b) => a.offset - b.offset);
+    S.chronicleItems = chronicles;
     S.majorEvents = events;
 
     if (el.eventDots) {
@@ -538,9 +791,8 @@
       const q = query.trim().toLowerCase();
       el.mapSearchResults.replaceChildren();
       if (!q) {
-        // Show quick curated picks when focused with empty input
         currentHits = S.searchIndex.filter((it) =>
-          ['湘江战役（第四道封锁线）', '四渡赤水', '贵州遵义（遵义会议）', '四川泸定（飞夺泸定桥）', '宁夏西吉将台堡（红军三大主力大会师）'].includes(it.title),
+          ['湘江战役（第四道封锁线）', '四渡赤水', '贵州遵义（遵义会议）', '四川泸定（飞夺泸定桥）', '四川宝兴—小金（翻越夹金山）', '宁夏西吉将台堡（红军三大主力大会师）'].includes(it.title),
         ).slice(0, 6);
       } else {
         const terms = q.split(/\s+/).filter(Boolean);
@@ -609,25 +861,56 @@
     let lastX = 0;
     let lastY = 0;
 
+    if (el.tourToggle) {
+      el.tourToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMenuOpen(el.tourMenu, el.tourToggle, el.tourMenu.classList.contains('hidden'));
+      });
+    }
+    if (el.tourMenu) {
+      for (const btn of el.tourMenu.querySelectorAll('button[data-tour]')) {
+        btn.addEventListener('click', () => startTour(btn.dataset.tour, 0));
+      }
+    }
     if (el.layersToggle) {
       el.layersToggle.addEventListener('click', (e) => {
         e.stopPropagation();
-        setLayersPopoverOpen(el.layersPopover.classList.contains('hidden'));
+        setMenuOpen(el.layersPopover, el.layersToggle, el.layersPopover.classList.contains('hidden'));
       });
     }
     if (el.campaignToggle) {
       el.campaignToggle.addEventListener('click', (e) => {
         e.stopPropagation();
-        setCampaignMenuOpen(el.campaignMenu.classList.contains('hidden'));
+        setMenuOpen(el.campaignMenu, el.campaignToggle, el.campaignMenu.classList.contains('hidden'));
       });
     }
     document.addEventListener('click', (e) => {
-      if (el.campaignWidget && !el.campaignWidget.contains(e.target)) setCampaignMenuOpen(false);
-      if (el.layersWidget && !el.layersWidget.contains(e.target)) setLayersPopoverOpen(false);
+      if (!e.target.closest('#campaignWidget, #layersWidget, #tourWidget')) closeAllTopMenus();
     });
 
+    if (el.traceCloseBtn) el.traceCloseBtn.addEventListener('click', closeTraceCard);
+    if (el.tourExitBtn) el.tourExitBtn.addEventListener('click', exitTour);
+    if (el.tourOverviewBtn) el.tourOverviewBtn.addEventListener('click', fitTourOverview);
+    if (el.tourPrevBtn) el.tourPrevBtn.addEventListener('click', () => { if (S.tour) { S.tour.index -= 1; syncTourStop(true); } });
+    if (el.tourNextBtn) el.tourNextBtn.addEventListener('click', () => { if (S.tour) { S.tour.index += 1; syncTourStop(true); } });
+
+    if (el.chrScopeStage && el.chrScopeAll) {
+      el.chrScopeStage.addEventListener('click', () => {
+        S.chronicleScope = 'stage';
+        el.chrScopeStage.classList.add('active');
+        el.chrScopeAll.classList.remove('active');
+        scheduleRender();
+      });
+      el.chrScopeAll.addEventListener('click', () => {
+        S.chronicleScope = 'all';
+        el.chrScopeAll.classList.add('active');
+        el.chrScopeStage.classList.remove('active');
+        scheduleRender();
+      });
+    }
+
     el.mapBox.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.map-search-box, .map-legend, .map-br-dock, .toggle-side-btn, .edit-bar, .edit-popover, #gEditor')) return;
+      if (e.target.closest('.map-search-box, .map-legend, .map-br-dock, .toggle-side-btn, .trace-card, .tour-card, .edit-bar, .edit-popover, #gEditor')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       dragging = true;
       lastX = e.clientX;
@@ -650,7 +933,7 @@
     el.mapBox.addEventListener('pointercancel', endDrag);
 
     el.mapBox.addEventListener('wheel', (e) => {
-      if (e.target.closest('.map-search-box, .map-legend, .edit-bar, .edit-popover')) return;
+      if (e.target.closest('.map-search-box, .map-legend, .trace-card, .tour-card, .edit-bar, .edit-popover')) return;
       e.preventDefault();
       const r = el.mapBox.getBoundingClientRect();
       engine.zoomAt(e.clientX - r.left, e.clientY - r.top, -e.deltaY * 0.0022);
@@ -658,13 +941,12 @@
     }, { passive: false });
 
     el.mapBox.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.map-search-box, .map-legend, .map-br-dock, .toggle-side-btn, .edit-bar, .edit-popover, #gEditor')) return;
+      if (e.target.closest('.map-search-box, .map-legend, .map-br-dock, .toggle-side-btn, .trace-card, .tour-card, .edit-bar, .edit-popover, #gEditor')) return;
       const r = el.mapBox.getBoundingClientRect();
       engine.zoomAt(e.clientX - r.left, e.clientY - r.top, 0.85);
       scheduleRender();
     });
 
-    // Segmented timeline rail pointer scrubbing
     let scrubbing = false;
     const scrubFromEvent = (e) => {
       const rect = el.timelineRail.getBoundingClientRect();
@@ -742,8 +1024,9 @@
       const tag = (e.target.tagName || '').toLowerCase();
       const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
       if (e.key === 'Escape') {
-        setCampaignMenuOpen(false);
-        setLayersPopoverOpen(false);
+        closeAllTopMenus();
+        closeTraceCard();
+        exitTour();
         return;
       }
       if ((e.key === '/' && !inInput) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
@@ -752,9 +1035,18 @@
         return;
       }
       if (inInput) return;
-      if (e.key === 'ArrowLeft') { e.preventDefault(); setDayOffset(S.dayOffset - (e.shiftKey ? 7 : 1)); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); setDayOffset(S.dayOffset + (e.shiftKey ? 7 : 1)); }
-      else if (e.code === 'Space') { e.preventDefault(); setPlaying(!S.playing); }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (S.tour) stepMajorEvent(-1);
+        else setDayOffset(S.dayOffset - (e.shiftKey ? 7 : 1));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (S.tour) stepMajorEvent(1);
+        else setDayOffset(S.dayOffset + (e.shiftKey ? 7 : 1));
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        setPlaying(!S.playing);
+      }
     });
 
     window.addEventListener('resize', () => {
@@ -784,7 +1076,7 @@
         }
         engine.fitBbox(expandBboxForContext(c.bbox));
         setDayOffset(dateToOffset(c.from_date));
-        setCampaignMenuOpen(false);
+        closeAllTopMenus();
       });
       el.campaignMenu.appendChild(btn);
     }
@@ -833,8 +1125,12 @@
     el.gManeuvers = $('gManeuvers');
     el.gTracks = $('gTracks');
     el.gUnits = $('gUnits');
+    el.gTour = $('gTour');
     el.gLabels = $('gLabels');
     el.gEditor = $('gEditor');
+    el.tourWidget = $('tourWidget');
+    el.tourToggle = $('tourToggle');
+    el.tourMenu = $('tourMenu');
     el.layersWidget = $('layersWidget');
     el.layersToggle = $('layersToggle');
     el.layersPopover = $('layersPopover');
@@ -845,6 +1141,18 @@
     el.campaignMenu = $('campaignMenu');
     el.mapSearchInput = $('mapSearchInput');
     el.mapSearchResults = $('mapSearchResults');
+    el.traceCard = $('traceCard');
+    el.traceKicker = $('traceKicker');
+    el.traceCloseBtn = $('traceCloseBtn');
+    el.traceBody = $('traceBody');
+    el.tourCard = $('tourCard');
+    el.tourTitle = $('tourTitle');
+    el.tourStepBadge = $('tourStepBadge');
+    el.tourOverviewBtn = $('tourOverviewBtn');
+    el.tourExitBtn = $('tourExitBtn');
+    el.tourStopBody = $('tourStopBody');
+    el.tourPrevBtn = $('tourPrevBtn');
+    el.tourNextBtn = $('tourNextBtn');
     el.legendStageKicker = $('legendStageKicker');
     el.legendStageDates = $('legendStageDates');
     el.legendSummary = $('legendSummary');
@@ -859,7 +1167,9 @@
     el.sitMetrics = $('sitMetrics');
     el.elevChart = $('elevChart');
     el.sitBarriers = $('sitBarriers');
-    el.detailBody = $('detailBody');
+    el.chrScopeStage = $('chrScopeStage');
+    el.chrScopeAll = $('chrScopeAll');
+    el.chronicleList = $('chronicleList');
     el.playBtn = $('playBtn');
     el.speedBtn = $('speedBtn');
     el.dateLabel = $('dateLabel');
@@ -899,12 +1209,12 @@
     try {
       await loadData();
     } catch (err) {
-      el.detailBody.textContent = `数据加载失败：${err.message}。请通过 node scripts/serve.mjs 启动本地 HTTP 服务访问。`;
+      el.chronicleList.innerHTML = `<li class="chronicle-item">数据加载失败：${esc(err.message)}</li>`;
       return;
     }
 
     buildCampaignMenu();
-    buildTimelineRail();
+    buildChronicleAndTimeline();
     buildSearchIndex();
 
     const params = new URLSearchParams(location.search);
@@ -930,6 +1240,11 @@
     if (params.get('edit') === '1' && editor) {
       S.editMode = true;
       editor.setEnabled(true);
+    }
+    const tourId = params.get('tour');
+    if (tourId) {
+      startTour(tourId, 0);
+      return;
     }
 
     renderAll();

@@ -425,19 +425,12 @@
 
       for (const pt of sampled.visibleHistory) {
         const [px, py] = engine.lonLatToScreen(pt.lon, pt.lat);
-        const dot = svgEl('circle', {
-          cx: px.toFixed(1),
-          cy: py.toFixed(1),
-          r: unit.faction === 'red' ? (isBoosted ? 5.2 : 4.2) : (isBoosted ? 4.4 : 3.5),
-          fill: unit.color,
-          opacity: unitOpacity,
-          class: 'track-node',
-        });
-        dot.addEventListener('click', () => onSelect({ type: 'point', unit, data: pt }));
-        unitFrag.appendChild(dot);
+        const glyph = buildWaypointGlyph(px, py, pt.activity, unit, isBoosted, unitOpacity);
+        glyph.addEventListener('click', () => onSelect({ type: 'point', unit, data: pt }));
+        unitFrag.appendChild(glyph);
 
-        if (!isDimmed && (isBoosted || engine.view.zoom >= 6.3 || pt.activity === 'battle' || pt.activity === 'meeting' || pt.activity === 'crossing')) {
-          const t = svgEl('text', { x: (px + 7).toFixed(1), y: (py - 5).toFixed(1), class: 'map-label' });
+        if (!isDimmed && (isBoosted || engine.view.zoom >= 6.3 || pt.activity === 'battle' || pt.activity === 'meeting' || pt.activity === 'crossing' || pt.activity === 'join' || pt.activity === 'mountain')) {
+          const t = svgEl('text', { x: (px + 8).toFixed(1), y: (py - 6).toFixed(1), class: 'map-label' });
           t.textContent = pt.place.split('（')[0];
           labelFrag.appendChild(t);
         }
@@ -606,6 +599,123 @@
     svgNode.appendChild(frag);
   }
 
+  function buildWaypointGlyph(px, py, activity, unit, isBoosted, opacity) {
+    const g = svgEl('g', { class: 'tactical-glyph', opacity });
+    const x = px.toFixed(1);
+    const y = py.toFixed(1);
+    const scale = isBoosted ? 1.2 : 1.0;
+
+    if (activity === 'meeting') {
+      const rOut = 6.4 * scale;
+      const rIn = 2.8 * scale;
+      const pts = [];
+      for (let i = 0; i < 10; i += 1) {
+        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+        const r = i % 2 === 0 ? rOut : rIn;
+        pts.push(`${(px + Math.cos(ang) * r).toFixed(1)},${(py + Math.sin(ang) * r).toFixed(1)}`);
+      }
+      g.appendChild(svgEl('polygon', {
+        points: pts.join(' '), fill: '#d49b27', stroke: '#7a1c15', 'stroke-width': 1.2,
+      }));
+      return g;
+    }
+
+    if (activity === 'battle') {
+      const s = 5.4 * scale;
+      g.appendChild(svgEl('polygon', {
+        points: `${x},${(py - s).toFixed(1)} ${(px + s).toFixed(1)},${y} ${x},${(py + s).toFixed(1)} ${(px - s).toFixed(1)},${y}`,
+        fill: unit.color, stroke: '#fcf9f2', 'stroke-width': 1.5,
+      }));
+      return g;
+    }
+
+    if (activity === 'crossing') {
+      g.appendChild(svgEl('circle', {
+        cx: x, cy: y, r: (5.4 * scale).toFixed(1),
+        fill: '#fcf9f2', stroke: unit.color, 'stroke-width': 1.8,
+      }));
+      g.appendChild(svgEl('circle', {
+        cx: x, cy: y, r: (2.3 * scale).toFixed(1), fill: '#357499',
+      }));
+      return g;
+    }
+
+    if (activity === 'mountain' || activity === 'grassland') {
+      const s = 5.8 * scale;
+      g.appendChild(svgEl('polygon', {
+        points: `${x},${(py - s).toFixed(1)} ${(px + s).toFixed(1)},${(py + s * 0.78).toFixed(1)} ${(px - s).toFixed(1)},${(py + s * 0.78).toFixed(1)}`,
+        fill: activity === 'mountain' ? '#586e7d' : '#5f7d58',
+        stroke: '#fcf9f2', 'stroke-width': 1.5,
+      }));
+      return g;
+    }
+
+    if (activity === 'join') {
+      g.appendChild(svgEl('circle', {
+        cx: x, cy: y, r: (6.6 * scale).toFixed(1),
+        fill: '#b83227', stroke: '#f3d27a', 'stroke-width': 2.0,
+      }));
+      g.appendChild(svgEl('circle', {
+        cx: x, cy: y, r: (2.2 * scale).toFixed(1), fill: '#fffdf8',
+      }));
+      return g;
+    }
+
+    g.appendChild(svgEl('circle', {
+      cx: x, cy: y,
+      r: (unit.faction === 'red' ? 4.2 : 3.5) * scale,
+      fill: unit.color, class: 'track-node',
+    }));
+    return g;
+  }
+
+  function renderTourOverlay(gTour, engine, tourTrack, activeIndex, onSelectStop) {
+    if (!gTour) return;
+    gTour.replaceChildren();
+    if (!tourTrack || !Array.isArray(tourTrack.points) || !tourTrack.points.length) return;
+
+    const frag = document.createDocumentFragment();
+    const pts = tourTrack.points;
+
+    if (activeIndex > 0 && activeIndex < pts.length) {
+      const [x1, y1] = engine.lonLatToScreen(pts[activeIndex - 1].lon, pts[activeIndex - 1].lat);
+      const [x2, y2] = engine.lonLatToScreen(pts[activeIndex].lon, pts[activeIndex].lat);
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const cx = mx - (y2 - y1) * 0.16;
+      const cy = my + (x2 - x1) * 0.16;
+      frag.appendChild(svgEl('path', {
+        d: `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+        class: 'tour-leg-arc',
+        'marker-end': 'url(#arrowRed)',
+      }));
+    }
+
+    pts.forEach((pt, idx) => {
+      const [x, y] = engine.lonLatToScreen(pt.lon, pt.lat);
+      if (x < -20 || x > engine.width + 20 || y < -20 || y > engine.height + 20) return;
+      const isCur = idx === activeIndex;
+      const isPast = idx < activeIndex;
+      const c = svgEl('circle', {
+        cx: x.toFixed(1),
+        cy: y.toFixed(1),
+        r: isCur ? 10.5 : 8.0,
+        fill: isCur ? '#b83227' : (isPast ? '#8f473e' : '#5d6b78'),
+        class: 'tour-badge-circle',
+      });
+      c.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (onSelectStop) onSelectStop(idx);
+      });
+      const t = svgEl('text', { x: x.toFixed(1), y: y.toFixed(1), class: 'tour-badge-num' });
+      t.textContent = String(idx + 1);
+      frag.appendChild(c);
+      frag.appendChild(t);
+    });
+
+    gTour.appendChild(frag);
+  }
+
   LM.Tactical = {
     daysDiff,
     renderGrid,
@@ -614,6 +724,7 @@
     renderBarriers,
     renderManeuvers,
     renderTracksAndUnits,
+    renderTourOverlay,
     renderElevationProfile,
     updateScaleBar,
   };

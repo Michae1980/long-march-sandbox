@@ -14,6 +14,20 @@
       <p>1934.10 — 1936.10 · 四路红军长征逐日机动与三大主力会师推演（MIT）</p>
     </div>
     <div class="top-controls">
+      <div id="tourWidget" class="tour-widget">
+        <button type="button" id="tourToggle" class="top-pill" aria-haspopup="listbox" aria-expanded="false" aria-controls="tourMenu">
+          <span>分路巡礼</span>
+          <span class="pill-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="tourMenu" class="tour-menu hidden" role="listbox" aria-label="选择分路巡礼路线">
+          <button type="button" data-tour="red-1-hq"><span>中央纵队（红一方面军主力）</span><span class="cm-dates">1934.10 — 1935.10</span></button>
+          <button type="button" data-tour="red-1-corps1"><span>红一军团（开路前锋）</span><span class="cm-dates">湘江 · 四渡 · 泸定 · 夹金山</span></button>
+          <button type="button" data-tour="red-2"><span>红二方面军（红二、六军团）</span><span class="cm-dates">1935.11 — 1936.10</span></button>
+          <button type="button" data-tour="red-4"><span>红四方面军</span><span class="cm-dates">1935.03 — 1936.10</span></button>
+          <button type="button" data-tour="red-25"><span>红二十五军（先达陕北）</span><span class="cm-dates">1934.11 — 1935.09</span></button>
+        </div>
+      </div>
+
       <div id="layersWidget" class="layers-widget">
         <button type="button" id="layersToggle" class="top-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="layersPopover">
           <span>图层与筛选</span>
@@ -62,7 +76,7 @@
         <button type="button" id="campaignToggle" class="campaign-pill" aria-haspopup="listbox" aria-expanded="false" aria-label="当前战略阶段（点击切换）">
           <span class="campaign-kicker">当前阶段</span>
           <span id="campaignCurrentName" class="campaign-name">突围与前三道封锁线</span>
-          <span id="campaignCurrentDates" class="campaign-dates">1934-10-10 — 1934-11-15</span>
+          <span id="campaignCurrentDates" class="campaign-dates">1934-10-10 — 1934-11-24</span>
           <span class="campaign-caret" aria-hidden="true">▾</span>
         </button>
         <div id="campaignMenu" class="campaign-menu hidden" role="listbox" aria-label="选择战略阶段"></div>
@@ -89,6 +103,7 @@
         <g id="gManeuvers"></g>
         <g id="gTracks"></g>
         <g id="gUnits"></g>
+        <g id="gTour"></g>
         <g id="gLabels"></g>
         <g id="gEditor"></g>
       </svg>
@@ -102,14 +117,45 @@
         <ul id="mapSearchResults" class="search-results hidden" role="listbox"></ul>
       </div>
 
+      <!-- Floating node trace / historical detail card -->
+      <article id="traceCard" class="trace-card hidden" role="dialog" aria-label="节点溯源与史料详情">
+        <div class="trace-head">
+          <span id="traceKicker" class="trace-kicker">节点溯源</span>
+          <button type="button" id="traceCloseBtn" class="trace-close" aria-label="关闭溯源卡片">×</button>
+        </div>
+        <div id="traceBody" class="trace-body"></div>
+      </article>
+
+      <!-- Floating route tour card -->
+      <section id="tourCard" class="tour-card hidden" role="region" aria-label="分路巡礼导览">
+        <div class="tour-head">
+          <span id="tourTitle" class="tour-title">分路巡礼</span>
+          <span id="tourStepBadge" class="tour-step-badge">1 / 43</span>
+          <button type="button" id="tourOverviewBtn" class="tour-mini-btn">全路总览</button>
+          <button type="button" id="tourExitBtn" class="trace-close" aria-label="退出巡礼">×</button>
+        </div>
+        <div id="tourStopBody" class="tour-stop-body"></div>
+        <div class="tour-nav">
+          <button type="button" id="tourPrevBtn" class="tour-nav-btn">‹ 上一站</button>
+          <button type="button" id="tourNextBtn" class="tour-nav-btn primary">下一站 ›</button>
+        </div>
+      </section>
+
       <!-- Bottom-left stage summary & interactive hover-highlight legend -->
       <section id="mapLegend" class="map-legend" aria-label="当前阶段摘要与敌我图例">
         <div class="legend-head">
-          <span id="legendStageKicker" class="legend-kicker">阶段 1/8</span>
-          <span id="legendStageDates" class="legend-dates">1934-10-10 — 1934-11-15</span>
+          <span id="legendStageKicker" class="legend-kicker">阶段 1/11</span>
+          <span id="legendStageDates" class="legend-dates">1934-10-10 — 1934-11-24</span>
         </div>
         <p id="legendSummary" class="legend-summary"></p>
         <div id="legendUnits" class="legend-units"></div>
+        <div class="legend-glyphs" aria-hidden="true">
+          <span>★ 会议</span>
+          <span>◆ 激战</span>
+          <span>◎ 抢渡</span>
+          <span>▲ 雪山/草地</span>
+          <span>✦ 会师</span>
+        </div>
       </section>
 
       <!-- Bottom-right reset view + scale bar dock -->
@@ -127,10 +173,10 @@
         <span class="ts-label">全图</span>
       </button>
 
-      <div id="tileStatus" class="tile-status">滚轮缩放 · 拖拽平移 · / 检索 · ← → 逐日 · 空格播放</div>
+      <div id="tileStatus" class="tile-status">滚轮缩放 · 拖拽平移 · / 检索 · 点击节点查溯源 · ← → 逐日 · 空格播放</div>
     </div>
 
-    <aside id="sidePanel" aria-label="当日态势与详情面板">
+    <aside id="sidePanel" aria-label="当日态势与编年大事流">
       <div class="panel-sec">
         <div class="sec-kicker">当日敌我态势</div>
         <div id="sitDate" class="sit-date">1934-10-10</div>
@@ -145,9 +191,15 @@
         <div class="sec-kicker">活跃封锁线</div>
         <ul id="sitBarriers" class="sit-list"></ul>
       </div>
-      <div class="panel-sec" id="detailSec">
-        <div class="sec-kicker">节点 / 封锁线详情</div>
-        <div id="detailBody" class="detail-body">点击地图上的红军节点、国军标记、封锁线或河名标注查看史料出处与详情。</div>
+      <div class="panel-sec chronicle-sec">
+        <div class="chronicle-head">
+          <span class="sec-kicker" style="margin:0;">编年大事流</span>
+          <div class="chronicle-tabs" role="group" aria-label="大事流筛选">
+            <button type="button" id="chrScopeStage" class="chr-tab active">本阶段</button>
+            <button type="button" id="chrScopeAll" class="chr-tab">全线</button>
+          </div>
+        </div>
+        <ol id="chronicleList" class="chronicle-list"></ol>
       </div>
     </aside>
   </main>
