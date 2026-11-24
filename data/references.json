@@ -1,0 +1,127 @@
+{
+  "version": "0.1.0",
+  "channel": "Warfare on the Sandbox（沙盘上的战争）",
+  "channel_url": "https://www.youtube.com/@WarfareontheSandbox",
+  "playlist_title": "沙盘战争：长征系列",
+  "playlist_url": "https://www.youtube.com/playlist?list=PLcoi1ufPPU8rriqw7lcvK5aYFdLt_ib7V",
+  "notice": "以下均为外部 YouTube 公开视频链接，仅作学习对照参考；版权归原作者频道所有，本项目未复制其视频画面、音频或路线源文件。",
+  "videos": [
+    {
+      "id": "wots-xienqiandui",
+      "title": "北上抗日先遣队（红七军团牵制行动）",
+      "url": "https://www.youtube.com/watch?v=W92J8Wge0oI",
+      "campaigns": ["breakout-lines"],
+      "keywords": ["瑞金", "于都", "封锁线", "突围"],
+      "from_date": "1934-10-10",
+      "to_date": "1934-11-24"
+    },
+    {
+      "id": "wots-xiangjiang",
+      "title": "红军长征最痛一役：血战湘江（10:23）",
+      "url": "https://www.youtube.com/watch?v=UAlZFtPU4yE",
+      "campaigns": ["xiangjiang"],
+      "keywords": ["湘江", "界首", "觉山铺", "光华铺", "新圩", "全州", "兴安", "灌阳"],
+      "from_date": "1934-11-25",
+      "to_date": "1934-12-03"
+    },
+    {
+      "id": "wots-chishui-1",
+      "title": "四渡赤水（上）：3万红军抵抗40万国军（08:54）",
+      "url": "https://www.youtube.com/watch?v=vXX3rHZgU-A",
+      "campaigns": ["zunyi", "chishui"],
+      "keywords": ["遵义", "土城", "青杠坡", "一渡", "扎西", "二渡", "娄山关"],
+      "from_date": "1935-01-15",
+      "to_date": "1935-02-28"
+    },
+    {
+      "id": "wots-chishui-2",
+      "title": "四渡赤水（下）：史上最详细拆解（14:11）",
+      "url": "https://www.youtube.com/watch?v=Hunhu0rZK9g",
+      "campaigns": ["chishui"],
+      "keywords": ["茅台", "三渡", "四渡", "二郎滩", "太平渡", "鲁班场", "苟坝", "乌江"],
+      "from_date": "1935-03-01",
+      "to_date": "1935-04-03"
+    },
+    {
+      "id": "wots-jinsha",
+      "title": "巧渡金沙江（下）：7船过天堑！（12:39）",
+      "url": "https://www.youtube.com/watch?v=Sj8szBVVzhM",
+      "campaigns": ["jinsha-river"],
+      "keywords": ["贵阳", "昆明", "金沙江", "皎平渡", "会理"],
+      "from_date": "1935-04-04",
+      "to_date": "1935-05-15"
+    },
+    {
+      "id": "wots-luding-1",
+      "title": "飞夺泸定桥（上）：石达开覆灭记 + 彝海结盟（16:12）",
+      "url": "https://www.youtube.com/watch?v=sEW6J4QGsPI",
+      "campaigns": ["dadu-luding"],
+      "keywords": ["彝海", "大渡河", "安顺场", "泸定"],
+      "from_date": "1935-05-16",
+      "to_date": "1935-06-07"
+    },
+    {
+      "id": "wots-luding-2",
+      "title": "飞夺泸定桥（下）：强渡大渡河与铁索桥",
+      "url": "https://youtu.be/DDViCA3mWqk",
+      "campaigns": ["dadu-luding"],
+      "keywords": ["安顺场", "泸定", "大渡河"],
+      "from_date": "1935-05-24",
+      "to_date": "1935-06-07"
+    },
+    {
+      "id": "wots-jialing",
+      "title": "强渡嘉陵江（上）：多路突破与攻破剑门关（06:45）",
+      "url": "https://www.youtube.com/watch?v=h1ATxIa9GBs",
+      "campaigns": ["chishui", "snow-mountains"],
+      "keywords": ["嘉陵江", "剑门关", "茂县", "懋功", "夹金山"],
+      "from_date": "1935-03-28",
+      "to_date": "1935-08-19"
+    },
+    {
+      "id": "wots-baozuo",
+      "title": "包座战役沙盘版：草地突围战（徐向前 vs 胡宗南）",
+      "url": "https://www.youtube.com/watch?v=jxZREfTcg44",
+      "campaigns": ["grassland"],
+      "keywords": ["草地", "包座", "松潘", "胡宗南", "毛儿盖"],
+      "from_date": "1935-08-20",
+      "to_date": "1935-09-11"
+    },
+    {
+      "id": "wots-split",
+      "title": "草地分裂危机：北上与南下之争",
+      "url": "https://www.youtube.com/watch?v=bcRB2vyYabA",
+      "campaigns": ["grassland"],
+      "keywords": ["草地", "阿坝", "班佑", "毛儿盖"],
+      "from_date": "1935-08-20",
+      "to_date": "1935-09-11"
+    },
+    {
+      "id": "wots-lazikou",
+      "title": "突破天险腊子口：红一方面军最后一道险关（12:59）",
+      "url": "https://www.youtube.com/watch?v=_hdSMdbGymM",
+      "campaigns": ["lazikou-wuqi"],
+      "keywords": ["腊子口", "迭部", "哈达铺", "吴起镇", "六盘山"],
+      "from_date": "1935-09-12",
+      "to_date": "1935-10-19"
+    },
+    {
+      "id": "wots-ganzi",
+      "title": "长征甘孜会师（下）：红二、六军团云南征战记",
+      "url": "https://www.youtube.com/watch?v=82_WemH0T60",
+      "campaigns": ["red2-red4-west", "huining-jiangtaibao"],
+      "keywords": ["桑植", "乌蒙山", "石鼓", "中甸", "甘孜", "理塘", "宣威"],
+      "from_date": "1935-11-19",
+      "to_date": "1936-07-10"
+    },
+    {
+      "id": "wots-finale",
+      "title": "长征胜利最终章：红军三大主力会师（22:28）",
+      "url": "https://www.youtube.com/watch?v=Zew5MpfRg6w",
+      "campaigns": ["huining-jiangtaibao"],
+      "keywords": ["会宁", "将台堡", "通渭", "成县", "会师"],
+      "from_date": "1936-07-01",
+      "to_date": "1936-10-22"
+    }
+  ]
+}

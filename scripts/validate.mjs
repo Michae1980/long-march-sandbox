@@ -210,6 +210,19 @@ function main() {
     check(`${cfg.rel} valid (${cfg.label})`, itemsOk && licenseOk, `${items.length} units · ${src}`);
   }
 
+  // 8. Optional external video references (links-only metadata, no copyrighted assets)
+  const refPath = path.join(ROOT, 'data', 'references.json');
+  if (fs.existsSync(refPath)) {
+    const refDoc = readJson('data/references.json');
+    const vids = Array.isArray(refDoc.videos) ? refDoc.videos : [];
+    const campIds = new Set(campaigns.map((c) => c.id));
+    const refOk = vids.length > 0 && vids.every(
+      (v) => v.id && v.title && typeof v.url === 'string' && /^https:\/\//.test(v.url)
+        && Array.isArray(v.campaigns) && v.campaigns.every((cid) => campIds.has(cid)),
+    );
+    check('data/references.json valid (external links only)', refOk, `${vids.length} episode links`);
+  }
+
   console.log(`\nRESULT: ${failures === 0 ? 'PASS' : 'FAIL'} (failures=${failures}, warnings=${warnings})`);
   process.exit(failures === 0 ? 0 : 1);
 }

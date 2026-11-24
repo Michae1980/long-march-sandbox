@@ -56,6 +56,7 @@
     showBarriers: true,
     showManeuvers: true,
     showGrid: true,
+    showVideoRef: false,     // optional external YouTube reference layer (default OFF)
     armies: { 'red-1': true, 'red-2': true, 'red-4': true, 'red-25': true },
     highlightUnitId: null,
     sideCollapsed: false,
@@ -69,6 +70,8 @@
     barriers: [],
     rivers: [],
     campaigns: [],
+    videoRefMeta: null,
+    videoRefs: [],
     majorEvents: [],
     chronicleItems: [],
     searchIndex: [],
@@ -153,6 +156,33 @@
   function findQuote(place) {
     if (!place) return null;
     return LANDMARK_QUOTES.find((q) => place.includes(q.key)) || null;
+  }
+
+  function matchVideoRefs(camp, placeText) {
+    if (!S.showVideoRef || !S.videoRefs.length) return [];
+    const hits = [];
+    const text = String(placeText || '');
+    if (text) {
+      for (const v of S.videoRefs) {
+        if (Array.isArray(v.keywords) && v.keywords.some((kw) => text.includes(kw))) {
+          hits.push(v);
+        }
+      }
+    }
+    if (!hits.length && camp) {
+      for (const v of S.videoRefs) {
+        if (Array.isArray(v.campaigns) && v.campaigns.includes(camp.id)) hits.push(v);
+      }
+    }
+    return hits.slice(0, 2);
+  }
+
+  function videoRefHtml(videos) {
+    if (!S.showVideoRef || !videos.length) return '';
+    const links = videos.map((v) =>
+      `<a class="vref-link" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">▶ 参考视频：${esc(v.title)} ↗</a>`,
+    ).join('');
+    return `<div class="trace-vref">${links}</div>`;
   }
 
   function scheduleRender() {
@@ -268,6 +298,7 @@
       ${modern ? `<div class="trace-modern">现代政区对照：${esc(modern)}</div>` : ''}
       <p>${esc(p.summary)}</p>
       ${quote ? `<blockquote class="trace-quote">${esc(quote.text)}<cite>—— ${esc(quote.cite)}</cite></blockquote>` : ''}
+      ${videoRefHtml(matchVideoRefs(findCampaign(p.date), p.place))}
       <div class="trace-src">可信度：${esc(p.confidence)} · 来源：${esc(p.source)}</div>
       ${canTour ? `<div class="trace-actions"><button type="button" class="trace-act-btn" id="traceStartTourBtn">进入 ${esc(unit.short_name || unit.name)} 分路巡礼 ›</button></div>` : ''}`;
     el.traceCard.classList.remove('hidden');
@@ -330,7 +361,8 @@
       <div class="trace-meta">${esc(pt.date)} · ${esc(actText)} · 海拔 ${pt.elev_m != null ? `${pt.elev_m} m` : '—'}</div>
       ${modern ? `<div class="trace-modern">今属：${esc(modern)}</div>` : ''}
       <p>${esc(pt.summary)}</p>
-      ${quote ? `<blockquote class="trace-quote">${esc(quote.text)}<cite>—— ${esc(quote.cite)}</cite></blockquote>` : ''}`;
+      ${quote ? `<blockquote class="trace-quote">${esc(quote.text)}<cite>—— ${esc(quote.cite)}</cite></blockquote>` : ''}
+      ${videoRefHtml(matchVideoRefs(findCampaign(pt.date), pt.place))}`;
     el.tourPrevBtn.disabled = idx <= 0;
     el.tourNextBtn.disabled = idx >= tr.points.length - 1;
     el.tourCard.classList.remove('hidden');
@@ -400,6 +432,21 @@
       frag.appendChild(chip);
     }
     el.legendUnits.appendChild(frag);
+
+    if (el.legendVideoRef) {
+      if (!S.showVideoRef || !S.videoRefs.length) {
+        el.legendVideoRef.classList.add('hidden');
+        el.legendVideoRef.replaceChildren();
+      } else {
+        const matched = matchVideoRefs(camp, '');
+        const plUrl = S.videoRefMeta?.playlist_url || 'https://www.youtube.com/@WarfareontheSandbox';
+        const chName = S.videoRefMeta?.channel || '沙盘上的战争';
+        el.legendVideoRef.innerHTML = `
+          <div class="vref-head"><span>外部参考 · ${esc(chName)}</span><a href="${esc(plUrl)}" target="_blank" rel="noopener noreferrer">全系列 ↗</a></div>
+          ${matched.map((v) => `<a class="vref-link" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">▶ ${esc(v.title)} ↗</a>`).join('')}`;
+        el.legendVideoRef.classList.remove('hidden');
+      }
+    }
   }
 
   function renderChronicleStream(currentDate, camp) {
@@ -1029,6 +1076,7 @@
         else if (k === 'barriers') S.showBarriers = cb.checked;
         else if (k === 'maneuvers') S.showManeuvers = cb.checked;
         else if (k === 'grid') S.showGrid = cb.checked;
+        else if (k === 'videoRef') S.showVideoRef = cb.checked;
         scheduleRender();
       });
     }
@@ -1129,12 +1177,13 @@
       'data/tracks/kmt-dian.json',
       'data/tracks/kmt-huzongnan.json',
     ];
-    const [unitsDoc, barriersDoc, hydroDoc, campaignsDoc, provincesDoc, ...tracks] = await Promise.all([
+    const [unitsDoc, barriersDoc, hydroDoc, campaignsDoc, provincesDoc, refDoc, ...tracks] = await Promise.all([
       fetch('data/units.json').then((r) => r.json()),
       fetch('data/barriers.json').then((r) => r.json()),
       fetch('data/hydro.json').then((r) => r.json()),
       fetch('data/campaigns.json').then((r) => r.json()),
       fetch('data/admin/provinces.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('data/references.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ...trackFiles.map((f) => fetch(f).then((r) => r.json())),
     ]);
     for (const u of unitsDoc.units || []) S.unitsById.set(u.id, u);
@@ -1142,6 +1191,8 @@
     S.rivers = hydroDoc.rivers || [];
     S.campaigns = campaignsDoc.campaigns || [];
     S.admin.provinces = provincesDoc && Array.isArray(provincesDoc.items) ? provincesDoc.items : [];
+    S.videoRefMeta = refDoc || null;
+    S.videoRefs = refDoc && Array.isArray(refDoc.videos) ? refDoc.videos : [];
     S.tracks = tracks;
   }
 
@@ -1187,6 +1238,7 @@
     el.legendStageDates = $('legendStageDates');
     el.legendSummary = $('legendSummary');
     el.legendUnits = $('legendUnits');
+    el.legendVideoRef = $('legendVideoRef');
     el.toggleSideBtn = $('toggleSideBtn');
     el.trailGroup = $('trailGroup');
     el.scaleLabel = $('scaleLabel');

@@ -1438,3 +1438,50 @@ body.edit-mode #editModeBtn {
 .tactical-glyph:hover {
   filter: drop-shadow(0 0 3px rgba(34, 44, 53, 0.45));
 }
+
+/* Optional external video reference links (default off) */
+.legend-video-ref {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vref-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+.vref-head a {
+  color: var(--red);
+  text-decoration: none;
+}
+.vref-head a:hover {
+  text-decoration: underline;
+}
+.vref-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(184, 50, 39, 0.08);
+  border: 1px solid rgba(184, 50, 39, 0.2);
+  color: var(--red);
+  font-size: 11px;
+  text-decoration: none;
+  line-height: 1.35;
+}
+.vref-link:hover {
+  background: var(--red);
+  color: #fff;
+}
+.trace-vref {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
