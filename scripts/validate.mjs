@@ -251,6 +251,39 @@ function main() {
     check('data/overlays/*.json valid (optional deep layers)', ovFiles.length > 0 && ovErrors === 0, `${ovFiles.length} overlays, ${ovPoints} points`);
   }
 
+  // 10. Key-node historical dossiers (data/key-events.json)
+  const keyEventsPath = path.join(ROOT, 'data', 'key-events.json');
+  if (fs.existsSync(keyEventsPath)) {
+    const keDoc = readJson('data/key-events.json');
+    const keList = Array.isArray(keDoc.events) ? keDoc.events : [];
+    const keOk = keList.length > 0 && keList.every(
+      (ev) => ev.id && ev.title && ev.tag
+        && isValidDate(ev.date) && isValidDate(ev.from_date) && isValidDate(ev.to_date) && ev.from_date <= ev.to_date
+        && inBox(ev.lon, ev.lat)
+        && ev.background && ev.decision_or_mission && ev.outcome
+        && ev.source && CONFIDENCE.has(ev.confidence),
+    );
+    check('data/key-events.json valid (key node dossiers)', keOk, `${keList.length} key events`);
+  }
+
+  // 11. Historical figures perspective (data/figures.json)
+  const figuresPath = path.join(ROOT, 'data', 'figures.json');
+  if (fs.existsSync(figuresPath)) {
+    const figDoc = readJson('data/figures.json');
+    const figs = Array.isArray(figDoc.figures) ? figDoc.figures : [];
+    let figMilestones = 0;
+    const figOk = figs.length > 0 && figs.every((f) => {
+      if (!f.id || !f.name || !f.role || !f.bio || !f.source || !CONFIDENCE.has(f.confidence)) return false;
+      if (!Array.isArray(f.milestones) || !f.milestones.length) return false;
+      for (const m of f.milestones) {
+        figMilestones += 1;
+        if (!isValidDate(m.date) || !m.place || !inBox(m.lon, m.lat) || !m.title || !m.action || !m.source) return false;
+      }
+      return true;
+    });
+    check('data/figures.json valid (historical figures)', figOk, `${figs.length} figures, ${figMilestones} milestones`);
+  }
+
   console.log(`\nRESULT: ${failures === 0 ? 'PASS' : 'FAIL'} (failures=${failures}, warnings=${warnings})`);
   process.exit(failures === 0 ? 0 : 1);
 }

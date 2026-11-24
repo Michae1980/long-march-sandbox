@@ -536,10 +536,14 @@
       for (const tr of tracks) {
         const unit = unitsById.get(tr.unit_id);
         if (!unit) continue;
-        if (unit.faction === 'red' && !opts.showRed) continue;
+        if (unit.faction === 'red') {
+          if (!opts.showRed) continue;
+          if (opts.visibleUnits && opts.visibleUnits[unit.id] === false) continue;
+        }
         if (unit.faction === 'kmt' && !opts.showKmt) continue;
         for (const pt of tr.points) {
           if (pt.date > currentDate) continue;
+          if (opts.stageFromDate && pt.date < opts.stageFromDate) continue;
           const [x, y] = this.engine.lonLatToScreen(pt.lon, pt.lat);
           const h = svgEl('circle', {
             cx: x.toFixed(1),

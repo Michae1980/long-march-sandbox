@@ -244,6 +244,71 @@ def render_hillshade(elev: np.ndarray, z: int, y: int) -> Image.Image:
     return Image.fromarray(out.astype(np.uint8), mode="RGB")
 
 
+# Supplemental tactical rivers absent from Natural Earth 1:10m (baked smoothly into tiles)
+SUPPLEMENTAL_RIVERS = [
+    {
+        "name": "Chishui",
+        "min_z": 6,
+        "coords": [
+            [104.88, 27.44], [105.05, 27.49], [105.22, 27.54], [105.40, 27.58],
+            [105.58, 27.60], [105.76, 27.62], [105.94, 27.66], [106.10, 27.71],
+            [106.24, 27.77], [106.34, 27.82], [106.375, 27.852], [106.35, 27.91],
+            [106.28, 27.97], [106.21, 28.03], [106.15, 28.09], [106.11, 28.14],
+            [106.122, 28.185], [106.17, 28.24], [106.192, 28.326], [106.13, 28.39],
+            [106.04, 28.44], [105.92, 28.49], [105.81, 28.54], [105.70, 28.59],
+            [105.73, 28.68], [105.79, 28.75], [105.84, 28.81],
+        ],
+    },
+    {
+        "name": "Yudu",
+        "min_z": 6,
+        "coords": [
+            [116.02, 25.89], [115.88, 25.94], [115.73, 25.98], [115.58, 25.97],
+            [115.415, 25.952], [115.26, 25.92], [115.10, 25.89], [114.94, 25.86],
+        ],
+    },
+]
+
+
+def catmull_rom_chain(points: list[list[float]], samples_per_seg: int = 8) -> list[tuple[float, float]]:
+    """Smooth coarse valley control points into a natural winding river curve."""
+    if len(points) < 2:
+        return [(p[0], p[1]) for p in points]
+    ext = [points[0]] + points + [points[-1]]
+    out: list[tuple[float, float]] = []
+    for i in range(1, len(ext) - 2):
+        p0, p1, p2, p3 = ext[i - 1], ext[i], ext[i + 1], ext[i + 2]
+        for s in range(samples_per_seg):
+            t = s / samples_per_seg
+            t2, t3 = t * t, t * t * t
+            lon = 0.5 * (
+                (2 * p1[0])
+                + (-p0[0] + p2[0]) * t
+                + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2
+                + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3
+            )
+            lat = 0.5 * (
+                (2 * p1[1])
+                + (-p0[1] + p2[1]) * t
+                + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2
+                + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3
+            )
+            out.append((lon, lat))
+    out.append((points[-1][0], points[-1][1]))
+    return out
+
+
+SMOOTH_SUPP_RIVERS = [
+    {
+        "name": r["name"],
+        "min_z": r["min_z"],
+        "pts": catmull_rom_chain(r["coords"], samples_per_seg=10),
+        "bbox": geom_bbox(r["coords"]),
+    }
+    for r in SUPPLEMENTAL_RIVERS
+]
+
+
 def bake_hydrography(img: Image.Image, z: int, x: int, y: int, ne: dict[str, list[dict]]) -> Image.Image:
     tb = tile_bbox(z, x, y)
     # Slight margin so thick lines/polygons near tile border don't clip abruptly
@@ -267,24 +332,44 @@ def bake_hydrography(img: Image.Image, z: int, x: int, y: int, ne: dict[str, lis
             if not poly or len(poly[0]) < 3:
                 continue
             pts = [to_hi(lon, lat) for lon, lat in poly[0]]
-            draw.polygon(pts, fill=(196, 214, 222, 255), outline=(146, 174, 189, 255))
+            draw.polygon(pts, fill=(184, 208, 222, 255), outline=(112, 152, 178, 255))
 
-    # 2. Detailed Natural Earth 1:10m rivers
+    # 2. Detailed Natural Earth 1:10m rivers (deepened rich water palette)
     max_rank = 6.0 if z <= 5 else (8.0 if z <= 6 else (10.0 if z <= 7 else 12.0))
     for feat in ne.get("rivers", []):
         if feat["rank"] > max_rank or not bboxes_overlap(feat["bbox"], query_bb):
             continue
         lines = [feat["coords"]] if feat["type"] == "LineString" else feat["coords"]
-        # Major rivers (rank <= 4) slightly bolder than tributaries
-        base_w = 4 if feat["rank"] <= 3 else (3 if feat["rank"] <= 6 else 2)
+        base_w = 5 if feat["rank"] <= 3 else (4 if feat["rank"] <= 6 else 3)
         if z >= 8:
             base_w += 1
-        color = (72, 126, 158, 225) if feat["rank"] <= 5 else (96, 146, 174, 185)
+        bank_color = (108, 166, 202, 95) if feat["rank"] <= 5 else (126, 176, 206, 75)
+        water_color = (26, 94, 146, 245) if feat["rank"] <= 5 else (44, 114, 162, 222)
         for line in lines:
             if len(line) < 2:
                 continue
             pts = [to_hi(lon, lat) for lon, lat in line]
-            draw.line(pts, fill=color, width=base_w, joint="curve")
+            draw.line(pts, fill=bank_color, width=base_w + 2, joint="curve")
+            draw.line(pts, fill=water_color, width=base_w, joint="curve")
+
+    # 2b. Supplemental tactical rivers (Chishui, Yudu) rendered smoothly with tapered width
+    for sr in SMOOTH_SUPP_RIVERS:
+        if z < sr["min_z"] or not bboxes_overlap(sr["bbox"], query_bb):
+            continue
+        pts = [to_hi(lon, lat) for lon, lat in sr["pts"]]
+        n_pts = len(pts)
+        if n_pts < 2:
+            continue
+        segs = 3
+        for s_idx in range(segs):
+            i0 = (s_idx * (n_pts - 1)) // segs
+            i1 = ((s_idx + 1) * (n_pts - 1)) // segs + 1
+            chunk = pts[i0:i1]
+            if len(chunk) < 2:
+                continue
+            w = (2 if z <= 6 else (3 if z == 7 else 4)) + (1 if s_idx == 2 else 0)
+            draw.line(chunk, fill=(108, 166, 202, 92), width=w + 2, joint="curve")
+            draw.line(chunk, fill=(32, 102, 152, 238), width=w, joint="curve")
 
     # 3. Lakes
     lake_rank = 5.0 if z <= 5 else (8.0 if z <= 6 else 12.0)
@@ -296,7 +381,7 @@ def bake_hydrography(img: Image.Image, z: int, x: int, y: int, ne: dict[str, lis
             if not poly or len(poly[0]) < 3:
                 continue
             pts = [to_hi(lon, lat) for lon, lat in poly[0]]
-            draw.polygon(pts, fill=(176, 206, 220, 235), outline=(104, 149, 176, 220))
+            draw.polygon(pts, fill=(154, 196, 220, 240), outline=(56, 118, 160, 232))
 
     return hi.resize((256, 256), Image.Resampling.LANCZOS)
 

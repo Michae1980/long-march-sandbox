@@ -39,7 +39,7 @@
     constructor(canvas, opts = {}) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
-      this.tileUrl = opts.tileUrl || ((z, x, y) => `tiles/${z}/${x}/${y}.webp`);
+      this.tileUrl = opts.tileUrl || ((z, x, y) => `tiles/${z}/${x}/${y}.webp?v=2`);
       this.minZoom = opts.minZoom ?? 4.5;
       this.maxZoom = opts.maxZoom ?? 10.5;
       this.view = { lon: 108.5, lat: 29.0, zoom: 5.5 };

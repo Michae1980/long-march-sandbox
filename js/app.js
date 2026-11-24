@@ -46,6 +46,14 @@
     { key: '将台堡', text: '红军三大主力在会宁、将台堡胜利会师，宣告二万五千里长征圆满结束。', cite: '《中国工农红军长征史》' },
   ];
 
+  const MAIN_ROUTES = new Set(['red-1-hq', 'red-4', 'red-2', 'red-25']);
+  const ROUTE_CORPS_NOTES = {
+    'red-1-hq': '红一方面军主力 · 含红一、红三、红五、红八、红九军团',
+    'red-4': '含红四、红九、红三十、红三十一、红三十三军',
+    'red-2': '含红二军团、红六军团、红三十二军',
+    'red-25': '独立成军 · 先达陕北后合编为红十五军团',
+  };
+
   const S = {
     dayOffset: 0,
     trailDays: 15,
@@ -58,12 +66,35 @@
     showGrid: true,
     showDeepOverlay: false,  // optional deep-campaign overlays (default OFF)
     showVideoRef: false,     // optional external YouTube reference layer (default OFF)
-    armies: { 'red-1': true, 'red-2': true, 'red-4': true, 'red-25': true },
+    visibleUnits: {
+      'red-1-hq': true,
+      'red-1-corps1': true,
+      'red-1-corps3': true,
+      'red-1-corps5': true,
+      'red-1-corps9': true,
+      'red-4': true,
+      'red-2': true,
+      'red-25': true,
+    },
+    panels: {
+      search: true,
+      keyDossier: true,
+      corpsDeploy: true,
+      legend: true,
+      side: true,
+      profile: true,
+      barriersPanel: true,
+      chronicle: true,
+      scaleDock: true,
+      statusBar: true,
+    },
     highlightUnitId: null,
     sideCollapsed: false,
     chronicleScope: 'stage', // 'stage' | 'all'
     chartMode: 'elev',       // 'elev' | 'strength'
     tour: null,              // { unitId, index } | null
+    figureView: null,        // { figureId, index } | null
+    dismissedKeyEventId: null,
     playing: false,
     speedDaysPerSec: 3,
     unitsById: new Map(),
@@ -71,6 +102,9 @@
     barriers: [],
     rivers: [],
     campaigns: [],
+    keyEvents: [],
+    figures: [],
+    figuresById: new Map(),
     overlays: null,
     overlaysLoading: false,
     videoRefMeta: null,
@@ -78,7 +112,7 @@
     majorEvents: [],
     chronicleItems: [],
     searchIndex: [],
-    admin: { provinces: [], counties: null, countiesLoading: false },
+    admin: { provinces: [], counties: null, relatedCounties: [], hoverCounty: null, hoverProvince: null, countiesLoading: false },
     activeCampaignId: null,
     editMode: false,
   };
@@ -132,14 +166,19 @@
     return inside;
   }
 
-  function locateModernAdmin(lon, lat) {
-    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
+  const PROV_NAME_FIX = {
+    'Ningxia Ningxia Hui Autonomous Region': '宁夏回族自治区',
+    'Guangzhou Province': '广东省',
+  };
+
+  function locateModernAdminDetail(lon, lat) {
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) return { province: null, county: null, label: null };
     let prov = null;
     for (const p of S.admin.provinces || []) {
       const b = p.b;
       if (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) continue;
       if (p.r.some((ring) => pointInRing(lon, lat, ring))) {
-        prov = p.n;
+        prov = PROV_NAME_FIX[p.n] || p.n;
         break;
       }
     }
@@ -148,12 +187,47 @@
       const b = c.b;
       if (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) continue;
       if (c.r.some((ring) => pointInRing(lon, lat, ring))) {
-        county = c.n;
+        county = c;
         break;
       }
     }
-    if (!prov && !county) return null;
-    return [prov, county].filter(Boolean).join(' · ');
+    const label = [prov, county ? county.n : null].filter(Boolean).join(' · ') || null;
+    return { province: prov, county, label };
+  }
+
+  function locateModernAdmin(lon, lat) {
+    return locateModernAdminDetail(lon, lat).label;
+  }
+
+  function computeRelatedCounties() {
+    if (!S.admin.counties || !S.admin.counties.length || !S.tracks.length) return;
+    const coords = [];
+    for (const tr of S.tracks) {
+      const u = S.unitsById.get(tr.unit_id);
+      if (u && u.faction !== 'red') continue;
+      for (const pt of tr.points || []) coords.push([pt.lon, pt.lat]);
+    }
+    for (const ev of S.keyEvents || []) coords.push([ev.lon, ev.lat]);
+    for (const fig of S.figures || []) {
+      for (const m of fig.milestones || []) coords.push([m.lon, m.lat]);
+    }
+    const related = [];
+    for (const c of S.admin.counties) {
+      const b = c.b;
+      let hit = false;
+      for (let i = 0; i < coords.length; i += 1) {
+        const lon = coords[i][0];
+        const lat = coords[i][1];
+        if (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) continue;
+        if (c.r.some((ring) => pointInRing(lon, lat, ring))) {
+          hit = true;
+          break;
+        }
+      }
+      c._lm = hit;
+      if (hit) related.push(c);
+    }
+    S.admin.relatedCounties = related;
   }
 
   function findQuote(place) {
@@ -223,10 +297,12 @@
       .then((doc) => {
         S.admin.counties = doc && Array.isArray(doc.items) ? doc.items : [];
         S.admin.countiesLoading = false;
+        computeRelatedCounties();
         scheduleRender();
       })
       .catch(() => {
         S.admin.counties = [];
+        S.admin.relatedCounties = [];
         S.admin.countiesLoading = false;
       });
   }
@@ -236,17 +312,19 @@
   }
 
   function closeAllTopMenus() {
-    if (el.campaignMenu && el.campaignToggle) {
-      el.campaignMenu.classList.add('hidden');
-      el.campaignToggle.setAttribute('aria-expanded', 'false');
-    }
-    if (el.layersPopover && el.layersToggle) {
-      el.layersPopover.classList.add('hidden');
-      el.layersToggle.setAttribute('aria-expanded', 'false');
-    }
-    if (el.tourMenu && el.tourToggle) {
-      el.tourMenu.classList.add('hidden');
-      el.tourToggle.setAttribute('aria-expanded', 'false');
+    const pairs = [
+      [el.campaignMenu, el.campaignToggle],
+      [el.layersPopover, el.layersToggle],
+      [el.corpsPopover, el.corpsToggle],
+      [el.panelsPopover, el.panelsToggle],
+      [el.tourMenu, el.tourToggle],
+      [el.figuresMenu, el.figuresToggle],
+    ];
+    for (const [menu, toggle] of pairs) {
+      if (menu && toggle) {
+        menu.classList.add('hidden');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
     }
   }
 
@@ -272,8 +350,8 @@
   function openTraceCard(item) {
     if (!item || !el.traceCard || !el.traceBody) return;
     ensureCountiesLoaded();
-    // If tour mode is open, close tour card only if user inspects a different entity
     if (S.tour) exitTour();
+    if (S.figureView) exitFigureView();
 
     if (item.type === 'river') {
       const r = item.data;
@@ -311,18 +389,21 @@
       : null;
     const modern = locateModernAdmin(p.lon, p.lat);
     const quote = findQuote(p.place);
-    const canTour = ['red-1-hq', 'red-1-corps1', 'red-2', 'red-4', 'red-25'].includes(unit.id);
+    const isMainRoute = MAIN_ROUTES.has(unit.id);
+    const isCorps = unit.faction === 'red' && !isMainRoute;
+    const routeNote = ROUTE_CORPS_NOTES[unit.id] || '';
+    const rolePrefix = isMainRoute ? '主线' : (isCorps ? '军团（属中央纵队主线）' : '追堵敌军');
 
     el.traceKicker.textContent = `节点溯源 · ${actText}`;
     el.traceBody.innerHTML = `
       <h3>${esc(p.place)}</h3>
-      <div class="trace-meta">${esc(unit.name)} · ${esc(p.date)}${p.interpolated ? '（日间推算）' : ''}<br>参考海拔：${esc(elev)}${strength ? ` · 兵力估计：${esc(strength)}` : ''}</div>
+      <div class="trace-meta">${esc(rolePrefix)}：${esc(unit.name)} · ${esc(p.date)}${p.interpolated ? '（日间推算）' : ''}${routeNote ? `<br>${esc(routeNote)}` : ''}<br>参考海拔：${esc(elev)}${strength ? ` · 兵力估计：${esc(strength)}` : ''}</div>
       ${modern ? `<div class="trace-modern">现代政区对照：${esc(modern)}</div>` : ''}
       <p>${esc(p.summary)}</p>
       ${quote ? `<blockquote class="trace-quote">${esc(quote.text)}<cite>—— ${esc(quote.cite)}</cite></blockquote>` : ''}
       ${videoRefHtml(matchVideoRefs(findCampaign(p.date), p.place))}
       <div class="trace-src">可信度：${esc(p.confidence)} · 来源：${esc(p.source)}</div>
-      ${canTour ? `<div class="trace-actions"><button type="button" class="trace-act-btn" id="traceStartTourBtn">进入 ${esc(unit.short_name || unit.name)} 分路巡礼 ›</button></div>` : ''}`;
+      ${isMainRoute ? `<div class="trace-actions"><button type="button" class="trace-act-btn" id="traceStartTourBtn">逐节点推演 ${esc(unit.short_name || unit.name)} 行军 ›</button></div>` : ''}`;
     el.traceCard.classList.remove('hidden');
 
     const startBtn = el.traceBody.querySelector('#traceStartTourBtn');
@@ -340,10 +421,10 @@
     const unit = S.unitsById.get(unitId);
     if (!tr || !unit || !tr.points.length) return;
     closeTraceCard();
+    if (S.figureView) exitFigureView();
     closeAllTopMenus();
     S.tour = { unitId, index: Math.max(0, Math.min(tr.points.length - 1, startIndex)) };
     S.highlightUnitId = unitId;
-    // Show full trail during route tour for spatial continuity
     S.trailDays = 0;
     for (const b of el.trailGroup.querySelectorAll('button')) {
       b.classList.toggle('active', Number(b.dataset.trail) === 0);
@@ -358,6 +439,128 @@
     if (el.tourCard) el.tourCard.classList.add('hidden');
     for (const btn of el.tourMenu.querySelectorAll('button')) btn.classList.remove('active');
     scheduleRender();
+    updateUrl();
+  }
+
+  function startFigureView(figureId, startIndex = 0) {
+    const fig = S.figuresById.get(figureId);
+    if (!fig || !fig.milestones || !fig.milestones.length) return;
+    closeTraceCard();
+    if (S.tour) exitTour();
+    closeAllTopMenus();
+    S.figureView = { figureId, index: Math.max(0, Math.min(fig.milestones.length - 1, startIndex)) };
+    S.highlightUnitId = fig.route_id || null;
+    S.trailDays = 0;
+    for (const b of el.trailGroup.querySelectorAll('button')) {
+      b.classList.toggle('active', Number(b.dataset.trail) === 0);
+    }
+    syncFigureMilestone(true);
+  }
+
+  function exitFigureView() {
+    if (!S.figureView) return;
+    S.figureView = null;
+    S.highlightUnitId = null;
+    if (el.figureCard) el.figureCard.classList.add('hidden');
+    if (el.figuresMenu) {
+      for (const btn of el.figuresMenu.querySelectorAll('button')) btn.classList.remove('active');
+    }
+    scheduleRender();
+    updateUrl();
+  }
+
+  function syncFigureMilestone(panToStop = true) {
+    if (!S.figureView) return;
+    const fig = S.figuresById.get(S.figureView.figureId);
+    if (!fig || !fig.milestones.length) { exitFigureView(); return; }
+    const idx = Math.max(0, Math.min(fig.milestones.length - 1, S.figureView.index));
+    S.figureView.index = idx;
+    const m = fig.milestones[idx];
+
+    if (el.figuresMenu) {
+      for (const btn of el.figuresMenu.querySelectorAll('button')) {
+        btn.classList.toggle('active', btn.dataset.figure === S.figureView.figureId);
+      }
+    }
+    el.figureTitle.textContent = `${fig.name} · 人物视角`;
+    el.figureStepBadge.textContent = `${idx + 1} / ${fig.milestones.length}`;
+    el.figureMeta.textContent = `${fig.role} · 主线：${fig.route_label} · 部队：${fig.corps_label}（${fig.span}）`;
+    el.figureBio.textContent = fig.bio;
+    const modern = locateModernAdmin(m.lon, m.lat);
+    el.figureStopBody.innerHTML = `
+      <h4>${idx + 1}. ${esc(m.title)}</h4>
+      <div class="trace-meta">${esc(m.date)} · ${esc(m.place)}</div>
+      ${modern ? `<div class="trace-modern">今属：${esc(modern)}</div>` : ''}
+      <p>${esc(m.action)}</p>
+      ${m.decision_or_role ? `<div class="figure-decision"><strong>关键抉择 / 职责：</strong>${esc(m.decision_or_role)}</div>` : ''}
+      <div class="trace-src">来源：${esc(m.source)}</div>`;
+    el.figurePrevBtn.disabled = idx <= 0;
+    el.figureNextBtn.disabled = idx >= fig.milestones.length - 1;
+    el.figureCard.classList.remove('hidden');
+
+    S.dayOffset = dateToOffset(m.date);
+    if (panToStop) {
+      focusLonLat(m.lon, m.lat, Math.max(engine.view.zoom, 7.0));
+    } else {
+      scheduleRender();
+    }
+    updateUrl();
+  }
+
+  function fitFigureOverview() {
+    if (!S.figureView) return;
+    const fig = S.figuresById.get(S.figureView.figureId);
+    if (!fig || !fig.milestones.length) return;
+    let minLon = 999; let minLat = 999; let maxLon = -999; let maxLat = -999;
+    for (const m of fig.milestones) {
+      minLon = Math.min(minLon, m.lon);
+      minLat = Math.min(minLat, m.lat);
+      maxLon = Math.max(maxLon, m.lon);
+      maxLat = Math.max(maxLat, m.lat);
+    }
+    engine.fitBbox([minLon - 1.5, minLat - 1.2, maxLon + 1.5, maxLat + 1.2]);
+    scheduleRender();
+  }
+
+  function renderKeyDossier(currentDate) {
+    if (!el.keyDossierCard || !el.kdBody) return;
+    if (!S.panels.keyDossier || !S.keyEvents.length) {
+      el.keyDossierCard.classList.add('hidden');
+      return;
+    }
+    const matches = S.keyEvents.filter((ev) => currentDate >= ev.from_date && currentDate <= ev.to_date);
+    if (!matches.length) {
+      S.dismissedKeyEventId = null;
+      el.keyDossierCard.classList.add('hidden');
+      return;
+    }
+    let chosen = matches[0];
+    if (matches.length > 1) {
+      const preferredRoute = S.tour?.unitId || (S.figureView ? S.figuresById.get(S.figureView.figureId)?.route_id : null);
+      if (preferredRoute) {
+        const hit = matches.find((ev) => ev.route_id === preferredRoute);
+        if (hit) chosen = hit;
+      }
+    }
+    if (S.dismissedKeyEventId === chosen.id) {
+      el.keyDossierCard.classList.add('hidden');
+      return;
+    }
+    el.keyDossierCard.dataset.eventId = chosen.id;
+    if (el.kdTag) el.kdTag.textContent = chosen.tag;
+    const figs = (chosen.figure_ids || []).map((fid) => S.figuresById.get(fid)).filter(Boolean);
+    el.kdBody.innerHTML = `
+      <h4>${esc(chosen.title)}</h4>
+      <div class="kd-meta">${esc(chosen.date)} · ${esc(chosen.place)}<br>主线：${esc(chosen.route_label)} · 参战/关联：${esc(chosen.corps_involved)}</div>
+      <p class="kd-block"><strong>危局背景：</strong>${esc(chosen.background)}</p>
+      <p class="kd-block"><strong>关键任务与决策：</strong>${esc(chosen.decision_or_mission)}</p>
+      <p class="kd-block"><strong>结果与影响：</strong>${esc(chosen.outcome)}</p>
+      ${figs.length ? `<div class="kd-figures"><span>关联人物：</span>${figs.map((f) => `<button type="button" class="kd-fig-chip" data-open-figure="${esc(f.id)}">${esc(f.name)}</button>`).join('')}</div>` : ''}
+      <div class="trace-src">可信度：${esc(chosen.confidence)} · 来源：${esc(chosen.source)}</div>`;
+    for (const btn of el.kdBody.querySelectorAll('button[data-open-figure]')) {
+      btn.addEventListener('click', () => startFigureView(btn.dataset.openFigure, 0));
+    }
+    el.keyDossierCard.classList.remove('hidden');
   }
 
   function syncTourStop(panToStop = true) {
@@ -373,8 +576,13 @@
       btn.classList.toggle('active', btn.dataset.tour === S.tour.unitId);
     }
 
-    el.tourTitle.textContent = `${unit.short_name || unit.name} · 巡礼`;
+    el.tourTitle.textContent = `${unit.short_name || unit.name} · 逐程行军`;
     el.tourStepBadge.textContent = `${idx + 1} / ${tr.points.length}`;
+    if (el.tourRouteNote) {
+      const note = ROUTE_CORPS_NOTES[unit.id] || '';
+      el.tourRouteNote.textContent = note;
+      el.tourRouteNote.classList.toggle('hidden', !note);
+    }
     const modern = locateModernAdmin(pt.lon, pt.lat);
     const quote = findQuote(pt.place);
     const actText = ACT_LABELS[pt.activity] || pt.activity;
@@ -421,37 +629,57 @@
     el.legendSummary.textContent = camp ? camp.summary : '拖动底部阶段时间轴查看四路红军与国军追堵态势。';
 
     el.legendUnits.replaceChildren();
+    const groups = [
+      { label: '主线', items: livePositions.filter((lp) => MAIN_ROUTES.has(lp.unit.id)) },
+      { label: '军团', items: livePositions.filter((lp) => lp.unit.faction === 'red' && !MAIN_ROUTES.has(lp.unit.id)) },
+      { label: '敌军', items: livePositions.filter((lp) => lp.unit.faction === 'kmt') },
+    ];
     const frag = document.createDocumentFragment();
-    for (const lp of livePositions) {
-      const u = lp.unit;
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = `legend-chip${S.highlightUnitId === u.id ? ' is-hl' : ''}`;
-      chip.title = `悬停高亮 · 点击聚焦 ${u.name}`;
-      const swatch = document.createElement('span');
-      swatch.className = `legend-swatch${u.faction === 'kmt' ? ' is-dashed' : ''}`;
-      swatch.style.backgroundColor = u.color;
-      swatch.style.color = u.color;
-      chip.appendChild(swatch);
-      chip.appendChild(document.createTextNode(u.short_name || u.name));
+    for (const grp of groups) {
+      if (!grp.items.length) continue;
+      const row = document.createElement('div');
+      row.className = 'legend-group';
+      const tag = document.createElement('span');
+      tag.className = 'legend-group-tag';
+      tag.textContent = grp.label;
+      const chipsWrap = document.createElement('div');
+      chipsWrap.className = 'legend-group-chips';
 
-      chip.addEventListener('mouseenter', () => {
-        if (!S.tour) {
-          S.highlightUnitId = u.id;
-          scheduleRender();
-        }
-      });
-      chip.addEventListener('mouseleave', () => {
-        if (!S.tour && S.highlightUnitId === u.id) {
-          S.highlightUnitId = null;
-          scheduleRender();
-        }
-      });
-      chip.addEventListener('click', () => {
-        focusLonLat(lp.current.lon, lp.current.lat, Math.max(engine.view.zoom, 7.2));
-        openTraceCard({ type: 'point', unit: u, data: lp.current });
-      });
-      frag.appendChild(chip);
+      for (const lp of grp.items) {
+        const u = lp.unit;
+        const note = ROUTE_CORPS_NOTES[u.id] ? `（${ROUTE_CORPS_NOTES[u.id]}）` : '';
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `legend-chip${S.highlightUnitId === u.id ? ' is-hl' : ''}`;
+        chip.title = `悬停高亮 · 点击聚焦 ${u.name}${note}`;
+        const swatch = document.createElement('span');
+        swatch.className = `legend-swatch${u.faction === 'kmt' ? ' is-dashed' : ''}`;
+        swatch.style.backgroundColor = u.color;
+        swatch.style.color = u.color;
+        chip.appendChild(swatch);
+        chip.appendChild(document.createTextNode(u.short_name || u.name));
+
+        chip.addEventListener('mouseenter', () => {
+          if (!S.tour) {
+            S.highlightUnitId = u.id;
+            scheduleRender();
+          }
+        });
+        chip.addEventListener('mouseleave', () => {
+          if (!S.tour && S.highlightUnitId === u.id) {
+            S.highlightUnitId = null;
+            scheduleRender();
+          }
+        });
+        chip.addEventListener('click', () => {
+          focusLonLat(lp.current.lon, lp.current.lat, Math.max(engine.view.zoom, 7.2));
+          openTraceCard({ type: 'point', unit: u, data: lp.current });
+        });
+        chipsWrap.appendChild(chip);
+      }
+      row.appendChild(tag);
+      row.appendChild(chipsWrap);
+      frag.appendChild(row);
     }
     el.legendUnits.appendChild(frag);
 
@@ -532,6 +760,8 @@
     updateTimelineUI(currentDate, camp);
     renderLegend(camp, livePositions);
     renderChronicleStream(currentDate, camp);
+    renderKeyDossier(currentDate);
+    renderCorpsDeployment(camp, currentDate, livePositions);
 
     const redMain = livePositions.find((x) => x.unit.id === 'red-1-hq') || livePositions.find((x) => x.unit.faction === 'red');
     const kmtUnits = livePositions.filter((x) => x.unit.faction === 'kmt');
@@ -584,7 +814,9 @@
 
   function renderAll() {
     const currentDate = offsetToDate(S.dayOffset);
-    if (S.showAdmin && engine.view.zoom >= 6.2) {
+    const currentCamp = findCampaign(currentDate);
+    const stageFromDate = (S.trailDays > 0 && !S.tour && !S.figureView && currentCamp) ? currentCamp.from_date : null;
+    if (S.showAdmin) {
       ensureCountiesLoaded();
     }
     engine.render(S.showTerrain);
@@ -604,7 +836,8 @@
         showRed: S.showRed,
         showKmt: S.showKmt,
         trailDays: S.trailDays,
-        armies: S.armies,
+        stageFromDate,
+        visibleUnits: S.visibleUnits,
         highlightUnitId: S.highlightUnitId,
       },
       openTraceCard,
@@ -619,13 +852,23 @@
         }
       },
     );
+    const activeFigure = S.figureView ? S.figuresById.get(S.figureView.figureId) : null;
+    window.LM.Tactical.renderFigureOverlay(
+      el.gFigure, engine, activeFigure, S.figureView ? S.figureView.index : -1,
+      (idx) => {
+        if (S.figureView) {
+          S.figureView.index = idx;
+          syncFigureMilestone(true);
+        }
+      },
+    );
     if (editor) {
       editor.render({
         currentDate,
         tracks: S.tracks,
         barriers: S.barriers,
         unitsById: S.unitsById,
-        opts: { showRed: S.showRed, showKmt: S.showKmt, showBarriers: S.showBarriers, armies: S.armies },
+        opts: { showRed: S.showRed, showKmt: S.showKmt, showBarriers: S.showBarriers, visibleUnits: S.visibleUnits, stageFromDate },
       });
     }
     window.LM.Tactical.updateScaleBar(el.scaleLabel, el.scaleLine, engine);
@@ -650,6 +893,7 @@
     p.set('trail', String(S.trailDays));
     if (S.activeCampaignId) p.set('campaign', S.activeCampaignId);
     if (S.tour) p.set('tour', S.tour.unitId);
+    if (S.figureView) p.set('figure', S.figureView.figureId);
     if (S.editMode) p.set('edit', '1');
     try {
       history.replaceState(null, '', `${location.pathname}?${p.toString()}`);
@@ -662,14 +906,175 @@
     if (!silent) updateUrl();
   }
 
+  const STAGE_CORPS_DEPLOY = {
+    'breakout-lines': {
+      'red-1-hq': { strength: '军委纵队约 3.2 万（全军 8.6 万）', deploy: '居中随行，统筹突破前三道封锁线' },
+      'red-1-corps1': { strength: '约 1.98 万人', deploy: '左翼开路前锋，连破安远、桂东、宜章封锁线' },
+      'red-1-corps3': { strength: '约 1.78 万人', deploy: '右翼前锋，掩护主力穿插湘南' },
+      'red-1-corps5': { strength: '约 1.2 万人', deploy: '全军后卫，阻击粤赣尾追之敌' },
+      'red-1-corps9': { strength: '约 1.15 万人', deploy: '左翼侧翼掩护，配合一军团前出' },
+      'red-25': { strength: '约 2,900 人', deploy: '11 月中旬自罗山何家冲西征突围' },
+    },
+    xiangjiang: {
+      'red-1-hq': { strength: '渡江后全军锐减至约 3 万人', deploy: '由界首渡口居中强渡湘江' },
+      'red-1-corps1': { strength: '约 1.4 万人', deploy: '北翼觉山铺血战阻击湘军南犯' },
+      'red-1-corps3': { strength: '约 1.1 万人', deploy: '南翼光华铺、新圩死守阻击桂军' },
+      'red-1-corps5': { strength: '伤亡过半（红 34 师几乎全牺牲）', deploy: '东翼绝命后卫，为主力抢渡赢得时间' },
+      'red-1-corps9': { strength: '约 5,000 人', deploy: '侧翼掩护并抢渡湘江' },
+      'red-25': { strength: '约 2,900 人', deploy: '豫西独树镇绝境反击，挺进秦岭' },
+    },
+    zunyi: {
+      'red-1-hq': { strength: '全军约 3.7 万人', deploy: '通道转兵、黎平会议后进占遵义召开遵义会议' },
+      'red-1-corps1': { strength: '约 1.3 万人', deploy: '强渡乌江回龙场、江界河，前出桐梓警戒川军' },
+      'red-1-corps3': { strength: '约 1.0 万人', deploy: '强渡乌江茶山关，掩护遵义西南方向' },
+      'red-1-corps5': { strength: '约 5,000 人', deploy: '后卫阻击尾追薛岳、周浑元部' },
+      'red-1-corps9': { strength: '约 4,500 人', deploy: '黔北翼侧游击牵制敌军' },
+      'red-25': { strength: '约 3,000 人', deploy: '庾家河突围，开辟鄂豫陕游击根据地' },
+    },
+    chishui: {
+      'red-1-hq': { strength: '全军约 3.5 万（扎西整编缩编）', deploy: '新三人团指挥四渡赤水，高度机动穿插调敌' },
+      'red-1-corps1': { strength: '约 1.2 万人', deploy: '前锋穿插，协同遵义大捷并准备佯攻贵阳' },
+      'red-1-corps3': { strength: '约 9,000 人', deploy: '二渡赤水主攻娄山关、再克遵义歼敌两师八团' },
+      'red-1-corps5': { strength: '约 4,500 人', deploy: '殿后阻击川军与中央军合围' },
+      'red-1-corps9': { strength: '约 4,000 人', deploy: '留在乌江北岸独立佯动，牵制敌主力' },
+      'red-4': { strength: '约 8 万人', deploy: '3 月底强渡嘉陵江，开启西进长征' },
+      'red-25': { strength: '约 3,400 人', deploy: '巩固鄂豫陕边，反击国民党“围剿”' },
+    },
+    'jinsha-river': {
+      'red-1-hq': { strength: '全军约 3 万人', deploy: '佯攻贵阳威逼昆明，皎平渡七船九昼夜巧渡金沙江' },
+      'red-1-corps1': { strength: '约 1.1 万人', deploy: '东逼贵阳调动滇军，随即西进抢渡龙街/皎平渡' },
+      'red-1-corps3': { strength: '约 8,500 人', deploy: '经禄劝北进，紧随主力渡金沙江进逼会理' },
+      'red-1-corps5': { strength: '约 4,000 人', deploy: '石板河阻击追敌九昼夜，掩护全军渡江' },
+      'red-1-corps9': { strength: '约 4,000 人', deploy: '孤军转战滇东北，由树桔渡口独立渡江归建' },
+      'red-4': { strength: '约 8 万人', deploy: '连克江油、北川、茂县，向岷江以西推进' },
+      'red-25': { strength: '约 3,700 人', deploy: '鄂豫陕边开展游击战扩大武装' },
+    },
+    'dadu-luding': {
+      'red-1-hq': { strength: '全军约 2.5 万人', deploy: '果断决策夹河而上夺取泸定桥，打开北上通道' },
+      'red-1-corps1': { strength: '约 1.0 万人', deploy: '彝海结盟，红一团强渡安顺场，红四团急行 240 里飞夺泸定桥' },
+      'red-1-corps3': { strength: '约 7,500 人', deploy: '沿大渡河东岸急进策应，掩护主力过桥' },
+      'red-1-corps5': { strength: '约 3,500 人', deploy: '担任全军后卫，阻击川军尾追' },
+      'red-1-corps9': { strength: '约 3,500 人', deploy: '侧翼警戒，随主力北进雅安外围' },
+      'red-4': { strength: '约 8 万人', deploy: '进占理县、懋功一线，准备迎接中央红军' },
+    },
+    'snow-mountains': {
+      'red-1-hq': { strength: '约 2 万人（与红四方面军会师）', deploy: '翻越夹金山、懋功会师、两河口会议确立北上方针' },
+      'red-1-corps1': { strength: '约 8,500 人', deploy: '率先翻越夹金山，在达维与红四方面军先头部队会师' },
+      'red-1-corps3': { strength: '约 6,500 人', deploy: '翻越夹金山、梦笔山进抵毛儿盖' },
+      'red-1-corps5': { strength: '约 3,000 人', deploy: '会师后编入左路军，担任掩护' },
+      'red-1-corps9': { strength: '约 3,000 人', deploy: '会师后编入左路军，进驻松岗一带' },
+      'red-4': { strength: '约 8 万人', deploy: '懋功会师后分编左、右路军准备北出草地' },
+      'red-25': { strength: '约 3,700 人', deploy: '7 月西进陕甘，主动牵制胡宗南及东北军' },
+    },
+    grassland: {
+      'red-1-hq': { strength: '右路军红一、三军团约 1.2 万人', deploy: '自毛儿盖北出松潘草地，巴西紧急会议坚持北上' },
+      'red-1-corps1': { strength: '约 6,000 人', deploy: '右路军开路前锋，冒雨绝粮穿越松潘草地抵班佑' },
+      'red-1-corps3': { strength: '约 5,000 人', deploy: '紧随中央穿越草地，掩护巴西党中央安全' },
+      'red-4': { strength: '约 7 万人', deploy: '红四、三十军打赢包座战役；左路军阿坝滞留南返' },
+      'red-25': { strength: '约 3,400 人', deploy: '泾川四坡村激战（吴焕先牺牲），全速奔赴陕北' },
+    },
+    'lazikou-wuqi': {
+      'red-1-hq': { strength: '陕甘支队约 7,000—8,000 人', deploy: '整编为陕甘支队，哈达铺定策直奔陕北吴起镇会师' },
+      'red-1-corps1': { strength: '缩编为第一纵队约 3,800 人', deploy: '红四团夜袭攻克天险腊子口，翻越六盘山直抵吴起镇' },
+      'red-1-corps3': { strength: '缩编为第二纵队约 3,200 人', deploy: '彭德怀率部发起吴起镇“切尾巴”战斗击溃追骑' },
+      'red-25': { strength: '约 3,400 人', deploy: '9 月 16 日率先抵达延川永坪镇，合编为红十五军团' },
+      'red-4': { strength: '约 6 万人', deploy: '南下川康发动绥崇丹懋战役' },
+    },
+    'red2-red4-west': {
+      'red-1-hq': { strength: '东征/西征休整扩军至约 1.5 万', deploy: '巩固陕北根据地，准备西征接应二、四方面军' },
+      'red-2': { strength: '约 1.7—1.8 万人', deploy: '桑植突围、乌蒙山大回旋、石鼓抢渡金沙江北上川康' },
+      'red-4': { strength: '百丈关后约 4 万人', deploy: '百丈关受挫后退守道孚、炉霍、甘孜休整待命' },
+    },
+    'huining-jiangtaibao': {
+      'red-1-hq': { strength: '约 2 万人（含红十五军团）', deploy: '西征宁夏甘肃，接应红二、四方面军完成大会师' },
+      'red-4': { strength: '约 3.3 万人', deploy: '甘孜会师后再度过草地北上，10 月 9 日会宁会师' },
+      'red-2': { strength: '约 1.3 万人', deploy: '甘孜正式组编红二方面军，10 月 22 日将台堡会师' },
+    },
+  };
+
+  function renderCorpsDeployment(camp, currentDate, livePositions) {
+    if (!el.corpsDeployList) return;
+    if (!S.panels.corpsDeploy || !camp) {
+      el.corpsDeployList.replaceChildren();
+      if (el.corpsDeployCount) el.corpsDeployCount.textContent = '';
+      return;
+    }
+    const stageMap = STAGE_CORPS_DEPLOY[camp.id] || {};
+    const redLive = livePositions.filter((lp) => lp.unit.faction === 'red');
+    if (el.corpsDeployCount) el.corpsDeployCount.textContent = `${redLive.length} 支活跃`;
+    el.corpsDeployList.replaceChildren();
+    if (!redLive.length) {
+      el.corpsDeployList.innerHTML = '<li class="sit-list empty">当前筛选下无活跃红军军团</li>';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const lp of redLive) {
+      const u = lp.unit;
+      const tr = S.tracks.find((x) => x.unit_id === u.id);
+      const stagePts = tr ? tr.points.filter((p) => p.date >= camp.from_date && p.date <= currentDate) : [];
+      let stageKm = 0;
+      for (let i = 1; i < stagePts.length; i += 1) {
+        stageKm += window.LM.haversineKm(stagePts[i - 1].lon, stagePts[i - 1].lat, stagePts[i].lon, stagePts[i].lat);
+      }
+      if (stagePts.length && lp.current.interpolated) {
+        const last = stagePts[stagePts.length - 1];
+        stageKm += window.LM.haversineKm(last.lon, last.lat, lp.current.lon, lp.current.lat);
+      }
+      const info = stageMap[u.id] || {};
+      const strengthText = info.strength
+        || (Array.isArray(lp.current.strength_est)
+          ? `约 ${lp.current.strength_est[0].toLocaleString()}—${lp.current.strength_est[1].toLocaleString()} 人`
+          : (Array.isArray(u.initial_strength) ? `初编约 ${u.initial_strength[0].toLocaleString()} 人` : '兵力待补'));
+      const deployText = info.deploy || lp.current.summary || '按本阶段战局机动部署';
+      const routeTag = u.parent_id ? '属中央纵队' : '主线';
+      const kmText = stageKm > 0 ? `本阶段已行约 ${Math.round(stageKm)} km（折合山地约 ${Math.round(stageKm * 1.65)} km）` : '本阶段起始位置';
+      const li = document.createElement('li');
+      li.className = 'deploy-item';
+      li.style.borderLeftColor = u.color;
+      li.innerHTML = `
+        <div class="deploy-item-head">
+          <span class="deploy-name">${esc(u.short_name || u.name)} <small style="font-weight:400;color:var(--ink-3);">· ${routeTag}</small></span>
+          <span class="deploy-strength">${esc(strengthText)}</span>
+        </div>
+        <p class="deploy-role">${esc(deployText)}</p>
+        <div class="deploy-march">当前：${esc(lp.current.place)} · ${esc(kmText)}</div>`;
+      li.addEventListener('click', () => {
+        focusLonLat(lp.current.lon, lp.current.lat, Math.max(engine.view.zoom, 7.2));
+        openTraceCard({ type: 'point', unit: u, data: lp.current });
+      });
+      frag.appendChild(li);
+    }
+    el.corpsDeployList.appendChild(frag);
+  }
+
+  function applyPanelVisibility() {
+    if (el.mapSearchBox) el.mapSearchBox.classList.toggle('hidden', !S.panels.search);
+    if (el.mapLegend) el.mapLegend.classList.toggle('hidden', !S.panels.legend);
+    if (el.panelCorpsDeploySec) el.panelCorpsDeploySec.classList.toggle('hidden', !S.panels.corpsDeploy);
+    if (el.panelProfileSec) el.panelProfileSec.classList.toggle('hidden', !S.panels.profile);
+    if (el.panelBarriersSec) el.panelBarriersSec.classList.toggle('hidden', !S.panels.barriersPanel);
+    if (el.panelChronicleSec) el.panelChronicleSec.classList.toggle('hidden', !S.panels.chronicle);
+    if (el.mapBrDock) el.mapBrDock.classList.toggle('hidden', !S.panels.scaleDock);
+    if (el.tileStatus) el.tileStatus.classList.toggle('hidden', !S.panels.statusBar);
+    if (S.panels.keyDossier) S.dismissedKeyEventId = null;
+    renderKeyDossier(offsetToDate(S.dayOffset));
+    for (const cb of document.querySelectorAll('#panelsPopover input[data-panel]')) {
+      const key = cb.dataset.panel;
+      if (key in S.panels) cb.checked = !!S.panels[key];
+    }
+  }
+
   function setSideCollapsed(collapsed) {
     S.sideCollapsed = !!collapsed;
+    S.panels.side = !S.sideCollapsed;
     document.body.classList.toggle('side-collapsed', S.sideCollapsed);
     if (el.toggleSideBtn) {
       el.toggleSideBtn.setAttribute('aria-expanded', S.sideCollapsed ? 'false' : 'true');
       el.toggleSideBtn.querySelector('.ts-arrow').textContent = S.sideCollapsed ? '‹' : '›';
       el.toggleSideBtn.querySelector('.ts-label').textContent = S.sideCollapsed ? '态势' : '全图';
     }
+    const sideCb = document.querySelector('#panelsPopover input[data-panel="side"]');
+    if (sideCb) sideCb.checked = S.panels.side;
     setTimeout(() => {
       const r = el.mapBox.getBoundingClientRect();
       engine.resize(r.width, r.height);
@@ -681,6 +1086,11 @@
     if (S.tour) {
       S.tour.index += dir;
       syncTourStop(true);
+      return;
+    }
+    if (S.figureView) {
+      S.figureView.index += dir;
+      syncFigureMilestone(true);
       return;
     }
     if (!S.majorEvents.length) {
@@ -732,13 +1142,15 @@
     for (const tr of S.tracks) {
       const unit = S.unitsById.get(tr.unit_id);
       if (!unit) continue;
+      const isMainRoute = MAIN_ROUTES.has(unit.id);
+      const unitKind = isMainRoute ? '主线' : (unit.faction === 'red' ? '军团' : '敌军');
       idx.push({
-        kind: unit.faction === 'red' ? '红军' : '国军',
+        kind: unitKind,
         title: unit.name,
         meta: unit.short_name || '',
-        keywords: `${unit.name} ${unit.short_name || ''} ${unit.commander || ''}`.toLowerCase(),
+        keywords: `${unit.name} ${unit.short_name || ''} ${unit.commander || ''} ${ROUTE_CORPS_NOTES[unit.id] || ''}`.toLowerCase(),
         action: () => {
-          if (['red-1-hq', 'red-1-corps1', 'red-2', 'red-4', 'red-25'].includes(unit.id)) {
+          if (isMainRoute) {
             startTour(unit.id, 0);
             return;
           }
@@ -788,6 +1200,30 @@
         action: () => {
           focusLonLat(r.label_at[0], r.label_at[1], 7.8);
           openTraceCard({ type: 'river', data: r });
+        },
+      });
+    }
+    for (const fig of S.figures) {
+      idx.push({
+        kind: '人物',
+        title: fig.name,
+        meta: fig.corps_label,
+        keywords: `${fig.name} ${fig.role} ${fig.route_label} ${fig.corps_label} ${fig.bio}`.toLowerCase(),
+        action: () => startFigureView(fig.id, 0),
+      });
+    }
+    for (const ev of S.keyEvents) {
+      idx.push({
+        kind: '关键节点',
+        title: ev.title,
+        meta: ev.date,
+        keywords: `${ev.title} ${ev.tag} ${ev.place} ${ev.corps_involved} ${ev.decision_or_mission}`.toLowerCase(),
+        action: () => {
+          S.panels.keyDossier = true;
+          S.dismissedKeyEventId = null;
+          setDayOffset(dateToOffset(ev.date));
+          focusLonLat(ev.lon, ev.lat, 7.6);
+          applyPanelVisibility();
         },
       });
     }
@@ -958,10 +1394,28 @@
         btn.addEventListener('click', () => startTour(btn.dataset.tour, 0));
       }
     }
+    if (el.figuresToggle) {
+      el.figuresToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMenuOpen(el.figuresMenu, el.figuresToggle, el.figuresMenu.classList.contains('hidden'));
+      });
+    }
     if (el.layersToggle) {
       el.layersToggle.addEventListener('click', (e) => {
         e.stopPropagation();
         setMenuOpen(el.layersPopover, el.layersToggle, el.layersPopover.classList.contains('hidden'));
+      });
+    }
+    if (el.corpsToggle) {
+      el.corpsToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMenuOpen(el.corpsPopover, el.corpsToggle, el.corpsPopover.classList.contains('hidden'));
+      });
+    }
+    if (el.panelsToggle) {
+      el.panelsToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMenuOpen(el.panelsPopover, el.panelsToggle, el.panelsPopover.classList.contains('hidden'));
       });
     }
     if (el.campaignToggle) {
@@ -971,7 +1425,7 @@
       });
     }
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#campaignWidget, #layersWidget, #tourWidget')) closeAllTopMenus();
+      if (!e.target.closest('#campaignWidget, #layersWidget, #corpsWidget, #panelsWidget, #tourWidget, #figuresWidget')) closeAllTopMenus();
     });
 
     if (el.traceCloseBtn) el.traceCloseBtn.addEventListener('click', closeTraceCard);
@@ -979,6 +1433,16 @@
     if (el.tourOverviewBtn) el.tourOverviewBtn.addEventListener('click', fitTourOverview);
     if (el.tourPrevBtn) el.tourPrevBtn.addEventListener('click', () => { if (S.tour) { S.tour.index -= 1; syncTourStop(true); } });
     if (el.tourNextBtn) el.tourNextBtn.addEventListener('click', () => { if (S.tour) { S.tour.index += 1; syncTourStop(true); } });
+    if (el.figureExitBtn) el.figureExitBtn.addEventListener('click', exitFigureView);
+    if (el.figureOverviewBtn) el.figureOverviewBtn.addEventListener('click', fitFigureOverview);
+    if (el.figurePrevBtn) el.figurePrevBtn.addEventListener('click', () => { if (S.figureView) { S.figureView.index -= 1; syncFigureMilestone(true); } });
+    if (el.figureNextBtn) el.figureNextBtn.addEventListener('click', () => { if (S.figureView) { S.figureView.index += 1; syncFigureMilestone(true); } });
+    if (el.kdCloseBtn) {
+      el.kdCloseBtn.addEventListener('click', () => {
+        S.dismissedKeyEventId = el.keyDossierCard.dataset.eventId || null;
+        el.keyDossierCard.classList.add('hidden');
+      });
+    }
 
     if (el.chartTabElev && el.chartTabStrength) {
       el.chartTabElev.addEventListener('click', () => {
@@ -1010,7 +1474,7 @@
     }
 
     el.mapBox.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.map-search-box, .map-legend, .map-br-dock, .toggle-side-btn, .trace-card, .tour-card, .edit-bar, .edit-popover, #gEditor')) return;
+      if (e.target.closest('.map-search-box, .map-legend, .map-br-dock, .toggle-side-btn, .trace-card, .tour-card, .figure-card, .key-dossier, .edit-bar, .edit-popover, #gEditor')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       dragging = true;
       lastX = e.clientX;
@@ -1018,12 +1482,61 @@
       el.mapBox.classList.add('dragging');
       try { el.mapBox.setPointerCapture(e.pointerId); } catch { /* ignore */ }
     });
+    let hoverRaf = null;
+    let hoverEvt = null;
+    const clearHoverAdmin = () => {
+      if (S.admin.hoverCounty || S.admin.hoverProvince) {
+        S.admin.hoverCounty = null;
+        S.admin.hoverProvince = null;
+        window.LM.Tactical.renderAdminCanvas(el.adminCanvas, engine, S.admin, S.showAdmin);
+      }
+      if (el.hoverAdminHud) el.hoverAdminHud.classList.add('hidden');
+    };
+    const processHoverAdmin = () => {
+      hoverRaf = null;
+      if (!hoverEvt || dragging || !S.showAdmin) {
+        clearHoverAdmin();
+        return;
+      }
+      if (hoverEvt.target && hoverEvt.target.closest('.map-search-box, .map-legend, .map-br-dock, .toggle-side-btn, .trace-card, .tour-card, .figure-card, .key-dossier, .edit-bar, .edit-popover')) {
+        clearHoverAdmin();
+        return;
+      }
+      ensureCountiesLoaded();
+      const rect = el.mapBox.getBoundingClientRect();
+      const [lon, lat] = engine.screenToLonLat(hoverEvt.clientX - rect.left, hoverEvt.clientY - rect.top);
+      const hit = locateModernAdminDetail(lon, lat);
+      const changed = S.admin.hoverCounty !== hit.county || S.admin.hoverProvince !== hit.province;
+      S.admin.hoverCounty = hit.county;
+      S.admin.hoverProvince = hit.province;
+      if (changed) {
+        window.LM.Tactical.renderAdminCanvas(el.adminCanvas, engine, S.admin, S.showAdmin);
+      }
+      if (el.hoverAdminHud) {
+        if (hit.label) {
+          const lmBadge = hit.county && hit.county._lm ? '<span class="ha-tag">长征相关</span>' : '';
+          el.hoverAdminHud.innerHTML = `<span>今属：${esc(hit.label)}</span>${lmBadge}<span class="ha-coord">${lon.toFixed(2)}°E, ${lat.toFixed(2)}°N</span>`;
+          el.hoverAdminHud.classList.remove('hidden');
+        } else {
+          el.hoverAdminHud.classList.add('hidden');
+        }
+      }
+    };
     el.mapBox.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      engine.panBy(e.clientX - lastX, e.clientY - lastY);
-      lastX = e.clientX;
-      lastY = e.clientY;
-      scheduleRender();
+      if (dragging) {
+        engine.panBy(e.clientX - lastX, e.clientY - lastY);
+        lastX = e.clientX;
+        lastY = e.clientY;
+        clearHoverAdmin();
+        scheduleRender();
+        return;
+      }
+      hoverEvt = e;
+      if (!hoverRaf) hoverRaf = requestAnimationFrame(processHoverAdmin);
+    });
+    el.mapBox.addEventListener('pointerleave', () => {
+      hoverEvt = null;
+      clearHoverAdmin();
     });
     const endDrag = () => {
       dragging = false;
@@ -1033,7 +1546,7 @@
     el.mapBox.addEventListener('pointercancel', endDrag);
 
     el.mapBox.addEventListener('wheel', (e) => {
-      if (e.target.closest('.map-search-box, .map-legend, .trace-card, .tour-card, .edit-bar, .edit-popover')) return;
+      if (e.target.closest('.map-search-box, .map-legend, .trace-card, .tour-card, .figure-card, .key-dossier, .edit-bar, .edit-popover')) return;
       e.preventDefault();
       const r = el.mapBox.getBoundingClientRect();
       engine.zoomAt(e.clientX - r.left, e.clientY - r.top, -e.deltaY * 0.0022);
@@ -1041,7 +1554,7 @@
     }, { passive: false });
 
     el.mapBox.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.map-search-box, .map-legend, .map-br-dock, .toggle-side-btn, .trace-card, .tour-card, .edit-bar, .edit-popover, #gEditor')) return;
+      if (e.target.closest('.map-search-box, .map-legend, .map-br-dock, .toggle-side-btn, .trace-card, .tour-card, .figure-card, .key-dossier, .edit-bar, .edit-popover, #gEditor')) return;
       const r = el.mapBox.getBoundingClientRect();
       engine.zoomAt(e.clientX - r.left, e.clientY - r.top, 0.85);
       scheduleRender();
@@ -1106,10 +1619,62 @@
       });
     }
 
-    for (const cb of document.querySelectorAll('#layersPopover input[data-army]')) {
+    const syncUnitCheckboxes = () => {
+      for (const cb of document.querySelectorAll('#corpsPopover input[data-unit]')) {
+        cb.checked = S.visibleUnits[cb.dataset.unit] !== false;
+      }
+    };
+    for (const cb of document.querySelectorAll('#corpsPopover input[data-unit]')) {
       cb.addEventListener('change', () => {
-        S.armies[cb.dataset.army] = cb.checked;
+        S.visibleUnits[cb.dataset.unit] = cb.checked;
         scheduleRender();
+      });
+    }
+    if (el.corpsAllBtn) {
+      el.corpsAllBtn.addEventListener('click', () => {
+        for (const k of Object.keys(S.visibleUnits)) S.visibleUnits[k] = true;
+        syncUnitCheckboxes();
+        scheduleRender();
+      });
+    }
+    if (el.corpsCentralBtn) {
+      el.corpsCentralBtn.addEventListener('click', () => {
+        for (const k of Object.keys(S.visibleUnits)) S.visibleUnits[k] = k.startsWith('red-1');
+        syncUnitCheckboxes();
+        scheduleRender();
+      });
+    }
+
+    for (const cb of document.querySelectorAll('#panelsPopover input[data-panel]')) {
+      cb.addEventListener('change', () => {
+        const key = cb.dataset.panel;
+        S.panels[key] = cb.checked;
+        if (key === 'side') {
+          setSideCollapsed(!cb.checked);
+        } else {
+          applyPanelVisibility();
+        }
+      });
+    }
+
+    if (el.panelsShowAllBtn) {
+      el.panelsShowAllBtn.addEventListener('click', () => {
+        for (const k of Object.keys(S.panels)) S.panels[k] = true;
+        S.dismissedKeyEventId = null;
+        setSideCollapsed(false);
+        applyPanelVisibility();
+      });
+    }
+    if (el.panelsMinimalBtn) {
+      el.panelsMinimalBtn.addEventListener('click', () => {
+        S.panels.search = false;
+        S.panels.keyDossier = false;
+        S.panels.legend = false;
+        S.panels.side = false;
+        S.panels.scaleDock = true;
+        S.panels.statusBar = false;
+        setSideCollapsed(true);
+        applyPanelVisibility();
       });
     }
 
@@ -1129,6 +1694,7 @@
         closeAllTopMenus();
         closeTraceCard();
         exitTour();
+        exitFigureView();
         return;
       }
       if ((e.key === '/' && !inInput) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
@@ -1139,11 +1705,11 @@
       if (inInput) return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        if (S.tour) stepMajorEvent(-1);
+        if (S.tour || S.figureView) stepMajorEvent(-1);
         else setDayOffset(S.dayOffset - (e.shiftKey ? 7 : 1));
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        if (S.tour) stepMajorEvent(1);
+        if (S.tour || S.figureView) stepMajorEvent(1);
         else setDayOffset(S.dayOffset + (e.shiftKey ? 7 : 1));
       } else if (e.code === 'Space') {
         e.preventDefault();
@@ -1169,18 +1735,37 @@
       btn.dataset.id = c.id;
       btn.innerHTML = `<span>${esc(c.name)}</span><span class="cm-dates">${esc(c.from_date)} — ${esc(c.to_date)}</span>`;
       btn.addEventListener('click', () => {
+        if (S.tour) exitTour();
+        if (S.figureView) exitFigureView();
         S.activeCampaignId = c.id;
-        if (c.trail_days) {
-          S.trailDays = c.trail_days;
-          for (const b of el.trailGroup.querySelectorAll('button')) {
-            b.classList.toggle('active', Number(b.dataset.trail) === S.trailDays);
-          }
+        S.trailDays = c.trail_days || 15;
+        for (const b of el.trailGroup.querySelectorAll('button')) {
+          b.classList.toggle('active', Number(b.dataset.trail) === S.trailDays);
         }
         engine.fitBbox(expandBboxForContext(c.bbox));
         setDayOffset(dateToOffset(c.from_date));
         closeAllTopMenus();
       });
       el.campaignMenu.appendChild(btn);
+    }
+  }
+
+  function buildFiguresMenu() {
+    if (!el.figuresMenu) return;
+    el.figuresMenu.innerHTML = '';
+    for (const fig of S.figures) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.role = 'option';
+      btn.dataset.figure = fig.id;
+      btn.innerHTML = `
+        <span class="tm-main">
+          <span class="tm-title">${esc(fig.name)}</span>
+          <span class="tm-sub">${esc(fig.corps_label)} · ${esc(fig.route_label)}</span>
+        </span>
+        <span class="cm-dates">${esc(fig.span)}</span>`;
+      btn.addEventListener('click', () => startFigureView(fig.id, 0));
+      el.figuresMenu.appendChild(btn);
     }
   }
 
@@ -1202,13 +1787,15 @@
       'data/tracks/kmt-dian.json',
       'data/tracks/kmt-huzongnan.json',
     ];
-    const [unitsDoc, barriersDoc, hydroDoc, campaignsDoc, provincesDoc, refDoc, ...tracks] = await Promise.all([
+    const [unitsDoc, barriersDoc, hydroDoc, campaignsDoc, provincesDoc, refDoc, keyEventsDoc, figuresDoc, ...tracks] = await Promise.all([
       fetch('data/units.json').then((r) => r.json()),
       fetch('data/barriers.json').then((r) => r.json()),
       fetch('data/hydro.json').then((r) => r.json()),
       fetch('data/campaigns.json').then((r) => r.json()),
       fetch('data/admin/provinces.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch('data/references.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('data/key-events.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('data/figures.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ...trackFiles.map((f) => fetch(f).then((r) => r.json())),
     ]);
     for (const u of unitsDoc.units || []) S.unitsById.set(u.id, u);
@@ -1218,6 +1805,9 @@
     S.admin.provinces = provincesDoc && Array.isArray(provincesDoc.items) ? provincesDoc.items : [];
     S.videoRefMeta = refDoc || null;
     S.videoRefs = refDoc && Array.isArray(refDoc.videos) ? refDoc.videos : [];
+    S.keyEvents = keyEventsDoc && Array.isArray(keyEventsDoc.events) ? keyEventsDoc.events : [];
+    S.figures = figuresDoc && Array.isArray(figuresDoc.figures) ? figuresDoc.figures : [];
+    S.figuresById = new Map(S.figures.map((f) => [f.id, f]));
     S.tracks = tracks;
   }
 
@@ -1233,19 +1823,32 @@
     el.gTracks = $('gTracks');
     el.gUnits = $('gUnits');
     el.gTour = $('gTour');
+    el.gFigure = $('gFigure');
     el.gLabels = $('gLabels');
     el.gEditor = $('gEditor');
     el.tourWidget = $('tourWidget');
     el.tourToggle = $('tourToggle');
     el.tourMenu = $('tourMenu');
+    el.figuresWidget = $('figuresWidget');
+    el.figuresToggle = $('figuresToggle');
+    el.figuresMenu = $('figuresMenu');
     el.layersWidget = $('layersWidget');
     el.layersToggle = $('layersToggle');
     el.layersPopover = $('layersPopover');
+    el.corpsWidget = $('corpsWidget');
+    el.corpsToggle = $('corpsToggle');
+    el.corpsPopover = $('corpsPopover');
+    el.corpsAllBtn = $('corpsAllBtn');
+    el.corpsCentralBtn = $('corpsCentralBtn');
+    el.panelsWidget = $('panelsWidget');
+    el.panelsToggle = $('panelsToggle');
+    el.panelsPopover = $('panelsPopover');
     el.campaignWidget = $('campaignWidget');
     el.campaignToggle = $('campaignToggle');
     el.campaignCurrentName = $('campaignCurrentName');
     el.campaignCurrentDates = $('campaignCurrentDates');
     el.campaignMenu = $('campaignMenu');
+    el.mapSearchBox = $('mapSearchBox');
     el.mapSearchInput = $('mapSearchInput');
     el.mapSearchResults = $('mapSearchResults');
     el.traceCard = $('traceCard');
@@ -1254,22 +1857,48 @@
     el.traceBody = $('traceBody');
     el.tourCard = $('tourCard');
     el.tourTitle = $('tourTitle');
+    el.tourRouteNote = $('tourRouteNote');
     el.tourStepBadge = $('tourStepBadge');
     el.tourOverviewBtn = $('tourOverviewBtn');
     el.tourExitBtn = $('tourExitBtn');
     el.tourStopBody = $('tourStopBody');
     el.tourPrevBtn = $('tourPrevBtn');
     el.tourNextBtn = $('tourNextBtn');
+    el.figureCard = $('figureCard');
+    el.figureTitle = $('figureTitle');
+    el.figureStepBadge = $('figureStepBadge');
+    el.figureOverviewBtn = $('figureOverviewBtn');
+    el.figureExitBtn = $('figureExitBtn');
+    el.figureMeta = $('figureMeta');
+    el.figureBio = $('figureBio');
+    el.figureStopBody = $('figureStopBody');
+    el.figurePrevBtn = $('figurePrevBtn');
+    el.figureNextBtn = $('figureNextBtn');
+    el.keyDossierCard = $('keyDossierCard');
+    el.kdTag = $('kdTag');
+    el.kdCloseBtn = $('kdCloseBtn');
+    el.kdBody = $('kdBody');
+    el.mapLegend = $('mapLegend');
     el.legendStageKicker = $('legendStageKicker');
     el.legendStageDates = $('legendStageDates');
     el.legendSummary = $('legendSummary');
     el.legendUnits = $('legendUnits');
     el.legendVideoRef = $('legendVideoRef');
+    el.mapBrDock = $('mapBrDock');
     el.toggleSideBtn = $('toggleSideBtn');
     el.trailGroup = $('trailGroup');
     el.scaleLabel = $('scaleLabel');
     el.scaleLine = $('scaleLine');
     el.tileStatus = $('tileStatus');
+    el.hoverAdminHud = $('hoverAdminHud');
+    el.panelCorpsDeploySec = $('panelCorpsDeploySec');
+    el.corpsDeployCount = $('corpsDeployCount');
+    el.corpsDeployList = $('corpsDeployList');
+    el.panelProfileSec = $('panelProfileSec');
+    el.panelBarriersSec = $('panelBarriersSec');
+    el.panelChronicleSec = $('panelChronicleSec');
+    el.panelsShowAllBtn = $('panelsShowAllBtn');
+    el.panelsMinimalBtn = $('panelsMinimalBtn');
     el.sitDate = $('sitDate');
     el.sitCampaign = $('sitCampaign');
     el.sitMetrics = $('sitMetrics');
@@ -1315,6 +1944,7 @@
     engine.fitBbox(DEFAULT_BBOX);
 
     wireInteractions();
+    applyPanelVisibility();
 
     try {
       await loadData();
@@ -1324,8 +1954,10 @@
     }
 
     buildCampaignMenu();
+    buildFiguresMenu();
     buildChronicleAndTimeline();
     buildSearchIndex();
+    computeRelatedCounties();
 
     const params = new URLSearchParams(location.search);
     const trail = parseInt(params.get('trail') || '', 10);
@@ -1351,9 +1983,15 @@
       S.editMode = true;
       editor.setEnabled(true);
     }
-    const tourId = params.get('tour');
-    if (tourId) {
-      startTour(tourId, 0);
+    const figId = params.get('figure');
+    if (figId && S.figuresById.has(figId)) {
+      startFigureView(figId, 0);
+      return;
+    }
+    const rawTourId = params.get('tour');
+    if (rawTourId) {
+      const resolvedTourId = MAIN_ROUTES.has(rawTourId) ? rawTourId : (rawTourId.startsWith('red-1') ? 'red-1-hq' : rawTourId);
+      startTour(resolvedTourId, 0);
       return;
     }
 

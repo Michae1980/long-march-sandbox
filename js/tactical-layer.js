@@ -27,59 +27,67 @@
    * adjacent dated waypoints, and collect the visible trail points within the
    * selected trailing window (0 = full route up to currentDate).
    */
-  function sampleTrack(points, currentDate, trailDays) {
-    if (!points || !points.length) return null;
-    if (currentDate < points[0].date) return null;
-
-    const history = [];
-    let current = null;
-    let exactPoint = null;
-
+  function interpolateAtDate(points, targetDate) {
+    if (!points || !points.length || targetDate < points[0].date) return null;
     for (let i = 0; i < points.length; i += 1) {
       const p = points[i];
-      if (p.date <= currentDate) {
-        history.push(p);
-        if (p.date === currentDate) {
-          exactPoint = p;
-          current = { ...p, interpolated: false };
-        }
-      } else {
-        if (!exactPoint && i > 0) {
-          const prev = points[i - 1];
-          const span = Math.max(1, daysDiff(prev.date, p.date));
-          const ratio = Math.max(0, Math.min(1, daysDiff(prev.date, currentDate) / span));
-          current = {
-            date: currentDate,
-            lon: prev.lon + (p.lon - prev.lon) * ratio,
-            lat: prev.lat + (p.lat - prev.lat) * ratio,
-            elev_m: prev.elev_m != null && p.elev_m != null
-              ? Math.round(prev.elev_m + (p.elev_m - prev.elev_m) * ratio)
-              : prev.elev_m ?? null,
-            place: `${prev.place} → ${p.place}`,
-            activity: prev.activity,
-            strength_est: prev.strength_est || null,
-            summary: `行军途中（自 ${prev.date} ${prev.place} 向 ${p.place} 机动）`,
-            source: prev.source,
-            confidence: 'approx',
-            interpolated: true,
-          };
-        }
-        break;
+      if (p.date === targetDate) return { ...p, interpolated: false };
+      if (p.date > targetDate) {
+        if (i === 0) return null;
+        const prev = points[i - 1];
+        const span = Math.max(1, daysDiff(prev.date, p.date));
+        const ratio = Math.max(0, Math.min(1, daysDiff(prev.date, targetDate) / span));
+        return {
+          date: targetDate,
+          lon: prev.lon + (p.lon - prev.lon) * ratio,
+          lat: prev.lat + (p.lat - prev.lat) * ratio,
+          elev_m: prev.elev_m != null && p.elev_m != null
+            ? Math.round(prev.elev_m + (p.elev_m - prev.elev_m) * ratio)
+            : prev.elev_m ?? null,
+          place: `${prev.place} → ${p.place}`,
+          activity: prev.activity,
+          strength_est: prev.strength_est || null,
+          summary: `行军途中（自 ${prev.date} ${prev.place} 向 ${p.place} 机动）`,
+          source: prev.source,
+          confidence: 'approx',
+          interpolated: true,
+        };
       }
     }
+    return { ...points[points.length - 1], interpolated: false };
+  }
 
-    if (!current && history.length) {
-      const last = history[history.length - 1];
-      current = { ...last, interpolated: false };
+  function sampleTrack(points, currentDate, trailDays, stageFromDate) {
+    if (!points || !points.length) return null;
+    if (currentDate < points[0].date) return null;
+    if (stageFromDate && points[points.length - 1].date < stageFromDate) return null;
+
+    const history = [];
+    for (let i = 0; i < points.length; i += 1) {
+      const p = points[i];
+      if (p.date <= currentDate) history.push(p);
+      else break;
+    }
+    const current = interpolateAtDate(points, currentDate);
+    if (!current) return null;
+
+    // When viewing a specific campaign stage (trailDays > 0), keep only this stage's track & nodes
+    const scopedHistory = stageFromDate
+      ? history.filter((pt) => pt.date >= stageFromDate)
+      : history;
+
+    let visibleHistory = scopedHistory;
+    if (trailDays > 0 && scopedHistory.length > 0) {
+      visibleHistory = scopedHistory.filter((pt) => daysDiff(pt.date, currentDate) <= trailDays);
     }
 
-    let visibleHistory = history;
-    if (trailDays > 0 && history.length > 1) {
-      visibleHistory = history.filter((pt) => daysDiff(pt.date, currentDate) <= trailDays);
-      if (visibleHistory.length === 0) visibleHistory = [history[history.length - 1]];
+    // Compute an unlabeled stage-entry anchor if the unit was already in transit across stageFromDate
+    let stageAnchor = null;
+    if (stageFromDate && (!scopedHistory.length || scopedHistory[0].date > stageFromDate)) {
+      stageAnchor = interpolateAtDate(points, stageFromDate);
     }
 
-    return { current, history, visibleHistory };
+    return { current, history: scopedHistory, visibleHistory, stageAnchor };
   }
 
   function renderGrid(gGrid, engine, visible) {
@@ -114,6 +122,39 @@
    * Render modern China administrative boundaries (provinces + county/county-level cities)
    * onto a dedicated Canvas layer with viewport culling and collision-free labels.
    */
+  const PROVINCE_NAME_FIX = {
+    'Ningxia Ningxia Hui Autonomous Region': '宁夏回族自治区',
+    'Guangzhou Province': '广东省',
+  };
+  const PROVINCE_FILLS = [
+    'rgba(222, 188, 118, 0.27)',
+    'rgba(128, 182, 134, 0.26)',
+    'rgba(218, 146, 134, 0.25)',
+    'rgba(124, 170, 212, 0.26)',
+    'rgba(130, 186, 174, 0.26)',
+    'rgba(196, 162, 198, 0.24)',
+    'rgba(176, 194, 122, 0.26)',
+    'rgba(208, 176, 146, 0.25)',
+  ];
+  const PROVINCE_COLOR_INDEX = {
+    '江西省': 2, '湖南省': 1, '广西壮族自治区': 3, '广东省': 0,
+    '贵州省': 4, '云南省': 2, '四川省': 0, '重庆市': 5,
+    '湖北省': 3, '河南省': 6, '陕西省': 1, '甘肃省': 7,
+    '宁夏回族自治区': 2, '青海省': 3, '西藏自治区': 5, '福建省': 6,
+  };
+
+  function normalizeProvName(name) {
+    return PROVINCE_NAME_FIX[name] || name;
+  }
+
+  function provinceFillFor(name) {
+    const norm = normalizeProvName(name);
+    if (norm in PROVINCE_COLOR_INDEX) return PROVINCE_FILLS[PROVINCE_COLOR_INDEX[norm]];
+    let h = 0;
+    for (let i = 0; i < norm.length; i += 1) h = (h * 31 + norm.charCodeAt(i)) >>> 0;
+    return PROVINCE_FILLS[h % PROVINCE_FILLS.length];
+  }
+
   function renderAdminCanvas(canvas, engine, adminData, visible) {
     if (!canvas) return;
     const targetW = Math.round(engine.width * engine.dpr);
@@ -135,6 +176,33 @@
     const [minLon, maxLat] = engine.screenToLonLat(0, 0);
     const [maxLon, minLat] = engine.screenToLonLat(engine.width, engine.height);
     const zoom = engine.view.zoom;
+
+    const traceRings = (rings) => {
+      for (const ring of rings) {
+        if (ring.length < 2) continue;
+        const [x0, y0] = engine.lonLatToScreen(ring[0][0], ring[0][1]);
+        ctx.moveTo(x0, y0);
+        for (let i = 1; i < ring.length; i += 1) {
+          const [x, y] = engine.lonLatToScreen(ring[i][0], ring[i][1]);
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+    };
+
+    // 1. Subtle pastel province area fills (keeps terrain relief clearly legible)
+    if (adminData.provinces && adminData.provinces.length) {
+      ctx.save();
+      for (const prov of adminData.provinces) {
+        const b = prov.b;
+        if (b[2] < minLon || b[0] > maxLon || b[3] < minLat || b[1] > maxLat) continue;
+        ctx.beginPath();
+        traceRings(prov.r);
+        ctx.fillStyle = provinceFillFor(prov.n);
+        ctx.fill('evenodd');
+      }
+      ctx.restore();
+    }
 
     const strokeLayer = (items, strokeStyle, lineWidth, dash) => {
       if (!items || !items.length) return;
@@ -161,15 +229,30 @@
       ctx.restore();
     };
 
-    // County / county-level city boundaries at zoom >= 6.4
-    if (zoom >= 6.4 && adminData.counties && adminData.counties.length) {
-      const alpha = zoom >= 7.6 ? 0.42 : 0.26;
-      strokeLayer(adminData.counties, `rgba(62, 78, 96, ${alpha})`, zoom >= 7.6 ? 0.85 : 0.65, []);
+    // 2. Default county borders: ONLY Long-March-related counties (keeps unrelated areas uncluttered)
+    const relatedCounties = adminData.relatedCounties || [];
+    if (zoom >= 6.4 && relatedCounties.length) {
+      const alpha = zoom >= 7.6 ? 0.42 : 0.28;
+      strokeLayer(relatedCounties, `rgba(92, 68, 60, ${alpha})`, zoom >= 7.6 ? 0.9 : 0.7, []);
     }
 
-    // Provincial boundaries across all zoom levels
+    // 3. Provincial boundaries across all zoom levels
     if (adminData.provinces && adminData.provinces.length) {
-      strokeLayer(adminData.provinces, 'rgba(54, 68, 84, 0.56)', zoom >= 7 ? 1.45 : 1.15, [6, 3]);
+      strokeLayer(adminData.provinces, 'rgba(42, 56, 70, 0.66)', zoom >= 7 ? 1.6 : 1.25, [6, 3]);
+    }
+
+    // 4. Hovered / focused county polygon highlight (reveals any county on demand)
+    const hoverCounty = adminData.hoverCounty || null;
+    if (hoverCounty) {
+      ctx.save();
+      ctx.beginPath();
+      traceRings(hoverCounty.r);
+      ctx.fillStyle = 'rgba(184, 50, 39, 0.11)';
+      ctx.fill('evenodd');
+      ctx.strokeStyle = 'rgba(184, 50, 39, 0.68)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Collision-free administrative labels
@@ -188,14 +271,14 @@
       return true;
     };
 
-    const drawLabels = (items, font, fillStyle, textHeight, prioritizeHan) => {
+    const drawLabels = (items, font, fillStyle, textHeight, prioritizeHan, transformName) => {
       if (!items || !items.length) return;
       ctx.save();
       ctx.font = font;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(252, 249, 242, 0.86)';
+      ctx.strokeStyle = 'rgba(252, 249, 242, 0.88)';
       ctx.lineWidth = 3;
       ctx.fillStyle = fillStyle;
 
@@ -211,7 +294,7 @@
 
       for (const item of visibleItems) {
         const [x, y] = engine.lonLatToScreen(item.c[0], item.c[1]);
-        const label = item.n;
+        const label = transformName ? transformName(item.n) : item.n;
         const w = ctx.measureText(label).width;
         if (!canPlace(x, y, w, textHeight)) continue;
         ctx.strokeText(label, x, y);
@@ -220,24 +303,43 @@
       ctx.restore();
     };
 
-    // Show province names at overview/regional zoom; show county/county-level city names at zoom >= 7.2
-    if (zoom < 7.8 && adminData.provinces) {
+    // Province names at overview / regional zoom
+    if (zoom < 8.2 && adminData.provinces) {
       drawLabels(
         adminData.provinces,
         '600 11.5px Georgia, "Songti SC", "Noto Serif SC", serif',
         'rgba(54, 68, 84, 0.72)',
         14,
         false,
+        normalizeProvName,
       );
     }
-    if (zoom >= 7.2 && adminData.counties) {
+    // Default county labels: ONLY Long-March-related counties
+    if (zoom >= 6.8 && relatedCounties.length) {
       drawLabels(
-        adminData.counties,
-        '500 10px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif',
-        'rgba(66, 82, 98, 0.78)',
+        relatedCounties,
+        '500 10.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif',
+        'rgba(82, 56, 48, 0.82)',
         12,
         true,
       );
+    }
+    // Always draw the hovered county's label clearly on top
+    if (hoverCounty && hoverCounty.c) {
+      const [hx, hy] = engine.lonLatToScreen(hoverCounty.c[0], hoverCounty.c[1]);
+      if (hx > 10 && hx < engine.width - 10 && hy > 10 && hy < engine.height - 10) {
+        ctx.save();
+        ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(252, 249, 242, 0.96)';
+        ctx.lineWidth = 3.5;
+        ctx.fillStyle = '#9e281f';
+        ctx.strokeText(hoverCounty.n, hx, hy);
+        ctx.fillText(hoverCounty.n, hx, hy);
+        ctx.restore();
+      }
     }
 
     ctx.restore();
@@ -251,8 +353,9 @@
     gHydro.replaceChildren();
     if (!visible || !rivers || !rivers.length) return;
     const frag = document.createDocumentFragment();
+    const zoom = engine.view.zoom;
     for (const r of rivers) {
-      if (r.min_zoom && engine.view.zoom < r.min_zoom - 0.8) continue;
+      if (r.min_zoom && zoom < r.min_zoom - 0.6) continue;
       const [lx, ly] = engine.lonLatToScreen(r.label_at[0], r.label_at[1]);
       if (lx > -40 && lx < engine.width + 40 && ly > -20 && ly < engine.height + 20) {
         const lbl = svgEl('text', { x: (lx + 4).toFixed(1), y: (ly - 4).toFixed(1), class: 'hydro-label' });
@@ -321,33 +424,317 @@
     return activeList;
   }
 
+  /**
+   * Strength-referenced, aesthetically balanced 5-tier arrow sizing & corps-category styling.
+   * Differentiates Front Army / Central HQ (double-ribbon wide arrow), Main Assault Corps
+   * (solid bold arrow), Rear/Flank/Vanguard Corps (slender arrow), and KMT pursuit forces
+   * (dashed steel-blue arrow scaled by兵团 vs 地方军).
+   */
+  const UNIT_BASE_STRENGTH = {
+    'red-4': 80000,
+    'red-1-hq': 35000,
+    'red-2': 18000,
+    'red-1-corps1': 15000,
+    'red-1-corps3': 12000,
+    'red-1-corps5': 6500,
+    'red-1-corps9': 5500,
+    'red-25': 3000,
+    'kmt-xueyue': 28000,
+    'kmt-huzongnan': 22000,
+    'kmt-xiang': 16000,
+    'kmt-chuan': 15000,
+    'kmt-gui': 10000,
+    'kmt-dian': 9000,
+    'kmt-qian': 7000,
+  };
+
+  const FRONT_ARMY_IDS = new Set(['red-1-hq', 'red-4', 'red-2']);
+
+  const UNIT_CURVE_BIAS = {
+    'red-1-hq': 0.06,
+    'red-1-corps1': -0.14,
+    'red-1-corps3': 0.16,
+    'red-1-corps5': -0.22,
+    'red-1-corps9': 0.22,
+    'red-4': 0.12,
+    'red-2': -0.12,
+    'red-25': 0.10,
+    'kmt-xueyue': -0.13,
+    'kmt-xiang': 0.13,
+    'kmt-gui': -0.15,
+    'kmt-qian': 0.15,
+    'kmt-chuan': -0.14,
+    'kmt-dian': 0.14,
+    'kmt-huzongnan': -0.12,
+  };
+
+  function unitArrowStyle(unit, current, isBoosted, zoom = 6.5) {
+    let strength = UNIT_BASE_STRENGTH[unit.id] || (unit.faction === 'red' ? 12000 : 10000);
+    if (current && Array.isArray(current.strength_est) && current.strength_est.length === 2) {
+      const mid = (current.strength_est[0] + current.strength_est[1]) / 2;
+      if (mid > 0) strength = mid;
+    }
+
+    let tier;
+    if (strength >= 50000) {
+      tier = { rank: 5, strokeW: 8.6, headLen: 36.0, headHalfW: 17.5, dotR: 7.4 };
+    } else if (strength >= 16000) {
+      tier = { rank: 4, strokeW: 6.8, headLen: 30.0, headHalfW: 14.6, dotR: 6.6 };
+    } else if (strength >= 8500) {
+      tier = { rank: 3, strokeW: 4.8, headLen: 24.5, headHalfW: 11.8, dotR: 5.6 };
+    } else if (strength >= 4000) {
+      tier = { rank: 2, strokeW: 3.1, headLen: 18.5, headHalfW: 9.0, dotR: 4.7 };
+    } else {
+      tier = { rank: 1, strokeW: 2.1, headLen: 15.0, headHalfW: 7.4, dotR: 4.1 };
+    }
+
+    const zoomScale = Math.max(0.88, Math.min(1.42, 0.88 + (zoom - 5.0) * 0.13));
+    const isKmt = unit.faction === 'kmt';
+    const isFrontArmy = FRONT_ARMY_IDS.has(unit.id);
+    const kmtScale = isKmt ? 0.82 : 1.0;
+    const boost = isBoosted ? 1.2 : 1.0;
+
+    return {
+      rank: tier.rank,
+      isFrontArmy,
+      dashArray: isKmt ? (tier.rank >= 4 ? '12 6' : '8 5') : null,
+      strokeW: +(tier.strokeW * kmtScale * (0.85 + 0.15 * zoomScale) * boost).toFixed(2),
+      headLen: +(tier.headLen * (isKmt ? 0.88 : 1.0) * zoomScale * (isBoosted ? 1.14 : 1.0)).toFixed(2),
+      headHalfW: +(tier.headHalfW * (isKmt ? 0.88 : 1.0) * zoomScale * (isBoosted ? 1.14 : 1.0)).toFixed(2),
+      dotR: +(tier.dotR * (0.9 + 0.1 * zoomScale) * (isBoosted ? 1.16 : 1.0)).toFixed(2),
+      curveBias: UNIT_CURVE_BIAS[unit.id] ?? (unit.faction === 'red' ? 0.1 : -0.1),
+    };
+  }
+
+  function lerpPt(a, b, t) {
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  }
+
+  function distPt(a, b) {
+    return Math.hypot(b[0] - a[0], b[1] - a[1]);
+  }
+
+  function splitCubicAt(p0, p1, p2, p3, t) {
+    const q0 = lerpPt(p0, p1, t);
+    const q1 = lerpPt(p1, p2, t);
+    const q2 = lerpPt(p2, p3, t);
+    const r0 = lerpPt(q0, q1, t);
+    const r1 = lerpPt(q1, q2, t);
+    const s = lerpPt(r0, r1, t);
+    return { c1: q0, c2: r0, end: s, tangentFrom: r0 };
+  }
+
+  /**
+   * Build a smooth Catmull-Rom / Quadratic curved SVG path with subtle perpendicular bow
+   * plus intermediate directional markers along long segments so arrowheads stay clearly
+   * visible even when zoomed in closely along the middle of a march route.
+   */
+  function buildCurvedArrowGeom(rawPts, curveBias = 0.12, pullBackPx = 0, notchBackPx = 0, midSpacingPx = 190) {
+    if (!rawPts || rawPts.length < 2) return null;
+    const pts = [rawPts[0]];
+    for (let i = 1; i < rawPts.length; i += 1) {
+      if (distPt(pts[pts.length - 1], rawPts[i]) >= 1.5) pts.push(rawPts[i]);
+    }
+    if (pts.length < 2) return null;
+
+    let totalLen = 0;
+    for (let i = 0; i < pts.length - 1; i += 1) totalLen += distPt(pts[i], pts[i + 1]);
+    if (totalLen < 2) return null;
+
+    const segments = [];
+    const n = pts.length;
+    if (n === 2) {
+      const p0 = pts[0];
+      const p3 = pts[1];
+      const dx = p3[0] - p0[0];
+      const dy = p3[1] - p0[1];
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const nx = -dy / len;
+      const ny = dx / len;
+      const sign = curveBias >= 0 ? 1 : -1;
+      const mag = Math.min(len * 0.26, Math.max(10, len * Math.abs(curveBias)));
+      const ctrl = [(p0[0] + p3[0]) / 2 + nx * mag * sign, (p0[1] + p3[1]) / 2 + ny * mag * sign];
+      const c1 = [p0[0] + (2 / 3) * (ctrl[0] - p0[0]), p0[1] + (2 / 3) * (ctrl[1] - p0[1])];
+      const c2 = [p3[0] + (2 / 3) * (ctrl[0] - p3[0]), p3[1] + (2 / 3) * (ctrl[1] - p3[1])];
+      segments.push({ p0, c1, c2, p3, len });
+    } else {
+      const tau = 0.22;
+      for (let i = 0; i < n - 1; i += 1) {
+        const pPrev = pts[Math.max(0, i - 1)];
+        const p0 = pts[i];
+        const p3 = pts[i + 1];
+        const pNext = pts[Math.min(n - 1, i + 2)];
+        const dx = p3[0] - p0[0];
+        const dy = p3[1] - p0[1];
+        const len = Math.max(1, Math.hypot(dx, dy));
+        const nx = -dy / len;
+        const ny = dx / len;
+        const bow = Math.max(-28, Math.min(28, len * curveBias * 0.42));
+        const c1 = [
+          p0[0] + (p3[0] - pPrev[0]) * tau + nx * bow,
+          p0[1] + (p3[1] - pPrev[1]) * tau + ny * bow,
+        ];
+        const c2 = [
+          p3[0] - (pNext[0] - p0[0]) * tau + nx * bow,
+          p3[1] - (pNext[1] - p0[1]) * tau + ny * bow,
+        ];
+        segments.push({ p0, c1, c2, p3, len });
+      }
+    }
+
+    const last = segments[segments.length - 1];
+    const approxLastLen = Math.max(
+      1,
+      (distPt(last.p0, last.c1) + distPt(last.c1, last.c2) + distPt(last.c2, last.p3) + last.len) * 0.5,
+    );
+
+    const tTip = pullBackPx > 0 ? Math.max(0.15, 1 - pullBackPx / approxLastLen) : 1;
+    const tipSplit = tTip < 0.999 ? splitCubicAt(last.p0, last.c1, last.c2, last.p3, tTip) : {
+      end: last.p3,
+      tangentFrom: last.c2,
+    };
+
+    const tShaft = (pullBackPx + notchBackPx) > 0
+      ? Math.max(0.05, 1 - (pullBackPx + notchBackPx) / approxLastLen)
+      : 1;
+    const shaftSplit = tShaft < 0.999 ? splitCubicAt(last.p0, last.c1, last.c2, last.p3, tShaft) : {
+      c1: last.c1,
+      c2: last.c2,
+      end: last.p3,
+    };
+
+    let d = `M${segments[0].p0[0].toFixed(1)} ${segments[0].p0[1].toFixed(1)}`;
+    for (let i = 0; i < segments.length - 1; i += 1) {
+      const s = segments[i];
+      d += ` C${s.c1[0].toFixed(1)} ${s.c1[1].toFixed(1)}, ${s.c2[0].toFixed(1)} ${s.c2[1].toFixed(1)}, ${s.p3[0].toFixed(1)} ${s.p3[1].toFixed(1)}`;
+    }
+    d += ` C${shaftSplit.c1[0].toFixed(1)} ${shaftSplit.c1[1].toFixed(1)}, ${shaftSplit.c2[0].toFixed(1)} ${shaftSplit.c2[1].toFixed(1)}, ${shaftSplit.end[0].toFixed(1)} ${shaftSplit.end[1].toFixed(1)}`;
+
+    let tx = tipSplit.end[0] - tipSplit.tangentFrom[0];
+    let ty = tipSplit.end[1] - tipSplit.tangentFrom[1];
+    let tLen = Math.hypot(tx, ty);
+    if (tLen < 0.5) {
+      tx = last.p3[0] - last.p0[0];
+      ty = last.p3[1] - last.p0[1];
+      tLen = Math.max(1, Math.hypot(tx, ty));
+    }
+
+    // Compute intermediate directional arrowheads along long segments so zoomed-in views always show direction & scale
+    const midHeads = [];
+    if (midSpacingPx > 0) {
+      const tipGuard = Math.max(54, notchBackPx * 2.8);
+      for (let i = 0; i < segments.length; i += 1) {
+        const s = segments[i];
+        const segLen = (distPt(s.p0, s.c1) + distPt(s.c1, s.c2) + distPt(s.c2, s.p3) + s.len) * 0.5;
+        if (segLen < 125) continue;
+        const count = Math.min(5, Math.max(1, Math.floor(segLen / midSpacingPx)));
+        for (let k = 1; k <= count; k += 1) {
+          const t = k / (count + 1);
+          const sp = splitCubicAt(s.p0, s.c1, s.c2, s.p3, t);
+          if (distPt(sp.end, tipSplit.end) < tipGuard) continue;
+          let mx = sp.end[0] - sp.tangentFrom[0];
+          let my = sp.end[1] - sp.tangentFrom[1];
+          let mLen = Math.hypot(mx, my);
+          if (mLen < 0.5) {
+            mx = s.p3[0] - s.p0[0];
+            my = s.p3[1] - s.p0[1];
+            mLen = Math.max(1, Math.hypot(mx, my));
+          }
+          midHeads.push({ tip: sp.end, dir: [mx / mLen, my / mLen] });
+        }
+      }
+    }
+
+    return {
+      d,
+      tip: tipSplit.end,
+      dir: [tx / tLen, ty / tLen],
+      totalLen,
+      midHeads,
+    };
+  }
+
+  /**
+   * Build a sculpted military-map notched spearhead polygon with warm parchment edge casing.
+   */
+  function buildSculptedArrowhead(tip, dir, headLen, headHalfW, fill, opacity = 1) {
+    const [ux, uy] = dir;
+    const bx = -ux;
+    const by = -uy;
+    const nx = -uy;
+    const ny = ux;
+
+    const leftX = tip[0] + bx * headLen + nx * headHalfW;
+    const leftY = tip[1] + by * headLen + ny * headHalfW;
+    const notchX = tip[0] + bx * (headLen * 0.68);
+    const notchY = tip[1] + by * (headLen * 0.68);
+    const rightX = tip[0] + bx * headLen - nx * headHalfW;
+    const rightY = tip[1] + by * headLen - ny * headHalfW;
+
+    const points = [
+      `${tip[0].toFixed(1)},${tip[1].toFixed(1)}`,
+      `${leftX.toFixed(1)},${leftY.toFixed(1)}`,
+      `${notchX.toFixed(1)},${notchY.toFixed(1)}`,
+      `${rightX.toFixed(1)},${rightY.toFixed(1)}`,
+    ].join(' ');
+
+    return svgEl('polygon', {
+      points,
+      fill,
+      stroke: '#fcf9f2',
+      'stroke-width': Math.max(1.5, Math.min(2.6, headLen * 0.072)).toFixed(2),
+      'stroke-linejoin': 'round',
+      opacity,
+      class: 'tactical-arrowhead',
+    });
+  }
+
   function renderManeuvers(gManeuvers, engine, campaigns, currentDate, visible) {
     if (!gManeuvers) return;
     gManeuvers.replaceChildren();
     if (!visible || !campaigns || !campaigns.length) return;
     const frag = document.createDocumentFragment();
+    const zoomScale = Math.max(0.88, Math.min(1.38, 0.88 + (engine.view.zoom - 5.0) * 0.12));
+
     for (const c of campaigns) {
       if (!Array.isArray(c.maneuvers)) continue;
       for (const m of c.maneuvers) {
         if (currentDate < m.from_date || currentDate > m.to_date) continue;
         const pts = (m.path || []).map(([lon, lat]) => engine.lonLatToScreen(lon, lat));
         if (pts.length < 2) continue;
-        let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-        if (pts.length === 3) {
-          d += ` Q${pts[1][0].toFixed(1)} ${pts[1][1].toFixed(1)} ${pts[2][0].toFixed(1)} ${pts[2][1].toFixed(1)}`;
-        } else {
-          for (let i = 1; i < pts.length; i += 1) d += ` L${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}`;
-        }
+
         const isRed = m.faction === 'red';
+        const isAdvance = m.kind === 'advance';
         const isDashed = m.kind === 'feint' || m.kind === 'encircle' || !isRed;
+        const strokeW = (isAdvance ? 6.0 : 4.4) * (0.9 + 0.1 * zoomScale);
+        const headLen = (isAdvance ? 27.0 : 21.0) * zoomScale;
+        const headHalfW = (isAdvance ? 13.0 : 10.2) * zoomScale;
+        const color = isRed ? '#b83227' : '#2e5c8a';
+        const opacity = isRed ? 0.84 : 0.84;
+
+        const geom = buildCurvedArrowGeom(pts, isRed ? 0.14 : -0.14, 0, headLen * 0.62, 240);
+        if (!geom) continue;
+
         frag.appendChild(svgEl('path', {
-          d,
+          d: geom.d,
           class: 'maneuver-line',
-          stroke: isRed ? 'rgba(184, 50, 39, 0.72)' : 'rgba(46, 92, 138, 0.78)',
-          'stroke-width': m.kind === 'advance' ? 4.2 : 3.4,
-          'stroke-dasharray': isDashed ? '8 5' : null,
-          'marker-end': isRed ? 'url(#arrowRed)' : 'url(#arrowKmt)',
+          stroke: 'rgba(252, 249, 242, 0.64)',
+          'stroke-width': (strokeW + 2.8).toFixed(2),
+          'stroke-dasharray': isDashed ? '10 6' : null,
+          opacity: 0.78,
         }));
+        frag.appendChild(svgEl('path', {
+          d: geom.d,
+          class: 'maneuver-line',
+          stroke: color,
+          'stroke-width': strokeW.toFixed(2),
+          'stroke-dasharray': isDashed ? '10 6' : null,
+          opacity,
+        }));
+        if (geom.totalLen >= 18) {
+          frag.appendChild(buildSculptedArrowhead(geom.tip, geom.dir, headLen, headHalfW, color, opacity));
+        }
+
         const anchor = pts[Math.floor(pts.length / 2)];
         const lbl = svgEl('text', {
           x: (anchor[0] + 6).toFixed(1),
@@ -374,53 +761,118 @@
     const livePositions = [];
 
     const hlId = opts.highlightUnitId || null;
+    const zoom = engine.view.zoom;
 
+    // Prepare active items first so wider Front Army ribbons draw underneath slimmer corps arrows
+    const renderItems = [];
     for (const tr of tracks) {
       const unit = unitsById.get(tr.unit_id);
       if (!unit) continue;
       if (unit.faction === 'red') {
         if (!opts.showRed) continue;
-        const armyKey = unit.parent_id || unit.id;
-        if (opts.armies && opts.armies[armyKey] === false) continue;
+        if (opts.visibleUnits && opts.visibleUnits[unit.id] === false) continue;
       }
       if (unit.faction === 'kmt' && !opts.showKmt) continue;
 
-      const sampled = sampleTrack(tr.points, currentDate, opts.trailDays);
+      const sampled = sampleTrack(tr.points, currentDate, opts.trailDays, opts.stageFromDate || null);
       if (!sampled) continue;
 
       livePositions.push({ unit, current: sampled.current });
       const isDimmed = !!(hlId && hlId !== unit.id);
       const isBoosted = !!(hlId && hlId === unit.id);
+      const style = unitArrowStyle(unit, sampled.current, isBoosted, zoom);
+      renderItems.push({ unit, sampled, isDimmed, isBoosted, style });
+    }
+
+    // Draw order: KMT first, then wider Front Army ribbons, then slimmer corps on top, boosted always topmost
+    renderItems.sort((a, b) => {
+      if (a.isBoosted !== b.isBoosted) return a.isBoosted ? 1 : -1;
+      if (a.unit.faction !== b.unit.faction) return a.unit.faction === 'kmt' ? -1 : 1;
+      return b.style.rank - a.style.rank;
+    });
+
+    for (const { unit, sampled, isDimmed, isBoosted, style } of renderItems) {
       const unitOpacity = isDimmed ? 0.2 : 1;
 
       if (opts.trailDays > 0 && sampled.history.length > 1) {
-        const ghostPts = sampled.history.map((p) => engine.lonLatToScreen(p.lon, p.lat));
-        const gd = ghostPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-        trackFrag.appendChild(svgEl('path', {
-          d: gd,
-          class: 'track-path',
-          stroke: unit.color,
-          'stroke-width': isBoosted ? 2.2 : 1.5,
-          opacity: isDimmed ? 0.08 : (isBoosted ? 0.4 : 0.22),
-          'stroke-dasharray': unit.faction === 'kmt' ? '4 4' : null,
-        }));
+        const ghostPts = [];
+        if (sampled.stageAnchor) ghostPts.push(engine.lonLatToScreen(sampled.stageAnchor.lon, sampled.stageAnchor.lat));
+        for (const p of sampled.history) ghostPts.push(engine.lonLatToScreen(p.lon, p.lat));
+        const ghostGeom = buildCurvedArrowGeom(ghostPts, style.curveBias, 0, 0, 0);
+        if (ghostGeom) {
+          trackFrag.appendChild(svgEl('path', {
+            d: ghostGeom.d,
+            class: 'track-path',
+            stroke: unit.color,
+            'stroke-width': Math.max(1.5, style.strokeW * 0.48).toFixed(2),
+            opacity: isDimmed ? 0.08 : (isBoosted ? 0.42 : 0.24),
+            'stroke-dasharray': style.dashArray,
+          }));
+        }
       }
 
-      const activePts = sampled.visibleHistory.map((p) => engine.lonLatToScreen(p.lon, p.lat));
+      const activePts = [];
+      if (sampled.stageAnchor && (!sampled.visibleHistory.length || sampled.visibleHistory[0].date > opts.stageFromDate)) {
+        activePts.push(engine.lonLatToScreen(sampled.stageAnchor.lon, sampled.stageAnchor.lat));
+      }
+      for (const p of sampled.visibleHistory) activePts.push(engine.lonLatToScreen(p.lon, p.lat));
       const curScreen = engine.lonLatToScreen(sampled.current.lon, sampled.current.lat);
       activePts.push(curScreen);
+
       if (activePts.length >= 2) {
-        const d = activePts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-        const baseW = unit.faction === 'red' ? 3.2 : 2.2;
-        trackFrag.appendChild(svgEl('path', {
-          d,
-          class: 'track-path',
-          stroke: unit.color,
-          'stroke-width': isBoosted ? baseW + 1.8 : baseW,
-          opacity: unitOpacity,
-          'stroke-dasharray': unit.faction === 'kmt' ? '6 4' : null,
-          'marker-end': unit.faction === 'red' ? 'url(#arrowRed)' : 'url(#arrowKmt)',
-        }));
+        const pullBack = style.dotR + 2.0;
+        const notchBack = style.headLen * 0.62;
+        const geom = buildCurvedArrowGeom(activePts, style.curveBias, pullBack, notchBack, 185);
+        if (geom) {
+          // Warm parchment outer halo separates crossing/parallel corps cleanly
+          if (!isDimmed) {
+            trackFrag.appendChild(svgEl('path', {
+              d: geom.d,
+              class: 'track-path',
+              stroke: 'rgba(252, 249, 242, 0.72)',
+              'stroke-width': (style.strokeW + 2.8).toFixed(2),
+              opacity: isBoosted ? 0.92 : 0.78,
+              'stroke-dasharray': style.dashArray,
+            }));
+          }
+          // Primary colored curved shaft
+          trackFrag.appendChild(svgEl('path', {
+            d: geom.d,
+            class: 'track-path',
+            stroke: unit.color,
+            'stroke-width': style.strokeW,
+            opacity: unitOpacity,
+            'stroke-dasharray': style.dashArray,
+          }));
+          // Front Army / Central HQ double-ribbon inner highlight ridge for instant category recognition
+          if (style.isFrontArmy && !isDimmed) {
+            trackFrag.appendChild(svgEl('path', {
+              d: geom.d,
+              class: 'track-path',
+              stroke: 'rgba(255, 244, 218, 0.56)',
+              'stroke-width': Math.max(1.3, style.strokeW * 0.26).toFixed(2),
+              opacity: 0.85,
+            }));
+          }
+          // Intermediate directional arrowheads along long segments (stays visible at max zoom!)
+          if (geom.midHeads && geom.midHeads.length) {
+            const midLen = style.headLen * 0.84;
+            const midHalfW = style.headHalfW * 0.84;
+            for (const mh of geom.midHeads) {
+              const [mx, my] = mh.tip;
+              if (mx < -60 || mx > engine.width + 60 || my < -60 || my > engine.height + 60) continue;
+              trackFrag.appendChild(
+                buildSculptedArrowhead(mh.tip, mh.dir, midLen, midHalfW, unit.color, unitOpacity),
+              );
+            }
+          }
+          // Leading sculpted arrowhead at the unit's current spearhead
+          if (geom.totalLen >= 18) {
+            trackFrag.appendChild(
+              buildSculptedArrowhead(geom.tip, geom.dir, style.headLen, style.headHalfW, unit.color, unitOpacity),
+            );
+          }
+        }
       }
 
       for (const pt of sampled.visibleHistory) {
@@ -429,7 +881,7 @@
         glyph.addEventListener('click', () => onSelect({ type: 'point', unit, data: pt }));
         unitFrag.appendChild(glyph);
 
-        if (!isDimmed && (isBoosted || engine.view.zoom >= 6.3 || pt.activity === 'battle' || pt.activity === 'meeting' || pt.activity === 'crossing' || pt.activity === 'join' || pt.activity === 'mountain')) {
+        if (!isDimmed && (isBoosted || zoom >= 6.3 || pt.activity === 'battle' || pt.activity === 'meeting' || pt.activity === 'crossing' || pt.activity === 'join' || pt.activity === 'mountain')) {
           const t = svgEl('text', { x: (px + 8).toFixed(1), y: (py - 6).toFixed(1), class: 'map-label' });
           t.textContent = pt.place.split('（')[0];
           labelFrag.appendChild(t);
@@ -439,14 +891,14 @@
       const halo = svgEl('circle', {
         cx: curScreen[0].toFixed(1),
         cy: curScreen[1].toFixed(1),
-        r: isBoosted ? 12 : 9,
+        r: (style.dotR + (isBoosted ? 5.6 : 4.0)).toFixed(1),
         fill: unit.faction === 'red' ? 'rgba(184, 50, 39, 0.22)' : 'rgba(46, 92, 138, 0.2)',
         opacity: unitOpacity,
       });
       const marker = svgEl('circle', {
         cx: curScreen[0].toFixed(1),
         cy: curScreen[1].toFixed(1),
-        r: isBoosted ? 6.8 : 5.5,
+        r: style.dotR.toFixed(1),
         fill: unit.color,
         opacity: unitOpacity,
         class: 'unit-dot',
@@ -457,7 +909,7 @@
 
       if (!isDimmed) {
         const nameTag = svgEl('text', {
-          x: (curScreen[0] + 10).toFixed(1),
+          x: (curScreen[0] + style.dotR + 5).toFixed(1),
           y: (curScreen[1] + 4).toFixed(1),
           class: 'map-label',
           'font-weight': '600',
@@ -814,36 +1266,38 @@
 
       const screenPts = pts.map((p) => engine.lonLatToScreen(p.lon, p.lat));
       if (screenPts.length >= 2) {
-        const d = screenPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-        frag.appendChild(svgEl('path', {
-          d,
-          class: 'track-path',
-          stroke: ov.color || '#8e44ad',
-          'stroke-width': 2.6,
-          'stroke-dasharray': '9 4 2 4',
-          opacity: currentDate <= ov.to_date ? 0.92 : 0.42,
-        }));
+        const ovGeom = buildCurvedArrowGeom(screenPts, 0.12, 0, 0);
+        if (ovGeom) {
+          frag.appendChild(svgEl('path', {
+            d: ovGeom.d,
+            class: 'track-path',
+            stroke: ov.color || '#8e44ad',
+            'stroke-width': 2.8,
+            'stroke-dasharray': '9 4 2 4',
+            opacity: currentDate <= ov.to_date ? 0.92 : 0.42,
+          }));
+        }
       }
 
       for (const m of ov.maneuvers || []) {
         if (currentDate < m.from_date || currentDate > m.to_date) continue;
         const mpts = (m.path || []).map(([lon, lat]) => engine.lonLatToScreen(lon, lat));
         if (mpts.length < 2) continue;
-        let md = `M${mpts[0][0].toFixed(1)} ${mpts[0][1].toFixed(1)}`;
-        if (mpts.length === 3) {
-          md += ` Q${mpts[1][0].toFixed(1)} ${mpts[1][1].toFixed(1)} ${mpts[2][0].toFixed(1)} ${mpts[2][1].toFixed(1)}`;
-        } else {
-          for (let i = 1; i < mpts.length; i += 1) md += ` L${mpts[i][0].toFixed(1)} ${mpts[i][1].toFixed(1)}`;
-        }
         const isRed = m.faction === 'red';
+        const mColor = isRed ? (ov.color || '#8e44ad') : '#2e5c8a';
+        const mGeom = buildCurvedArrowGeom(mpts, isRed ? 0.14 : -0.14, 0, 8.5);
+        if (!mGeom) continue;
         frag.appendChild(svgEl('path', {
-          d: md,
+          d: mGeom.d,
           class: 'maneuver-line',
-          stroke: isRed ? (ov.color || '#8e44ad') : 'rgba(46, 92, 138, 0.8)',
-          'stroke-width': 3.0,
+          stroke: mColor,
+          'stroke-width': 3.2,
           'stroke-dasharray': '6 4',
-          'marker-end': isRed ? 'url(#arrowRed)' : 'url(#arrowKmt)',
+          opacity: 0.88,
         }));
+        if (mGeom.totalLen >= 16) {
+          frag.appendChild(buildSculptedArrowhead(mGeom.tip, mGeom.dir, 13.0, 6.2, mColor, 0.9));
+        }
         const mid = mpts[Math.floor(mpts.length / 2)];
         const mlbl = svgEl('text', {
           x: (mid[0] + 6).toFixed(1),
@@ -884,6 +1338,57 @@
     gOverlays.appendChild(frag);
   }
 
+  function renderFigureOverlay(gFigure, engine, figure, activeIndex, onSelectMilestone) {
+    if (!gFigure) return;
+    gFigure.replaceChildren();
+    if (!figure || !Array.isArray(figure.milestones) || !figure.milestones.length) return;
+
+    const frag = document.createDocumentFragment();
+    const pts = figure.milestones;
+    const screenPts = pts.map((m) => engine.lonLatToScreen(m.lon, m.lat));
+    if (screenPts.length >= 2) {
+      const d = screenPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+      frag.appendChild(svgEl('path', {
+        d,
+        class: 'figure-path',
+      }));
+    }
+    if (activeIndex > 0 && activeIndex < pts.length) {
+      const [x1, y1] = screenPts[activeIndex - 1];
+      const [x2, y2] = screenPts[activeIndex];
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const cx = mx - (y2 - y1) * 0.14;
+      const cy = my + (x2 - x1) * 0.14;
+      frag.appendChild(svgEl('path', {
+        d: `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+        class: 'figure-leg-arc',
+        'marker-end': 'url(#arrowGold)',
+      }));
+    }
+    pts.forEach((m, idx) => {
+      const [x, y] = screenPts[idx];
+      if (x < -20 || x > engine.width + 20 || y < -20 || y > engine.height + 20) return;
+      const isCur = idx === activeIndex;
+      const c = svgEl('circle', {
+        cx: x.toFixed(1),
+        cy: y.toFixed(1),
+        r: isCur ? 11 : 8.5,
+        fill: isCur ? '#9a6412' : '#b8832c',
+        class: 'tour-badge-circle',
+      });
+      c.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (onSelectMilestone) onSelectMilestone(idx);
+      });
+      const t = svgEl('text', { x: x.toFixed(1), y: y.toFixed(1), class: 'tour-badge-num' });
+      t.textContent = String(idx + 1);
+      frag.appendChild(c);
+      frag.appendChild(t);
+    });
+    gFigure.appendChild(frag);
+  }
+
   LM.Tactical = {
     daysDiff,
     renderGrid,
@@ -894,6 +1399,7 @@
     renderDeepOverlays,
     renderTracksAndUnits,
     renderTourOverlay,
+    renderFigureOverlay,
     renderElevationProfile,
     renderStrengthProfile,
     updateScaleBar,
