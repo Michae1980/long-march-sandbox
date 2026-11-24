@@ -223,6 +223,34 @@ function main() {
     check('data/references.json valid (external links only)', refOk, `${vids.length} episode links`);
   }
 
+  // 9. Optional deep-campaign overlays (data/overlays/*.json)
+  const overlaysDir = path.join(ROOT, 'data', 'overlays');
+  if (fs.existsSync(overlaysDir)) {
+    const ovFiles = fs.readdirSync(overlaysDir).filter((f) => f.endsWith('.json')).sort();
+    let ovPoints = 0;
+    let ovErrors = 0;
+    for (const f of ovFiles) {
+      const ov = readJson(path.join('data', 'overlays', f));
+      if (!ov.id || !ov.name || !ov.source || !Array.isArray(ov.points) || !ov.points.length) {
+        ovErrors += 1;
+        continue;
+      }
+      for (const p of ov.points) {
+        ovPoints += 1;
+        const ok = isValidDate(p.date)
+          && typeof p.place === 'string' && p.place.trim().length > 0
+          && Number.isFinite(p.lon) && p.lon >= 95 && p.lon <= 122
+          && Number.isFinite(p.lat) && p.lat >= 22 && p.lat <= 40
+          && ACTIVITIES.has(p.activity)
+          && typeof p.summary === 'string' && p.summary.trim().length > 0
+          && typeof p.source === 'string' && p.source.trim().length > 0
+          && CONFIDENCE.has(p.confidence);
+        if (!ok) ovErrors += 1;
+      }
+    }
+    check('data/overlays/*.json valid (optional deep layers)', ovFiles.length > 0 && ovErrors === 0, `${ovFiles.length} overlays, ${ovPoints} points`);
+  }
+
   console.log(`\nRESULT: ${failures === 0 ? 'PASS' : 'FAIL'} (failures=${failures}, warnings=${warnings})`);
   process.exit(failures === 0 ? 0 : 1);
 }

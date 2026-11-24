@@ -802,6 +802,88 @@
     svgNode.appendChild(frag);
   }
 
+  function renderDeepOverlays(gOverlays, engine, overlays, currentDate, visible, onSelect) {
+    if (!gOverlays) return;
+    gOverlays.replaceChildren();
+    if (!visible || !overlays || !overlays.length) return;
+
+    const frag = document.createDocumentFragment();
+    for (const ov of overlays) {
+      const pts = (ov.points || []).filter((p) => p.date <= currentDate);
+      if (!pts.length) continue;
+
+      const screenPts = pts.map((p) => engine.lonLatToScreen(p.lon, p.lat));
+      if (screenPts.length >= 2) {
+        const d = screenPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+        frag.appendChild(svgEl('path', {
+          d,
+          class: 'track-path',
+          stroke: ov.color || '#8e44ad',
+          'stroke-width': 2.6,
+          'stroke-dasharray': '9 4 2 4',
+          opacity: currentDate <= ov.to_date ? 0.92 : 0.42,
+        }));
+      }
+
+      for (const m of ov.maneuvers || []) {
+        if (currentDate < m.from_date || currentDate > m.to_date) continue;
+        const mpts = (m.path || []).map(([lon, lat]) => engine.lonLatToScreen(lon, lat));
+        if (mpts.length < 2) continue;
+        let md = `M${mpts[0][0].toFixed(1)} ${mpts[0][1].toFixed(1)}`;
+        if (mpts.length === 3) {
+          md += ` Q${mpts[1][0].toFixed(1)} ${mpts[1][1].toFixed(1)} ${mpts[2][0].toFixed(1)} ${mpts[2][1].toFixed(1)}`;
+        } else {
+          for (let i = 1; i < mpts.length; i += 1) md += ` L${mpts[i][0].toFixed(1)} ${mpts[i][1].toFixed(1)}`;
+        }
+        const isRed = m.faction === 'red';
+        frag.appendChild(svgEl('path', {
+          d: md,
+          class: 'maneuver-line',
+          stroke: isRed ? (ov.color || '#8e44ad') : 'rgba(46, 92, 138, 0.8)',
+          'stroke-width': 3.0,
+          'stroke-dasharray': '6 4',
+          'marker-end': isRed ? 'url(#arrowRed)' : 'url(#arrowKmt)',
+        }));
+        const mid = mpts[Math.floor(mpts.length / 2)];
+        const mlbl = svgEl('text', {
+          x: (mid[0] + 6).toFixed(1),
+          y: (mid[1] - 6).toFixed(1),
+          class: 'maneuver-label',
+          fill: isRed ? '#6c2f5c' : '#234a70',
+        });
+        mlbl.textContent = m.label;
+        frag.appendChild(mlbl);
+      }
+
+      const pseudoUnit = {
+        id: ov.id,
+        name: ov.name,
+        short_name: ov.short_name,
+        faction: ov.faction || 'red',
+        color: ov.color || '#8e44ad',
+      };
+      const isActive = currentDate <= ov.to_date;
+      for (const pt of pts) {
+        const [px, py] = engine.lonLatToScreen(pt.lon, pt.lat);
+        const g = buildWaypointGlyph(px, py, pt.activity, pseudoUnit, false, isActive ? 0.95 : 0.45);
+        if (onSelect) g.addEventListener('click', () => onSelect({ type: 'point', unit: pseudoUnit, data: pt }));
+        frag.appendChild(g);
+
+        if (isActive || engine.view.zoom >= 6.8) {
+          const lbl = svgEl('text', {
+            x: (px + 8).toFixed(1),
+            y: (py - 6).toFixed(1),
+            class: 'map-label',
+            fill: '#5b2c51',
+          });
+          lbl.textContent = pt.place.split('（')[0];
+          frag.appendChild(lbl);
+        }
+      }
+    }
+    gOverlays.appendChild(frag);
+  }
+
   LM.Tactical = {
     daysDiff,
     renderGrid,
@@ -809,6 +891,7 @@
     renderHydroLabels,
     renderBarriers,
     renderManeuvers,
+    renderDeepOverlays,
     renderTracksAndUnits,
     renderTourOverlay,
     renderElevationProfile,

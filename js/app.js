@@ -56,6 +56,7 @@
     showBarriers: true,
     showManeuvers: true,
     showGrid: true,
+    showDeepOverlay: false,  // optional deep-campaign overlays (default OFF)
     showVideoRef: false,     // optional external YouTube reference layer (default OFF)
     armies: { 'red-1': true, 'red-2': true, 'red-4': true, 'red-25': true },
     highlightUnitId: null,
@@ -70,6 +71,8 @@
     barriers: [],
     rivers: [],
     campaigns: [],
+    overlays: null,
+    overlaysLoading: false,
     videoRefMeta: null,
     videoRefs: [],
     majorEvents: [],
@@ -183,6 +186,25 @@
       `<a class="vref-link" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">▶ 参考视频：${esc(v.title)} ↗</a>`,
     ).join('');
     return `<div class="trace-vref">${links}</div>`;
+  }
+
+  function ensureOverlaysLoaded() {
+    if (S.overlays || S.overlaysLoading) return;
+    S.overlaysLoading = true;
+    const files = [
+      'data/overlays/red-7-vanguard.json',
+      'data/overlays/baozuo-campaign.json',
+    ];
+    Promise.all(files.map((f) => fetch(f).then((r) => (r.ok ? r.json() : null)).catch(() => null)))
+      .then((docs) => {
+        S.overlays = docs.filter(Boolean);
+        S.overlaysLoading = false;
+        scheduleRender();
+      })
+      .catch(() => {
+        S.overlays = [];
+        S.overlaysLoading = false;
+      });
   }
 
   function scheduleRender() {
@@ -573,6 +595,8 @@
       el.gBarriers, engine, S.barriers, currentDate, S.showBarriers, openTraceCard,
     );
     window.LM.Tactical.renderManeuvers(el.gManeuvers, engine, S.campaigns, currentDate, S.showManeuvers);
+    if (S.showDeepOverlay) ensureOverlaysLoaded();
+    window.LM.Tactical.renderDeepOverlays(el.gOverlays, engine, S.overlays, currentDate, S.showDeepOverlay, openTraceCard);
     const livePositions = window.LM.Tactical.renderTracksAndUnits(
       { gTracks: el.gTracks, gUnits: el.gUnits, gLabels: el.gLabels },
       engine, S.unitsById, S.tracks, currentDate,
@@ -1076,6 +1100,7 @@
         else if (k === 'barriers') S.showBarriers = cb.checked;
         else if (k === 'maneuvers') S.showManeuvers = cb.checked;
         else if (k === 'grid') S.showGrid = cb.checked;
+        else if (k === 'deepOverlay') { S.showDeepOverlay = cb.checked; if (cb.checked) ensureOverlaysLoaded(); }
         else if (k === 'videoRef') S.showVideoRef = cb.checked;
         scheduleRender();
       });
@@ -1204,6 +1229,7 @@
     el.gHydro = $('gHydro');
     el.gBarriers = $('gBarriers');
     el.gManeuvers = $('gManeuvers');
+    el.gOverlays = $('gOverlays');
     el.gTracks = $('gTracks');
     el.gUnits = $('gUnits');
     el.gTour = $('gTour');
