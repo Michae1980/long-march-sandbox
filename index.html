@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>红军长征路线沙盘 · Long March Sandbox</title>
-  <meta name="description" content="1934—1935 中央红军长征高精度地形水系、现代行政区划与敌我态势、动态封锁线推演沙盘（MIT 开源）">
+  <meta name="description" content="1934—1936 四路红军长征高精度地形水系、现代行政区划与敌我态势、动态封锁线推演沙盘（MIT 开源）">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,14 +13,60 @@
       <h1>红军长征路线沙盘</h1>
       <p>1934.10 — 1936.10 · 四路红军长征逐日机动与三大主力会师推演（MIT）</p>
     </div>
-    <div id="campaignWidget" class="campaign-widget">
-      <button type="button" id="campaignToggle" class="campaign-pill" aria-haspopup="listbox" aria-expanded="false" aria-label="当前战略阶段（点击切换）">
-        <span class="campaign-kicker">当前阶段</span>
-        <span id="campaignCurrentName" class="campaign-name">突围与前三道封锁线</span>
-        <span id="campaignCurrentDates" class="campaign-dates">1934-10-10 — 1934-11-24</span>
-        <span class="campaign-caret" aria-hidden="true">▾</span>
-      </button>
-      <div id="campaignMenu" class="campaign-menu hidden" role="listbox" aria-label="选择战略阶段"></div>
+    <div class="top-controls">
+      <div id="layersWidget" class="layers-widget">
+        <button type="button" id="layersToggle" class="top-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="layersPopover">
+          <span>图层与筛选</span>
+          <span class="pill-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="layersPopover" class="layers-popover hidden" role="dialog" aria-label="图层、方面军与拖尾控制">
+          <div class="lp-section">
+            <div class="ctl-title">战局态势图层</div>
+            <div class="lp-grid">
+              <label class="ctl-row"><input type="checkbox" data-layer="red" checked><span>红军轨迹驻地</span></label>
+              <label class="ctl-row"><input type="checkbox" data-layer="kmt" checked><span>国军追堵态势</span></label>
+              <label class="ctl-row"><input type="checkbox" data-layer="barriers" checked><span>动态封锁线</span></label>
+              <label class="ctl-row"><input type="checkbox" data-layer="maneuvers" checked><span>战术态势箭头</span></label>
+            </div>
+          </div>
+          <div class="lp-section">
+            <div class="ctl-title">底图与现代行政参照</div>
+            <div class="lp-grid">
+              <label class="ctl-row"><input type="checkbox" data-layer="terrain" checked><span>地形水系融合</span></label>
+              <label class="ctl-row"><input type="checkbox" data-layer="admin" checked><span>省 · 县级市界</span></label>
+              <label class="ctl-row"><input type="checkbox" data-layer="grid" checked><span>经纬网标尺</span></label>
+            </div>
+          </div>
+          <div class="lp-section">
+            <div class="ctl-title">红军方面军筛选</div>
+            <div class="lp-grid">
+              <label class="ctl-row"><input type="checkbox" data-army="red-1" checked><span>红一方面军</span></label>
+              <label class="ctl-row"><input type="checkbox" data-army="red-2" checked><span>红二方面军</span></label>
+              <label class="ctl-row"><input type="checkbox" data-army="red-4" checked><span>红四方面军</span></label>
+              <label class="ctl-row"><input type="checkbox" data-army="red-25" checked><span>红二十五军</span></label>
+            </div>
+          </div>
+          <div class="lp-section">
+            <div class="ctl-title">轨迹拖尾窗口</div>
+            <div id="trailGroup" class="trail-group" role="group" aria-label="轨迹拖尾天数">
+              <button type="button" data-trail="7">7天</button>
+              <button type="button" data-trail="15" class="active">15天</button>
+              <button type="button" data-trail="30">30天</button>
+              <button type="button" data-trail="0">全程</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="campaignWidget" class="campaign-widget">
+        <button type="button" id="campaignToggle" class="campaign-pill" aria-haspopup="listbox" aria-expanded="false" aria-label="当前战略阶段（点击切换）">
+          <span class="campaign-kicker">当前阶段</span>
+          <span id="campaignCurrentName" class="campaign-name">突围与前三道封锁线</span>
+          <span id="campaignCurrentDates" class="campaign-dates">1934-10-10 — 1934-11-15</span>
+          <span class="campaign-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="campaignMenu" class="campaign-menu hidden" role="listbox" aria-label="选择战略阶段"></div>
+      </div>
     </div>
   </header>
 
@@ -47,39 +93,41 @@
         <g id="gEditor"></g>
       </svg>
 
-      <section class="control-box" aria-label="图层与拖尾控制">
-        <div class="ctl-title">沙盘图层</div>
-        <label class="ctl-row"><input type="checkbox" data-layer="terrain" checked><span>地形地貌（山丘 · 水系）</span></label>
-        <label class="ctl-row"><input type="checkbox" data-layer="admin" checked><span>现代行政区划（省 · 县级市）</span></label>
-        <label class="ctl-row"><input type="checkbox" data-layer="red" checked><span>红军轨迹与驻地</span></label>
-        <label class="ctl-row"><input type="checkbox" data-layer="kmt" checked><span>国军追堵态势</span></label>
-        <label class="ctl-row"><input type="checkbox" data-layer="barriers" checked><span>动态封锁线</span></label>
-        <label class="ctl-row"><input type="checkbox" data-layer="maneuvers" checked><span>战术态势箭头</span></label>
-        <label class="ctl-row"><input type="checkbox" data-layer="grid" checked><span>经纬网标尺</span></label>
-        <div class="ctl-sep"></div>
-        <div class="ctl-title">红军方面军筛选</div>
-        <div class="army-grid">
-          <label class="ctl-row"><input type="checkbox" data-army="red-1" checked><span>红一方面军</span></label>
-          <label class="ctl-row"><input type="checkbox" data-army="red-2" checked><span>红二方面军</span></label>
-          <label class="ctl-row"><input type="checkbox" data-army="red-4" checked><span>红四方面军</span></label>
-          <label class="ctl-row"><input type="checkbox" data-army="red-25" checked><span>红二十五军</span></label>
+      <!-- Top-left universal search box -->
+      <div id="mapSearchBox" class="map-search-box" role="search" aria-label="快速检索部队、战役、渡口、会议或地名">
+        <div class="search-input-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="mapSearchInput" type="search" autocomplete="off" placeholder="搜部队 / 战役 / 渡口 / 会议（按 / 聚焦）" aria-label="检索长征部队、战役、渡口或会议">
         </div>
-        <div class="ctl-sep"></div>
-        <div class="ctl-title">轨迹拖尾窗口</div>
-        <div id="trailGroup" class="trail-group" role="group" aria-label="轨迹拖尾天数">
-          <button type="button" data-trail="7">7天</button>
-          <button type="button" data-trail="15" class="active">15天</button>
-          <button type="button" data-trail="30">30天</button>
-          <button type="button" data-trail="0">全程</button>
-        </div>
-      </section>
-
-      <div id="scaleBar" class="scale-bar" aria-live="polite">
-        <span id="scaleLabel">100 km</span>
-        <div id="scaleLine"></div>
+        <ul id="mapSearchResults" class="search-results hidden" role="listbox"></ul>
       </div>
 
-      <div id="tileStatus" class="tile-status">滚轮缩放 · 拖拽平移 · 放大自动显示县/县级市界 · ← → 逐日 · 空格播放</div>
+      <!-- Bottom-left stage summary & interactive hover-highlight legend -->
+      <section id="mapLegend" class="map-legend" aria-label="当前阶段摘要与敌我图例">
+        <div class="legend-head">
+          <span id="legendStageKicker" class="legend-kicker">阶段 1/8</span>
+          <span id="legendStageDates" class="legend-dates">1934-10-10 — 1934-11-15</span>
+        </div>
+        <p id="legendSummary" class="legend-summary"></p>
+        <div id="legendUnits" class="legend-units"></div>
+      </section>
+
+      <!-- Bottom-right reset view + scale bar dock -->
+      <div id="mapBrDock" class="map-br-dock">
+        <button type="button" id="resetViewBtn" class="br-reset-btn" title="恢复中国全景视野">中国全景</button>
+        <div id="scaleBar" class="scale-bar" aria-live="polite">
+          <span id="scaleLabel">100 km</span>
+          <div id="scaleLine"></div>
+        </div>
+      </div>
+
+      <!-- Right-edge sidebar collapse handle -->
+      <button type="button" id="toggleSideBtn" class="toggle-side-btn" title="收起或展开右侧态势栏（全屏看图）" aria-expanded="true">
+        <span class="ts-arrow" aria-hidden="true">›</span>
+        <span class="ts-label">全图</span>
+      </button>
+
+      <div id="tileStatus" class="tile-status">滚轮缩放 · 拖拽平移 · / 检索 · ← → 逐日 · 空格播放</div>
     </div>
 
     <aside id="sidePanel" aria-label="当日态势与详情面板">
@@ -104,18 +152,36 @@
     </aside>
   </main>
 
-  <footer id="timeline">
+  <footer id="timeline" aria-label="长征历史时间轴">
     <div class="tl-left">
       <button type="button" id="playBtn" aria-label="播放">▶</button>
       <button type="button" id="speedBtn" class="chip" aria-label="播放速度">3天/秒</button>
-      <strong id="dateLabel">1934-10-10</strong>
     </div>
-    <div class="tl-track">
-      <input type="range" id="dateSlider" min="0" max="374" step="1" value="0" aria-label="长征日期滑块">
+
+    <div id="timelineRailWrap" class="tl-rail-wrap">
+      <div id="railBubble" class="rail-bubble" aria-live="polite">1934-10-10 · 突围与前三道封锁线</div>
+      <div id="timelineRail" class="tl-rail" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="743" aria-valuenow="0" aria-label="长征分阶段时间轴">
+        <div id="stageBands" class="stage-bands"></div>
+        <div id="eventDots" class="event-dots"></div>
+        <div id="railHandle" class="rail-handle"></div>
+      </div>
+      <div class="rail-ticks">
+        <span>1934.10 瑞金</span>
+        <span>1935.01 遵义</span>
+        <span>1935.05 金沙江/大渡河</span>
+        <span>1935.10 吴起镇</span>
+        <span>1936.07 甘孜</span>
+        <span>1936.10 会宁/将台堡</span>
+      </div>
     </div>
+
     <div class="tl-right">
+      <div class="event-stepper" role="group" aria-label="逐重大事件跳转">
+        <button type="button" id="prevEventBtn" class="step-btn" title="上一重大事件">‹</button>
+        <strong id="dateLabel">1934-10-10</strong>
+        <button type="button" id="nextEventBtn" class="step-btn" title="下一重大事件">›</button>
+      </div>
       <button type="button" id="editModeBtn" class="chip">标绘修订</button>
-      <button type="button" id="resetViewBtn" class="chip">中国全景</button>
     </div>
   </footer>
 

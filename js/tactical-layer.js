@@ -373,6 +373,8 @@
     const labelFrag = document.createDocumentFragment();
     const livePositions = [];
 
+    const hlId = opts.highlightUnitId || null;
+
     for (const tr of tracks) {
       const unit = unitsById.get(tr.unit_id);
       if (!unit) continue;
@@ -387,6 +389,9 @@
       if (!sampled) continue;
 
       livePositions.push({ unit, current: sampled.current });
+      const isDimmed = !!(hlId && hlId !== unit.id);
+      const isBoosted = !!(hlId && hlId === unit.id);
+      const unitOpacity = isDimmed ? 0.2 : 1;
 
       if (opts.trailDays > 0 && sampled.history.length > 1) {
         const ghostPts = sampled.history.map((p) => engine.lonLatToScreen(p.lon, p.lat));
@@ -395,8 +400,8 @@
           d: gd,
           class: 'track-path',
           stroke: unit.color,
-          'stroke-width': 1.5,
-          opacity: 0.22,
+          'stroke-width': isBoosted ? 2.2 : 1.5,
+          opacity: isDimmed ? 0.08 : (isBoosted ? 0.4 : 0.22),
           'stroke-dasharray': unit.faction === 'kmt' ? '4 4' : null,
         }));
       }
@@ -406,11 +411,13 @@
       activePts.push(curScreen);
       if (activePts.length >= 2) {
         const d = activePts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+        const baseW = unit.faction === 'red' ? 3.2 : 2.2;
         trackFrag.appendChild(svgEl('path', {
           d,
           class: 'track-path',
           stroke: unit.color,
-          'stroke-width': unit.faction === 'red' ? 3.2 : 2.2,
+          'stroke-width': isBoosted ? baseW + 1.8 : baseW,
+          opacity: unitOpacity,
           'stroke-dasharray': unit.faction === 'kmt' ? '6 4' : null,
           'marker-end': unit.faction === 'red' ? 'url(#arrowRed)' : 'url(#arrowKmt)',
         }));
@@ -421,14 +428,15 @@
         const dot = svgEl('circle', {
           cx: px.toFixed(1),
           cy: py.toFixed(1),
-          r: unit.faction === 'red' ? 4.2 : 3.5,
+          r: unit.faction === 'red' ? (isBoosted ? 5.2 : 4.2) : (isBoosted ? 4.4 : 3.5),
           fill: unit.color,
+          opacity: unitOpacity,
           class: 'track-node',
         });
         dot.addEventListener('click', () => onSelect({ type: 'point', unit, data: pt }));
         unitFrag.appendChild(dot);
 
-        if (engine.view.zoom >= 6.3 || pt.activity === 'battle' || pt.activity === 'meeting' || pt.activity === 'crossing') {
+        if (!isDimmed && (isBoosted || engine.view.zoom >= 6.3 || pt.activity === 'battle' || pt.activity === 'meeting' || pt.activity === 'crossing')) {
           const t = svgEl('text', { x: (px + 7).toFixed(1), y: (py - 5).toFixed(1), class: 'map-label' });
           t.textContent = pt.place.split('（')[0];
           labelFrag.appendChild(t);
@@ -438,28 +446,32 @@
       const halo = svgEl('circle', {
         cx: curScreen[0].toFixed(1),
         cy: curScreen[1].toFixed(1),
-        r: 9,
+        r: isBoosted ? 12 : 9,
         fill: unit.faction === 'red' ? 'rgba(184, 50, 39, 0.22)' : 'rgba(46, 92, 138, 0.2)',
+        opacity: unitOpacity,
       });
       const marker = svgEl('circle', {
         cx: curScreen[0].toFixed(1),
         cy: curScreen[1].toFixed(1),
-        r: 5.5,
+        r: isBoosted ? 6.8 : 5.5,
         fill: unit.color,
+        opacity: unitOpacity,
         class: 'unit-dot',
       });
       marker.addEventListener('click', () => onSelect({ type: 'point', unit, data: sampled.current }));
       unitFrag.appendChild(halo);
       unitFrag.appendChild(marker);
 
-      const nameTag = svgEl('text', {
-        x: (curScreen[0] + 10).toFixed(1),
-        y: (curScreen[1] + 4).toFixed(1),
-        class: 'map-label',
-        'font-weight': '600',
-      });
-      nameTag.textContent = unit.short_name || unit.name;
-      labelFrag.appendChild(nameTag);
+      if (!isDimmed) {
+        const nameTag = svgEl('text', {
+          x: (curScreen[0] + 10).toFixed(1),
+          y: (curScreen[1] + 4).toFixed(1),
+          class: 'map-label',
+          'font-weight': '600',
+        });
+        nameTag.textContent = unit.short_name || unit.name;
+        labelFrag.appendChild(nameTag);
+      }
     }
 
     gTracks.appendChild(trackFrag);

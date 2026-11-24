@@ -8,6 +8,17 @@
   const TOTAL_DAYS = Math.round((new Date(`${END_DATE}T00:00:00Z`).getTime() - START_MS) / 86400000);
   // Broad China Central/East/West context covering all four Red Army Long March routes
   const DEFAULT_BBOX = [96.0, 20.5, 121.5, 40.5];
+  const BAND_COLORS = [
+    'rgba(184, 50, 39, 0.16)',
+    'rgba(194, 109, 31, 0.20)',
+    'rgba(155, 89, 56, 0.17)',
+    'rgba(184, 50, 39, 0.22)',
+    'rgba(74, 116, 156, 0.18)',
+    'rgba(104, 134, 108, 0.20)',
+    'rgba(139, 30, 63, 0.16)',
+    'rgba(184, 50, 39, 0.24)',
+  ];
+  const MAJOR_ACTIVITIES = new Set(['battle', 'meeting', 'crossing', 'join', 'mountain']);
 
   const S = {
     dayOffset: 0,
@@ -20,6 +31,8 @@
     showManeuvers: true,
     showGrid: true,
     armies: { 'red-1': true, 'red-2': true, 'red-4': true, 'red-25': true },
+    highlightUnitId: null,
+    sideCollapsed: false,
     playing: false,
     speedDaysPerSec: 3,
     unitsById: new Map(),
@@ -27,6 +40,8 @@
     barriers: [],
     rivers: [],
     campaigns: [],
+    majorEvents: [],   // sorted [{ date, offset, label, lon, lat }]
+    searchIndex: [],
     admin: { provinces: [], counties: null, countiesLoading: false },
     activeCampaignId: null,
     editMode: false,
@@ -54,10 +69,6 @@
     return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
 
-  /**
-   * Expand any campaign bbox so each stage retains broad Central China regional context
-   * instead of cropping tightly into an isolated corner.
-   */
   function expandBboxForContext(bbox) {
     if (!Array.isArray(bbox) || bbox.length !== 4) return DEFAULT_BBOX;
     const cx = (bbox[0] + bbox[2]) / 2;
@@ -104,10 +115,26 @@
     if (!el.campaignMenu || !el.campaignToggle) return;
     el.campaignMenu.classList.toggle('hidden', !open);
     el.campaignToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) setLayersPopoverOpen(false);
+  }
+
+  function setLayersPopoverOpen(open) {
+    if (!el.layersPopover || !el.layersToggle) return;
+    el.layersPopover.classList.toggle('hidden', !open);
+    el.layersToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) setCampaignMenuOpen(false);
+  }
+
+  function focusLonLat(lon, lat, zoom = 7.6) {
+    engine.view.lon = lon;
+    engine.view.lat = lat;
+    engine.view.zoom = Math.max(engine.minZoom, Math.min(engine.maxZoom, zoom));
+    scheduleRender();
   }
 
   function renderDetail(item) {
     if (!item) return;
+    if (S.sideCollapsed) setSideCollapsed(false);
     if (item.type === 'river') {
       const r = item.data;
       el.detailBody.innerHTML = `
@@ -140,13 +167,65 @@
       <div class="detail-src">海拔：${esc(elev)} · 兵力估计：${esc(strength)} · 可信度：${esc(p.confidence)}<br>来源：${esc(p.source)}</div>`;
   }
 
+  function renderLegend(camp, livePositions) {
+    if (!el.legendUnits) return;
+    const campIdx = camp ? S.campaigns.findIndex((c) => c.id === camp.id) + 1 : 0;
+    el.legendStageKicker.textContent = camp ? `阶段 ${campIdx}/${S.campaigns.length} · ${camp.name}` : '长征机动阶段';
+    el.legendStageDates.textContent = camp ? `${camp.from_date} — ${camp.to_date}` : '';
+    el.legendSummary.textContent = camp ? camp.summary : '拖动底部阶段时间轴查看四路红军与国军追堵态势。';
+
+    el.legendUnits.replaceChildren();
+    const frag = document.createDocumentFragment();
+    for (const lp of livePositions) {
+      const u = lp.unit;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = `legend-chip${S.highlightUnitId === u.id ? ' is-hl' : ''}`;
+      chip.title = `悬停高亮 · 点击聚焦 ${u.name}`;
+      const swatch = document.createElement('span');
+      swatch.className = `legend-swatch${u.faction === 'kmt' ? ' is-dashed' : ''}`;
+      swatch.style.backgroundColor = u.color;
+      swatch.style.color = u.color;
+      chip.appendChild(swatch);
+      chip.appendChild(document.createTextNode(u.short_name || u.name));
+
+      chip.addEventListener('mouseenter', () => {
+        S.highlightUnitId = u.id;
+        scheduleRender();
+      });
+      chip.addEventListener('mouseleave', () => {
+        if (S.highlightUnitId === u.id) {
+          S.highlightUnitId = null;
+          scheduleRender();
+        }
+      });
+      chip.addEventListener('click', () => {
+        focusLonLat(lp.current.lon, lp.current.lat, Math.max(engine.view.zoom, 7.2));
+        renderDetail({ type: 'point', unit: u, data: lp.current });
+      });
+      frag.appendChild(chip);
+    }
+    el.legendUnits.appendChild(frag);
+  }
+
+  function updateTimelineUI(currentDate, camp) {
+    const pct = Math.max(0, Math.min(100, (S.dayOffset / Math.max(1, TOTAL_DAYS)) * 100));
+    if (el.railHandle) el.railHandle.style.left = `${pct}%`;
+    if (el.timelineRail) el.timelineRail.setAttribute('aria-valuenow', String(S.dayOffset));
+    if (el.railBubble) {
+      el.railBubble.textContent = camp ? `${currentDate} · ${camp.name}` : currentDate;
+      // Keep bubble inside rail horizontal bounds
+      const clampedPct = Math.max(11, Math.min(89, pct));
+      el.railBubble.style.left = `${clampedPct}%`;
+    }
+  }
+
   function renderSituation(currentDate, livePositions, activeBarriers) {
     el.sitDate.textContent = currentDate;
     el.dateLabel.textContent = currentDate;
     const camp = findCampaign(currentDate);
     el.sitCampaign.textContent = camp ? camp.name : '长征机动阶段';
 
-    // Update single dynamic campaign display box in header
     if (el.campaignCurrentName) {
       el.campaignCurrentName.textContent = camp ? camp.name : '长征机动阶段';
     }
@@ -158,6 +237,9 @@
         btn.classList.toggle('active', !!(camp && btn.dataset.id === camp.id));
       }
     }
+
+    updateTimelineUI(currentDate, camp);
+    renderLegend(camp, livePositions);
 
     const redMain = livePositions.find((x) => x.unit.id === 'red-1-hq') || livePositions.find((x) => x.unit.faction === 'red');
     const kmtUnits = livePositions.filter((x) => x.unit.faction === 'kmt');
@@ -212,7 +294,13 @@
     const livePositions = window.LM.Tactical.renderTracksAndUnits(
       { gTracks: el.gTracks, gUnits: el.gUnits, gLabels: el.gLabels },
       engine, S.unitsById, S.tracks, currentDate,
-      { showRed: S.showRed, showKmt: S.showKmt, trailDays: S.trailDays, armies: S.armies },
+      {
+        showRed: S.showRed,
+        showKmt: S.showKmt,
+        trailDays: S.trailDays,
+        armies: S.armies,
+        highlightUnitId: S.highlightUnitId,
+      },
       renderDetail,
     );
     if (editor) {
@@ -251,9 +339,42 @@
 
   function setDayOffset(offset, silent = false) {
     S.dayOffset = Math.max(0, Math.min(TOTAL_DAYS, Math.round(offset)));
-    el.dateSlider.value = String(S.dayOffset);
     scheduleRender();
     if (!silent) updateUrl();
+  }
+
+  function setSideCollapsed(collapsed) {
+    S.sideCollapsed = !!collapsed;
+    document.body.classList.toggle('side-collapsed', S.sideCollapsed);
+    if (el.toggleSideBtn) {
+      el.toggleSideBtn.setAttribute('aria-expanded', S.sideCollapsed ? 'false' : 'true');
+      el.toggleSideBtn.querySelector('.ts-arrow').textContent = S.sideCollapsed ? '‹' : '›';
+      el.toggleSideBtn.querySelector('.ts-label').textContent = S.sideCollapsed ? '态势' : '全图';
+    }
+    // Wait for flex transition to settle, then resize canvas cleanly
+    setTimeout(() => {
+      const r = el.mapBox.getBoundingClientRect();
+      engine.resize(r.width, r.height);
+      scheduleRender();
+    }, 200);
+  }
+
+  function stepMajorEvent(dir) {
+    if (!S.majorEvents.length) {
+      setDayOffset(S.dayOffset + dir * 7);
+      return;
+    }
+    if (dir > 0) {
+      const next = S.majorEvents.find((ev) => ev.offset > S.dayOffset);
+      if (next) setDayOffset(next.offset);
+    } else {
+      for (let i = S.majorEvents.length - 1; i >= 0; i -= 1) {
+        if (S.majorEvents[i].offset < S.dayOffset) {
+          setDayOffset(S.majorEvents[i].offset);
+          return;
+        }
+      }
+    }
   }
 
   function setPlaying(on) {
@@ -270,26 +391,240 @@
     }, Math.round(1000 / S.speedDaysPerSec));
   }
 
+  function buildSearchIndex() {
+    const idx = [];
+    for (const c of S.campaigns) {
+      idx.push({
+        kind: '阶段',
+        title: c.name,
+        meta: `${c.from_date.slice(0, 7)}`,
+        keywords: `${c.name} ${c.summary} ${c.from_date}`.toLowerCase(),
+        action: () => {
+          S.activeCampaignId = c.id;
+          engine.fitBbox(expandBboxForContext(c.bbox));
+          setDayOffset(dateToOffset(c.from_date));
+        },
+      });
+    }
+    for (const tr of S.tracks) {
+      const unit = S.unitsById.get(tr.unit_id);
+      if (!unit) continue;
+      idx.push({
+        kind: unit.faction === 'red' ? '红军' : '国军',
+        title: unit.name,
+        meta: unit.short_name || '',
+        keywords: `${unit.name} ${unit.short_name || ''} ${unit.commander || ''}`.toLowerCase(),
+        action: () => {
+          const first = tr.points[0];
+          if (!first) return;
+          S.highlightUnitId = unit.id;
+          setDayOffset(dateToOffset(first.date));
+          focusLonLat(first.lon, first.lat, 6.8);
+          renderDetail({ type: 'point', unit, data: first });
+          setTimeout(() => { S.highlightUnitId = null; scheduleRender(); }, 2500);
+        },
+      });
+      for (const pt of tr.points) {
+        idx.push({
+          kind: unit.short_name || unit.name,
+          title: pt.place,
+          meta: pt.date,
+          keywords: `${pt.place} ${pt.date} ${pt.summary} ${unit.short_name || ''}`.toLowerCase(),
+          action: () => {
+            setDayOffset(dateToOffset(pt.date));
+            focusLonLat(pt.lon, pt.lat, 7.8);
+            renderDetail({ type: 'point', unit, data: pt });
+          },
+        });
+      }
+    }
+    for (const b of S.barriers) {
+      idx.push({
+        kind: '封锁线',
+        title: b.name,
+        meta: b.breach_date || b.from_date,
+        keywords: `${b.name} ${b.defender} ${b.summary}`.toLowerCase(),
+        action: () => {
+          const targetDate = b.breach_date || b.from_date;
+          setDayOffset(dateToOffset(targetDate));
+          if (b.breach_point) focusLonLat(b.breach_point[0], b.breach_point[1], 8.2);
+          renderDetail({ type: 'barrier', data: { ...b, breached: !!b.breach_date } });
+        },
+      });
+    }
+    for (const r of S.rivers) {
+      idx.push({
+        kind: '水系',
+        title: r.name,
+        meta: '战区河道',
+        keywords: `${r.name} ${r.note || ''}`.toLowerCase(),
+        action: () => {
+          focusLonLat(r.label_at[0], r.label_at[1], 7.8);
+          renderDetail({ type: 'river', data: r });
+        },
+      });
+    }
+    S.searchIndex = idx;
+  }
+
+  function buildTimelineRail() {
+    if (el.stageBands) {
+      el.stageBands.replaceChildren();
+      S.campaigns.forEach((c, i) => {
+        const sOff = dateToOffset(c.from_date);
+        const eOff = dateToOffset(c.to_date);
+        const leftPct = (sOff / Math.max(1, TOTAL_DAYS)) * 100;
+        const widthPct = Math.max(1.2, ((eOff - sOff) / Math.max(1, TOTAL_DAYS)) * 100);
+        const band = document.createElement('div');
+        band.className = 'stage-band';
+        band.style.left = `${leftPct}%`;
+        band.style.width = `${widthPct}%`;
+        band.style.background = BAND_COLORS[i % BAND_COLORS.length];
+        band.title = `${c.name}（${c.from_date} — ${c.to_date}）`;
+        if (widthPct >= 7) {
+          band.textContent = c.name.replace(/（.*?）/g, '').slice(0, 6);
+        }
+        el.stageBands.appendChild(band);
+      });
+    }
+
+    // Collect deduplicated major historical events along primary Red Army tracks
+    const seenDates = new Set();
+    const events = [];
+    const primaryIds = new Set(['red-1-hq', 'red-2', 'red-4', 'red-25']);
+    for (const tr of S.tracks) {
+      if (!primaryIds.has(tr.unit_id)) continue;
+      for (const pt of tr.points) {
+        if (!MAJOR_ACTIVITIES.has(pt.activity)) continue;
+        if (seenDates.has(pt.date)) continue;
+        seenDates.add(pt.date);
+        events.push({
+          date: pt.date,
+          offset: dateToOffset(pt.date),
+          label: pt.place,
+          lon: pt.lon,
+          lat: pt.lat,
+        });
+      }
+    }
+    events.sort((a, b) => a.offset - b.offset);
+    S.majorEvents = events;
+
+    if (el.eventDots) {
+      el.eventDots.replaceChildren();
+      for (const ev of events) {
+        const dot = document.createElement('span');
+        dot.className = 'event-dot';
+        dot.style.left = `${(ev.offset / Math.max(1, TOTAL_DAYS)) * 100}%`;
+        dot.title = `${ev.date} · ${ev.label}`;
+        el.eventDots.appendChild(dot);
+      }
+    }
+  }
+
+  function wireSearchBox() {
+    let activeIdx = -1;
+    let currentHits = [];
+
+    const closeResults = () => {
+      el.mapSearchResults.classList.add('hidden');
+      activeIdx = -1;
+    };
+
+    const renderResults = (query) => {
+      const q = query.trim().toLowerCase();
+      el.mapSearchResults.replaceChildren();
+      if (!q) {
+        // Show quick curated picks when focused with empty input
+        currentHits = S.searchIndex.filter((it) =>
+          ['湘江战役（第四道封锁线）', '四渡赤水', '贵州遵义（遵义会议）', '四川泸定（飞夺泸定桥）', '宁夏西吉将台堡（红军三大主力大会师）'].includes(it.title),
+        ).slice(0, 6);
+      } else {
+        const terms = q.split(/\s+/).filter(Boolean);
+        currentHits = S.searchIndex.filter((it) => terms.every((t) => it.keywords.includes(t))).slice(0, 10);
+      }
+
+      if (!currentHits.length) {
+        const li = document.createElement('li');
+        li.className = 'sr-empty';
+        li.textContent = '未找到匹配的部队、战役或地名';
+        el.mapSearchResults.appendChild(li);
+      } else {
+        currentHits.forEach((hit, idx) => {
+          const li = document.createElement('li');
+          if (idx === activeIdx) li.classList.add('active');
+          li.innerHTML = `<span class="sr-title">${esc(hit.title)}</span><span class="sr-meta">${esc(hit.kind)} · ${esc(hit.meta)}</span>`;
+          li.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            hit.action();
+            el.mapSearchInput.value = '';
+            closeResults();
+          });
+          el.mapSearchResults.appendChild(li);
+        });
+      }
+      el.mapSearchResults.classList.remove('hidden');
+    };
+
+    el.mapSearchInput.addEventListener('focus', () => renderResults(el.mapSearchInput.value));
+    el.mapSearchInput.addEventListener('input', () => {
+      activeIdx = 0;
+      renderResults(el.mapSearchInput.value);
+    });
+    el.mapSearchInput.addEventListener('blur', () => setTimeout(closeResults, 120));
+    el.mapSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (currentHits.length) {
+          activeIdx = (activeIdx + 1) % currentHits.length;
+          renderResults(el.mapSearchInput.value);
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (currentHits.length) {
+          activeIdx = (activeIdx - 1 + currentHits.length) % currentHits.length;
+          renderResults(el.mapSearchInput.value);
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const chosen = currentHits[activeIdx >= 0 ? activeIdx : 0];
+        if (chosen) {
+          chosen.action();
+          el.mapSearchInput.value = '';
+          el.mapSearchInput.blur();
+          closeResults();
+        }
+      } else if (e.key === 'Escape') {
+        closeResults();
+        el.mapSearchInput.blur();
+      }
+    });
+  }
+
   function wireInteractions() {
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
 
+    if (el.layersToggle) {
+      el.layersToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setLayersPopoverOpen(el.layersPopover.classList.contains('hidden'));
+      });
+    }
     if (el.campaignToggle) {
       el.campaignToggle.addEventListener('click', (e) => {
         e.stopPropagation();
-        const isOpen = !el.campaignMenu.classList.contains('hidden');
-        setCampaignMenuOpen(!isOpen);
+        setCampaignMenuOpen(el.campaignMenu.classList.contains('hidden'));
       });
     }
     document.addEventListener('click', (e) => {
-      if (el.campaignWidget && !el.campaignWidget.contains(e.target)) {
-        setCampaignMenuOpen(false);
-      }
+      if (el.campaignWidget && !el.campaignWidget.contains(e.target)) setCampaignMenuOpen(false);
+      if (el.layersWidget && !el.layersWidget.contains(e.target)) setLayersPopoverOpen(false);
     });
 
     el.mapBox.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.control-box, .edit-bar, #gEditor')) return;
+      if (e.target.closest('.map-search-box, .map-legend, .map-br-dock, .toggle-side-btn, .edit-bar, .edit-popover, #gEditor')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       dragging = true;
       lastX = e.clientX;
@@ -312,7 +647,7 @@
     el.mapBox.addEventListener('pointercancel', endDrag);
 
     el.mapBox.addEventListener('wheel', (e) => {
-      if (e.target.closest('.control-box, .edit-bar')) return;
+      if (e.target.closest('.map-search-box, .map-legend, .edit-bar, .edit-popover')) return;
       e.preventDefault();
       const r = el.mapBox.getBoundingClientRect();
       engine.zoomAt(e.clientX - r.left, e.clientY - r.top, -e.deltaY * 0.0022);
@@ -320,25 +655,47 @@
     }, { passive: false });
 
     el.mapBox.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.control-box, .edit-bar, #gEditor')) return;
+      if (e.target.closest('.map-search-box, .map-legend, .map-br-dock, .toggle-side-btn, .edit-bar, .edit-popover, #gEditor')) return;
       const r = el.mapBox.getBoundingClientRect();
       engine.zoomAt(e.clientX - r.left, e.clientY - r.top, 0.85);
       scheduleRender();
     });
 
-    el.dateSlider.addEventListener('input', () => setDayOffset(Number(el.dateSlider.value)));
+    // Segmented timeline rail pointer scrubbing
+    let scrubbing = false;
+    const scrubFromEvent = (e) => {
+      const rect = el.timelineRail.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      setDayOffset(Math.round(ratio * TOTAL_DAYS));
+    };
+    el.timelineRail.addEventListener('pointerdown', (e) => {
+      scrubbing = true;
+      try { el.timelineRail.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      scrubFromEvent(e);
+    });
+    el.timelineRail.addEventListener('pointermove', (e) => {
+      if (scrubbing) scrubFromEvent(e);
+    });
+    el.timelineRail.addEventListener('pointerup', () => { scrubbing = false; });
+    el.timelineRail.addEventListener('pointercancel', () => { scrubbing = false; });
+
     el.playBtn.addEventListener('click', () => setPlaying(!S.playing));
     el.speedBtn.addEventListener('click', () => {
       S.speedDaysPerSec = S.speedDaysPerSec === 1 ? 3 : S.speedDaysPerSec === 3 ? 7 : 1;
       el.speedBtn.textContent = `${S.speedDaysPerSec}天/秒`;
       if (S.playing) setPlaying(true);
     });
+    el.prevEventBtn.addEventListener('click', () => stepMajorEvent(-1));
+    el.nextEventBtn.addEventListener('click', () => stepMajorEvent(1));
     el.resetViewBtn.addEventListener('click', () => {
       S.activeCampaignId = null;
       engine.fitBbox(DEFAULT_BBOX);
       scheduleRender();
       updateUrl();
     });
+    if (el.toggleSideBtn) {
+      el.toggleSideBtn.addEventListener('click', () => setSideCollapsed(!S.sideCollapsed));
+    }
     if (el.editModeBtn) {
       el.editModeBtn.addEventListener('click', () => {
         S.editMode = !S.editMode;
@@ -348,7 +705,7 @@
       });
     }
 
-    for (const cb of document.querySelectorAll('.control-box input[data-layer]')) {
+    for (const cb of document.querySelectorAll('#layersPopover input[data-layer]')) {
       cb.addEventListener('change', () => {
         const k = cb.dataset.layer;
         if (k === 'terrain') S.showTerrain = cb.checked;
@@ -362,7 +719,7 @@
       });
     }
 
-    for (const cb of document.querySelectorAll('.control-box input[data-army]')) {
+    for (const cb of document.querySelectorAll('#layersPopover input[data-army]')) {
       cb.addEventListener('change', () => {
         S.armies[cb.dataset.army] = cb.checked;
         scheduleRender();
@@ -379,12 +736,19 @@
     }
 
     document.addEventListener('keydown', (e) => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
       if (e.key === 'Escape') {
         setCampaignMenuOpen(false);
+        setLayersPopoverOpen(false);
         return;
       }
-      const tag = (e.target.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea') return;
+      if ((e.key === '/' && !inInput) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        el.mapSearchInput.focus();
+        return;
+      }
+      if (inInput) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); setDayOffset(S.dayOffset - (e.shiftKey ? 7 : 1)); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); setDayOffset(S.dayOffset + (e.shiftKey ? 7 : 1)); }
       else if (e.code === 'Space') { e.preventDefault(); setPlaying(!S.playing); }
@@ -395,6 +759,8 @@
       engine.resize(r.width, r.height);
       scheduleRender();
     });
+
+    wireSearchBox();
   }
 
   function buildCampaignMenu() {
@@ -466,11 +832,21 @@
     el.gUnits = $('gUnits');
     el.gLabels = $('gLabels');
     el.gEditor = $('gEditor');
+    el.layersWidget = $('layersWidget');
+    el.layersToggle = $('layersToggle');
+    el.layersPopover = $('layersPopover');
     el.campaignWidget = $('campaignWidget');
     el.campaignToggle = $('campaignToggle');
     el.campaignCurrentName = $('campaignCurrentName');
     el.campaignCurrentDates = $('campaignCurrentDates');
     el.campaignMenu = $('campaignMenu');
+    el.mapSearchInput = $('mapSearchInput');
+    el.mapSearchResults = $('mapSearchResults');
+    el.legendStageKicker = $('legendStageKicker');
+    el.legendStageDates = $('legendStageDates');
+    el.legendSummary = $('legendSummary');
+    el.legendUnits = $('legendUnits');
+    el.toggleSideBtn = $('toggleSideBtn');
     el.trailGroup = $('trailGroup');
     el.scaleLabel = $('scaleLabel');
     el.scaleLine = $('scaleLine');
@@ -484,12 +860,17 @@
     el.playBtn = $('playBtn');
     el.speedBtn = $('speedBtn');
     el.dateLabel = $('dateLabel');
-    el.dateSlider = $('dateSlider');
+    el.timelineRail = $('timelineRail');
+    el.stageBands = $('stageBands');
+    el.eventDots = $('eventDots');
+    el.railHandle = $('railHandle');
+    el.railBubble = $('railBubble');
+    el.prevEventBtn = $('prevEventBtn');
+    el.nextEventBtn = $('nextEventBtn');
     el.editModeBtn = $('editModeBtn');
     el.resetViewBtn = $('resetViewBtn');
 
-    el.dateSlider.min = '0';
-    el.dateSlider.max = String(TOTAL_DAYS);
+    el.timelineRail.setAttribute('aria-valuemax', String(TOTAL_DAYS));
 
     engine = new window.LM.TileEngine(el.canvas, { onTileUpdate: scheduleRender });
     if (window.LM.SandboxEditor && el.gEditor) {
@@ -520,6 +901,8 @@
     }
 
     buildCampaignMenu();
+    buildTimelineRail();
+    buildSearchIndex();
 
     const params = new URLSearchParams(location.search);
     const trail = parseInt(params.get('trail') || '', 10);
@@ -546,7 +929,6 @@
       editor.setEnabled(true);
     }
 
-    el.dateSlider.value = String(S.dayOffset);
     renderAll();
   }
 
