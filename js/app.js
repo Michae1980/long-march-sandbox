@@ -348,6 +348,18 @@
     if (el.traceCard) el.traceCard.classList.add('hidden');
   }
 
+  function resolveCommander(unit, dateStr) {
+    if (!unit) return '';
+    if (Array.isArray(unit.command_periods) && unit.command_periods.length && dateStr) {
+      const hit = unit.command_periods.find((cp) => dateStr >= cp.from_date && dateStr <= cp.to_date);
+      if (hit && hit.commander) return hit.commander;
+      if (dateStr < unit.command_periods[0].from_date) return unit.command_periods[0].commander || unit.commander || '';
+      const last = unit.command_periods[unit.command_periods.length - 1];
+      if (dateStr > last.to_date) return last.commander || unit.commander || '';
+    }
+    return unit.commander || '';
+  }
+
   function isOverlayDrawerViewport() {
     return window.innerWidth <= 960;
   }
@@ -404,10 +416,11 @@
     const routeNote = ROUTE_CORPS_NOTES[unit.id] || '';
     const rolePrefix = isMainRoute ? '主线' : (isCorps ? '军团（属中央纵队主线）' : '追堵敌军');
 
+    const activeCmd = resolveCommander(unit, p.date);
     el.traceKicker.textContent = `节点溯源 · ${actText}`;
     el.traceBody.innerHTML = `
       <h3>${esc(p.place)}</h3>
-      <div class="trace-meta">${esc(rolePrefix)}：${esc(unit.name)} · ${esc(p.date)}${p.interpolated ? '（日间推算）' : ''}${unit.commander ? `<br>主要将领：${esc(unit.commander)}` : ''}${routeNote ? `<br>${esc(routeNote)}` : ''}<br>参考海拔：${esc(elev)}${strength ? ` · 兵力估计：${esc(strength)}` : ''}</div>
+      <div class="trace-meta">${esc(rolePrefix)}：${esc(unit.name)} · ${esc(p.date)}${p.interpolated ? '（日间推算）' : ''}${activeCmd ? `<br>当时主要将领：${esc(activeCmd)}` : ''}${routeNote ? `<br>${esc(routeNote)}` : ''}<br>参考海拔：${esc(elev)}${strength ? ` · 兵力估计：${esc(strength)}` : ''}</div>
       ${modern ? `<div class="trace-modern">现代政区对照：${esc(modern)}</div>` : ''}
       <p>${esc(p.summary)}</p>
       ${quote ? `<blockquote class="trace-quote">${esc(quote.text)}<cite>—— ${esc(quote.cite)}</cite></blockquote>` : ''}
@@ -591,7 +604,8 @@
     el.tourTitle.textContent = `${unit.short_name || unit.name} · 逐程行军`;
     el.tourStepBadge.textContent = `${idx + 1} / ${tr.points.length}`;
     if (el.tourRouteNote) {
-      const parts = [ROUTE_CORPS_NOTES[unit.id], unit.commander ? `主要将领：${unit.commander}` : ''].filter(Boolean);
+      const activeCmd = resolveCommander(unit, pt.date);
+      const parts = [ROUTE_CORPS_NOTES[unit.id], activeCmd ? `当时指挥：${activeCmd}` : ''].filter(Boolean);
       const note = parts.join(' · ');
       el.tourRouteNote.textContent = note;
       el.tourRouteNote.classList.toggle('hidden', !note);
@@ -666,7 +680,8 @@
         chip.type = 'button';
         chip.className = `legend-chip${isSelected ? ' is-hl' : ''}`;
         chip.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-        const cmdNote = u.commander ? ` · 将领：${u.commander}` : '';
+        const curCmd = resolveCommander(u, offsetToDate(S.dayOffset));
+        const cmdNote = curCmd ? ` · 当时将领：${curCmd}` : '';
         chip.title = isSelected
           ? `已选中（再次单击取消）· ${u.name}${cmdNote}${note}`
           : `单击选中并开启动态箭头 · ${u.name}${cmdNote}${note}`;
@@ -1051,12 +1066,13 @@
       const li = document.createElement('li');
       li.className = `deploy-item${isKmt ? ' is-kmt' : ''}`;
       li.style.borderLeftColor = u.color;
+      const activeCmd = resolveCommander(u, currentDate);
       li.innerHTML = `
         <div class="deploy-item-head">
           <span class="deploy-name">${esc(u.short_name || u.name)} <small style="font-weight:400;color:var(--ink-3);">· ${routeTag}</small></span>
           <span class="deploy-strength">${esc(strengthText)}</span>
         </div>
-        ${u.commander ? `<div class="deploy-cmd"><span>主要将领：</span>${esc(u.commander)}</div>` : ''}
+        ${activeCmd ? `<div class="deploy-cmd"><span>当时将领：</span>${esc(activeCmd)}</div>` : ''}
         <p class="deploy-role">${esc(deployText)}</p>
         <div class="deploy-march">当前：${esc(lp.current.place)} · ${esc(kmText)}</div>`;
       li.addEventListener('click', () => {
@@ -1184,7 +1200,7 @@
         kind: unitKind,
         title: unit.name,
         meta: unit.short_name || '',
-        keywords: `${unit.name} ${unit.short_name || ''} ${unit.commander || ''} ${ROUTE_CORPS_NOTES[unit.id] || ''}`.toLowerCase(),
+        keywords: `${unit.name} ${unit.short_name || ''} ${unit.commander || ''} ${(unit.command_periods || []).map((cp) => cp.commander).join(' ')} ${ROUTE_CORPS_NOTES[unit.id] || ''}`.toLowerCase(),
         action: () => {
           if (isMainRoute) {
             startTour(unit.id, 0);

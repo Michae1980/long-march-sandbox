@@ -96,6 +96,15 @@ function main() {
     if (!u.name || !['red', 'kmt'].includes(u.faction) || !HEX_RE.test(u.color || '')) unitErrors += 1;
     if (!isValidDate(u.from_date) || !isValidDate(u.to_date) || u.from_date > u.to_date) unitErrors += 1;
     if (!u.source || !u.source.trim()) unitErrors += 1;
+    if (u.command_periods !== undefined) {
+      if (!Array.isArray(u.command_periods) || !u.command_periods.length) unitErrors += 1;
+      else {
+        for (const cp of u.command_periods) {
+          if (!isValidDate(cp.from_date) || !isValidDate(cp.to_date) || cp.from_date > cp.to_date) unitErrors += 1;
+          if (!cp.commander || !cp.commander.trim() || !cp.source || !cp.source.trim()) unitErrors += 1;
+        }
+      }
+    }
   }
   const badParents = units.filter((u) => u.parent_id && !unitIds.has(u.parent_id)).length;
   check('units.json schema & dates valid', units.length > 0 && unitErrors === 0, `${units.length} units`);
