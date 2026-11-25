@@ -348,11 +348,20 @@
     if (el.traceCard) el.traceCard.classList.add('hidden');
   }
 
+  function isOverlayDrawerViewport() {
+    return window.innerWidth <= 960;
+  }
+
+  function isPhoneViewport() {
+    return window.innerWidth <= 768;
+  }
+
   function openTraceCard(item) {
     if (!item || !el.traceCard || !el.traceBody) return;
     ensureCountiesLoaded();
     if (S.tour) exitTour();
     if (S.figureView) exitFigureView();
+    if (isOverlayDrawerViewport() && !S.sideCollapsed) setSideCollapsed(true);
 
     if (item.type === 'river') {
       const r = item.data;
@@ -423,6 +432,7 @@
     if (!tr || !unit || !tr.points.length) return;
     closeTraceCard();
     if (S.figureView) exitFigureView();
+    if (isOverlayDrawerViewport() && !S.sideCollapsed) setSideCollapsed(true);
     closeAllTopMenus();
     S.tour = { unitId, index: Math.max(0, Math.min(tr.points.length - 1, startIndex)) };
     S.highlightUnitId = unitId;
@@ -448,6 +458,7 @@
     if (!fig || !fig.milestones || !fig.milestones.length) return;
     closeTraceCard();
     if (S.tour) exitTour();
+    if (isOverlayDrawerViewport() && !S.sideCollapsed) setSideCollapsed(true);
     closeAllTopMenus();
     S.figureView = { figureId, index: Math.max(0, Math.min(fig.milestones.length - 1, startIndex)) };
     S.highlightUnitId = fig.route_id || null;
@@ -1075,22 +1086,36 @@
     }
   }
 
+  function syncDrawerBackdrop() {
+    if (!el.drawerBackdrop) return;
+    const show = !S.sideCollapsed && isOverlayDrawerViewport();
+    el.drawerBackdrop.classList.toggle('hidden', !show);
+  }
+
   function setSideCollapsed(collapsed) {
     S.sideCollapsed = !!collapsed;
     S.panels.side = !S.sideCollapsed;
     document.body.classList.toggle('side-collapsed', S.sideCollapsed);
+    if (!S.sideCollapsed && isOverlayDrawerViewport()) {
+      closeAllTopMenus();
+    }
     if (el.toggleSideBtn) {
       el.toggleSideBtn.setAttribute('aria-expanded', S.sideCollapsed ? 'false' : 'true');
       el.toggleSideBtn.querySelector('.ts-arrow').textContent = S.sideCollapsed ? '‹' : '›';
       el.toggleSideBtn.querySelector('.ts-label').textContent = S.sideCollapsed ? '态势' : '全图';
     }
+    if (el.mobileSideBtn) {
+      el.mobileSideBtn.setAttribute('aria-expanded', S.sideCollapsed ? 'false' : 'true');
+      el.mobileSideBtn.classList.toggle('is-open', !S.sideCollapsed);
+    }
+    syncDrawerBackdrop();
     const sideCb = document.querySelector('#panelsPopover input[data-panel="side"]');
     if (sideCb) sideCb.checked = S.panels.side;
     setTimeout(() => {
       const r = el.mapBox.getBoundingClientRect();
       engine.resize(r.width, r.height);
       scheduleRender();
-    }, 200);
+    }, 220);
   }
 
   function stepMajorEvent(dir) {
@@ -1494,13 +1519,37 @@
       });
     }
 
+    const activePointers = new Map();
+    let pinchPrevDist = 0;
+    let pinchPrevMid = null;
+
+    const computePinch = () => {
+      const pts = Array.from(activePointers.values());
+      if (pts.length < 2) return null;
+      const [a, b] = pts;
+      return {
+        dist: Math.max(10, Math.hypot(b.x - a.x, b.y - a.y)),
+        mid: [(a.x + b.x) / 2, (a.y + b.y) / 2],
+      };
+    };
+
     el.mapBox.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.map-search-box, .map-legend, .map-br-dock, .toggle-side-btn, .trace-card, .tour-card, .figure-card, .key-dossier, .edit-bar, .edit-popover, #gEditor')) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      el.mapBox.classList.add('dragging');
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        pinchPrevDist = 0;
+        pinchPrevMid = null;
+        el.mapBox.classList.add('dragging');
+      } else if (activePointers.size === 2) {
+        dragging = false;
+        const p = computePinch();
+        pinchPrevDist = p.dist;
+        pinchPrevMid = p.mid;
+      }
       try { el.mapBox.setPointerCapture(e.pointerId); } catch { /* ignore */ }
     });
     let hoverRaf = null;
@@ -1515,7 +1564,7 @@
     };
     const processHoverAdmin = () => {
       hoverRaf = null;
-      if (!hoverEvt || dragging || !S.showAdmin) {
+      if (!hoverEvt || dragging || activePointers.size > 0 || hoverEvt.pointerType === 'touch' || !S.showAdmin) {
         clearHoverAdmin();
         return;
       }
@@ -1544,24 +1593,57 @@
       }
     };
     el.mapBox.addEventListener('pointermove', (e) => {
-      if (dragging) {
-        engine.panBy(e.clientX - lastX, e.clientY - lastY);
-        lastX = e.clientX;
-        lastY = e.clientY;
-        clearHoverAdmin();
-        scheduleRender();
-        return;
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size >= 2) {
+          const p = computePinch();
+          if (p && pinchPrevDist > 0 && pinchPrevMid) {
+            engine.panBy(p.mid[0] - pinchPrevMid[0], p.mid[1] - pinchPrevMid[1]);
+            const deltaZoom = Math.log2(p.dist / pinchPrevDist);
+            if (Math.abs(deltaZoom) > 0.002) {
+              const r = el.mapBox.getBoundingClientRect();
+              engine.zoomAt(p.mid[0] - r.left, p.mid[1] - r.top, deltaZoom);
+            }
+            pinchPrevDist = p.dist;
+            pinchPrevMid = p.mid;
+            clearHoverAdmin();
+            scheduleRender();
+          }
+          return;
+        }
+        if (dragging) {
+          engine.panBy(e.clientX - lastX, e.clientY - lastY);
+          lastX = e.clientX;
+          lastY = e.clientY;
+          clearHoverAdmin();
+          scheduleRender();
+          return;
+        }
       }
-      hoverEvt = e;
-      if (!hoverRaf) hoverRaf = requestAnimationFrame(processHoverAdmin);
+      if (e.pointerType !== 'touch') {
+        hoverEvt = e;
+        if (!hoverRaf) hoverRaf = requestAnimationFrame(processHoverAdmin);
+      }
     });
     el.mapBox.addEventListener('pointerleave', () => {
       hoverEvt = null;
       clearHoverAdmin();
     });
-    const endDrag = () => {
-      dragging = false;
-      el.mapBox.classList.remove('dragging');
+    const endDrag = (e) => {
+      if (e && e.pointerId != null) activePointers.delete(e.pointerId);
+      if (activePointers.size === 1) {
+        const rem = activePointers.values().next().value;
+        dragging = true;
+        lastX = rem.x;
+        lastY = rem.y;
+        pinchPrevDist = 0;
+        pinchPrevMid = null;
+      } else if (activePointers.size === 0) {
+        dragging = false;
+        pinchPrevDist = 0;
+        pinchPrevMid = null;
+        el.mapBox.classList.remove('dragging');
+      }
     };
     el.mapBox.addEventListener('pointerup', endDrag);
     el.mapBox.addEventListener('pointercancel', endDrag);
@@ -1606,6 +1688,18 @@
     });
     el.prevEventBtn.addEventListener('click', () => stepMajorEvent(-1));
     el.nextEventBtn.addEventListener('click', () => stepMajorEvent(1));
+    if (el.zoomInBtn) {
+      el.zoomInBtn.addEventListener('click', () => {
+        engine.zoomAt(engine.width / 2, engine.height / 2, 0.75);
+        scheduleRender();
+      });
+    }
+    if (el.zoomOutBtn) {
+      el.zoomOutBtn.addEventListener('click', () => {
+        engine.zoomAt(engine.width / 2, engine.height / 2, -0.75);
+        scheduleRender();
+      });
+    }
     el.resetViewBtn.addEventListener('click', () => {
       S.activeCampaignId = null;
       engine.fitBbox(DEFAULT_BBOX);
@@ -1614,6 +1708,22 @@
     });
     if (el.toggleSideBtn) {
       el.toggleSideBtn.addEventListener('click', () => setSideCollapsed(!S.sideCollapsed));
+    }
+    if (el.mobileSideBtn) {
+      el.mobileSideBtn.addEventListener('click', () => setSideCollapsed(!S.sideCollapsed));
+    }
+    if (el.sideSheetCloseBtn) {
+      el.sideSheetCloseBtn.addEventListener('click', () => setSideCollapsed(true));
+    }
+    if (el.drawerBackdrop) {
+      el.drawerBackdrop.addEventListener('click', () => setSideCollapsed(true));
+    }
+    if (el.legendCollapseBtn && el.mapLegend) {
+      el.legendCollapseBtn.addEventListener('click', () => {
+        const collapsed = el.mapLegend.classList.toggle('is-collapsed');
+        el.legendCollapseBtn.textContent = collapsed ? '展开' : '收起';
+        el.legendCollapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
     }
     if (el.editModeBtn) {
       el.editModeBtn.addEventListener('click', () => {
@@ -1742,11 +1852,14 @@
       }
     });
 
-    window.addEventListener('resize', () => {
+    const handleViewportResize = () => {
+      syncDrawerBackdrop();
       const r = el.mapBox.getBoundingClientRect();
       engine.resize(r.width, r.height);
       scheduleRender();
-    });
+    };
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 220));
 
     wireSearchBox();
   }
@@ -1914,13 +2027,19 @@
     el.kdCloseBtn = $('kdCloseBtn');
     el.kdBody = $('kdBody');
     el.mapLegend = $('mapLegend');
+    el.legendCollapseBtn = $('legendCollapseBtn');
     el.legendStageKicker = $('legendStageKicker');
     el.legendStageDates = $('legendStageDates');
     el.legendSummary = $('legendSummary');
     el.legendUnits = $('legendUnits');
     el.legendVideoRef = $('legendVideoRef');
     el.mapBrDock = $('mapBrDock');
+    el.zoomInBtn = $('zoomInBtn');
+    el.zoomOutBtn = $('zoomOutBtn');
     el.toggleSideBtn = $('toggleSideBtn');
+    el.drawerBackdrop = $('drawerBackdrop');
+    el.sideSheetCloseBtn = $('sideSheetCloseBtn');
+    el.mobileSideBtn = $('mobileSideBtn');
     el.trailGroup = $('trailGroup');
     el.scaleLabel = $('scaleLabel');
     el.scaleLine = $('scaleLine');
@@ -1977,11 +2096,18 @@
         },
       });
     }
+    wireInteractions();
+    if (isOverlayDrawerViewport()) {
+      setSideCollapsed(true);
+    }
+    if (isPhoneViewport() && el.mapLegend && el.legendCollapseBtn) {
+      el.mapLegend.classList.add('is-collapsed');
+      el.legendCollapseBtn.textContent = '展开';
+      el.legendCollapseBtn.setAttribute('aria-expanded', 'false');
+    }
     const rect = el.mapBox.getBoundingClientRect();
     engine.resize(rect.width, rect.height);
     engine.fitBbox(DEFAULT_BBOX);
-
-    wireInteractions();
     applyPanelVisibility();
 
     try {

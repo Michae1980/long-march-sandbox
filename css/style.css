@@ -20,6 +20,7 @@
 html, body {
   margin: 0;
   height: 100%;
+  height: 100dvh;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
@@ -31,7 +32,7 @@ body {
   flex-direction: column;
 }
 
-button { font-family: inherit; cursor: pointer; }
+button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hidden { display: none !important; }
 
 /* ---------- header ---------- */
@@ -534,7 +535,7 @@ button { font-family: inherit; cursor: pointer; }
   height: 0;
 }
 
-/* ---------- bottom-right reset + scale dock ---------- */
+/* ---------- bottom-right reset + zoom + scale dock ---------- */
 .map-br-dock {
   position: absolute;
   right: 26px;
@@ -542,7 +543,32 @@ button { font-family: inherit; cursor: pointer; }
   z-index: 18;
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 8px;
+}
+.br-zoom-group {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(252, 249, 242, 0.92);
+  box-shadow: 0 3px 10px rgba(34, 44, 53, 0.08);
+}
+.br-zoom-btn {
+  width: 28px;
+  height: 27px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+.br-zoom-btn + .br-zoom-btn {
+  border-left: 1px solid var(--line);
+}
+.br-zoom-btn:hover {
+  background: #fffdf8;
+  color: var(--red);
 }
 .br-reset-btn {
   padding: 5px 10px;
@@ -558,6 +584,60 @@ button { font-family: inherit; cursor: pointer; }
   border-color: var(--red);
   color: var(--red);
   background: #fffdf8;
+}
+
+.legend-collapse-btn {
+  display: none;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-2);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 32, 40, 0.36);
+  z-index: 65;
+  backdrop-filter: blur(1.5px);
+}
+.side-sheet-head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+.side-sheet-handle {
+  display: none;
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(34, 44, 53, 0.22);
+}
+.side-sheet-title {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.mobile-side-btn {
+  display: none;
+}
+.mobile-side-btn.is-open {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
 }
 .scale-bar {
   pointer-events: none;
@@ -982,18 +1062,239 @@ body.side-collapsed #sidePanel {
   pointer-events: none;
 }
 
+/* ---------- tablet landscape (<= 1120px) ---------- */
+@media (max-width: 1120px) {
+  #topbar {
+    padding: 8px 12px;
+    gap: 10px;
+  }
+  .brand h1 { font-size: 17px; }
+  .brand p { display: none; }
+  .campaign-dates { display: none; }
+  #sidePanel { flex: 0 0 288px; padding: 12px 13px; }
+  .trace-card, .tour-card, .figure-card { width: 300px; }
+  .key-dossier { width: 312px; }
+}
+
+/* ---------- portrait tablet (<= 960px): slide-over right drawer ---------- */
 @media (max-width: 960px) {
-  #stageWrap { flex-direction: column; }
+  #topbar {
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .top-controls {
+    gap: 6px;
+  }
+  .drawer-backdrop {
+    display: block;
+  }
+  .side-sheet-head {
+    display: flex;
+  }
+  .mobile-side-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
   #sidePanel {
-    flex: 0 0 36vh;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(368px, 88vw);
+    flex: none;
+    z-index: 72;
+    border-left: 1px solid var(--line);
+    box-shadow: -10px 0 30px rgba(34, 44, 53, 0.22);
+    transform: translateX(0);
+    transition: transform .22s ease;
+    padding: 14px 15px calc(16px + env(safe-area-inset-bottom));
+  }
+  body.side-collapsed #sidePanel {
+    width: min(368px, 88vw);
+    padding: 14px 15px;
+    border-left: 1px solid var(--line);
+    transform: translateX(104%);
+    pointer-events: none;
+  }
+  .toggle-side-btn { display: none; }
+  .rail-ticks { display: none; }
+  .map-legend { width: 280px; bottom: 32px; }
+  .legend-collapse-btn { display: inline-flex; }
+  .map-legend.is-collapsed .legend-summary,
+  .map-legend.is-collapsed .legend-units,
+  .map-legend.is-collapsed .legend-glyphs,
+  .map-legend.is-collapsed .legend-video-ref,
+  .map-legend.is-collapsed .legend-dates {
+    display: none;
+  }
+  .map-legend.is-collapsed {
+    width: auto;
+    max-width: calc(100% - 170px);
+    padding: 6px 10px;
+  }
+  .map-legend.is-collapsed .legend-head {
+    margin-bottom: 0;
+  }
+  .map-br-dock { right: 12px; bottom: 12px; }
+  .key-dossier { right: 12px; bottom: 52px; max-width: calc(100% - 310px); }
+  .trace-card, .tour-card, .figure-card { right: 12px; }
+}
+
+/* ---------- phone (<= 768px): compact 2-row topbar, bottom sheet drawer & touch timeline ---------- */
+@media (max-width: 768px) {
+  #topbar {
+    padding: 7px 10px 6px;
+    gap: 6px;
+  }
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .brand h1 {
+    font-size: 15.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .top-controls {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .top-controls::-webkit-scrollbar { display: none; }
+  .top-controls > div { flex: 0 0 auto; }
+  .top-pill {
+    padding: 6px 9px;
+    font-size: 12px;
+    min-height: 32px;
+    white-space: nowrap;
+  }
+  .campaign-pill {
+    padding: 5px 9px;
+    gap: 6px;
+    min-height: 32px;
+  }
+  .campaign-kicker { display: none; }
+  .campaign-name { font-size: 12.5px; }
+
+  /* Convert topbar dropdown popovers to fixed centered sheets so nothing clips horizontally */
+  .layers-popover,
+  .tour-menu,
+  .figures-menu,
+  .campaign-menu {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    top: 86px;
+    width: auto;
+    min-width: 0;
+    max-height: calc(100dvh - 188px - env(safe-area-inset-bottom));
+    z-index: 85;
+  }
+
+  /* Map search full-width */
+  .map-search-box {
+    left: 10px;
+    right: 10px;
+    top: 8px;
+    width: auto;
+  }
+  .search-input-wrap { padding: 7px 11px; }
+  #mapSearchInput { font-size: 13.5px; }
+
+  /* Bottom-sheet side panel */
+  #sidePanel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 74dvh;
+    max-height: calc(100dvh - 56px);
     border-left: 0;
     border-top: 1px solid var(--line);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -10px 30px rgba(34, 44, 53, 0.24);
+    transform: translateY(0);
+    padding: 16px 14px calc(18px + env(safe-area-inset-bottom));
   }
-  .toggle-side-btn,
-  .brand p,
-  .campaign-dates,
-  .rail-ticks { display: none; }
-  .map-legend { width: 250px; }
+  body.side-collapsed #sidePanel {
+    width: 100%;
+    transform: translateY(105%);
+    pointer-events: none;
+  }
+  .side-sheet-handle { display: block; }
+
+  /* Floating detail cards become clean bottom overlays above timeline */
+  .trace-card,
+  .tour-card,
+  .figure-card,
+  .key-dossier {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: 10px;
+    width: auto;
+    max-width: none;
+    max-height: 44dvh;
+    border-radius: 12px;
+    z-index: 32;
+  }
+
+  /* Compact collapsible legend & touch controls */
+  .map-legend {
+    left: 10px;
+    bottom: 10px;
+    width: min(300px, calc(100% - 20px));
+    max-width: calc(100% - 20px);
+    max-height: 38dvh;
+    overflow-y: auto;
+  }
+  .map-legend.is-collapsed {
+    max-width: calc(100% - 166px);
+    overflow: visible;
+  }
+  .map-br-dock {
+    right: 10px;
+    bottom: 10px;
+    gap: 6px;
+  }
+  .br-zoom-btn { width: 32px; height: 32px; font-size: 16px; }
+  .br-reset-btn { padding: 6px 9px; font-size: 11.5px; min-height: 32px; }
+  .scale-bar { display: none; }
+  .tile-status { display: none; }
+  .hover-admin-hud { display: none !important; }
+
+  /* 2-row touch-friendly timeline with iOS safe area */
+  #timeline {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+  }
+  .tl-rail-wrap {
+    order: -1;
+    flex: 1 0 100%;
+    padding-top: 20px;
+    padding-bottom: 2px;
+  }
+  .tl-rail { height: 26px; }
+  .rail-handle { width: 10px; margin-left: -5px; border-radius: 5px; }
+  .rail-bubble { font-size: 10.5px; padding: 2px 8px; }
+  .tl-left { gap: 6px; }
+  .tl-right { margin-left: auto; gap: 6px; }
+  #playBtn { width: 36px; height: 36px; font-size: 13px; }
+  .chip { padding: 6px 10px; font-size: 12px; min-height: 34px; }
+  .step-btn { width: 30px; height: 30px; font-size: 17px; }
+  #dateLabel { font-size: 12.5px; min-width: 78px; }
+  #editModeBtn { display: none; }
 }
 
 /* ---------- ?edit=1 sandbox editor ---------- */

@@ -261,6 +261,7 @@
         <div class="legend-head">
           <span id="legendStageKicker" class="legend-kicker">阶段 1/11</span>
           <span id="legendStageDates" class="legend-dates">1934-10-10 — 1934-11-24</span>
+          <button type="button" id="legendCollapseBtn" class="legend-collapse-btn" aria-expanded="true">收起</button>
         </div>
         <p id="legendSummary" class="legend-summary"></p>
         <div id="legendUnits" class="legend-units"></div>
@@ -274,8 +275,12 @@
         <div id="legendVideoRef" class="legend-video-ref hidden"></div>
       </section>
 
-      <!-- Bottom-right reset view + scale bar dock -->
+      <!-- Bottom-right reset view + zoom + scale bar dock -->
       <div id="mapBrDock" class="map-br-dock">
+        <div class="br-zoom-group" role="group" aria-label="地图缩放">
+          <button type="button" id="zoomInBtn" class="br-zoom-btn" title="放大地图" aria-label="放大">+</button>
+          <button type="button" id="zoomOutBtn" class="br-zoom-btn" title="缩小地图" aria-label="缩小">−</button>
+        </div>
         <button type="button" id="resetViewBtn" class="br-reset-btn" title="恢复中国全景视野">中国全景</button>
         <div id="scaleBar" class="scale-bar" aria-live="polite">
           <span id="scaleLabel">100 km</span>
@@ -293,7 +298,13 @@
       <div id="hoverAdminHud" class="hover-admin-hud hidden" aria-live="polite"></div>
     </div>
 
+    <div id="drawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
     <aside id="sidePanel" aria-label="当日态势与编年大事流">
+      <div class="side-sheet-head">
+        <span class="side-sheet-handle" aria-hidden="true"></span>
+        <span class="side-sheet-title">当日态势 · 军团部署</span>
+        <button type="button" id="sideSheetCloseBtn" class="trace-close" aria-label="收起态势面板">×</button>
+      </div>
       <div id="panelSituationSec" class="panel-sec">
         <div class="sec-kicker">当日敌我态势</div>
         <div id="sitDate" class="sit-date">1934-10-10</div>
@@ -368,6 +379,7 @@
         <strong id="dateLabel">1934-10-10</strong>
         <button type="button" id="nextEventBtn" class="step-btn" title="下一重大事件">›</button>
       </div>
+      <button type="button" id="mobileSideBtn" class="chip mobile-side-btn" aria-expanded="false">态势</button>
       <button type="button" id="editModeBtn" class="chip">标绘修订</button>
     </div>
   </footer>
