@@ -7,3 +7,6 @@ data/raw/
 tiles_cache/
 worklog/
 dist/
+
+# Local AI handoff summary (do not push to GitHub)
+AI_HANDOFF.md
