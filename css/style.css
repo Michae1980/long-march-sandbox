@@ -1235,8 +1235,7 @@ body.side-collapsed #sidePanel {
   /* Floating detail cards become clean bottom overlays above timeline */
   .trace-card,
   .tour-card,
-  .figure-card,
-  .key-dossier {
+  .figure-card {
     left: 10px;
     right: 10px;
     top: auto;
@@ -1245,7 +1244,81 @@ body.side-collapsed #sidePanel {
     max-width: none;
     max-height: 44dvh;
     border-radius: 12px;
-    z-index: 32;
+    z-index: 34;
+  }
+
+  /* Key-node dossier on phone: sleek 1-line bar below search when collapsed, full-width bottom sheet when expanded */
+  .kd-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+  }
+  .key-dossier.is-collapsed {
+    top: 52px;
+    left: 10px;
+    right: 10px;
+    bottom: auto;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    overflow: hidden;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(184, 50, 39, 0.28);
+    border-left: 3px solid var(--red);
+    box-shadow: 0 4px 14px rgba(34, 44, 53, 0.12);
+    z-index: 25;
+  }
+  .key-dossier.is-collapsed .kd-head {
+    margin-bottom: 0;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .key-dossier.is-collapsed .kd-kicker,
+  .key-dossier.is-collapsed .kd-body {
+    display: none;
+  }
+  .key-dossier.is-collapsed .kd-tag {
+    margin-right: 0;
+    flex: 0 0 auto;
+  }
+  .key-dossier.is-collapsed .kd-mini-title {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: var(--serif);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .key-dossier:not(.is-collapsed) {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    max-height: 56dvh;
+    padding: 13px 15px 15px;
+    border: 0;
+    border-top: 2px solid rgba(184, 50, 39, 0.45);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -10px 28px rgba(34, 44, 53, 0.22);
+    z-index: 42;
+  }
+  .key-dossier:not(.is-collapsed) .kd-head {
+    padding-bottom: 7px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .key-dossier:not(.is-collapsed) .kd-body h4 {
+    font-size: 15.5px;
+  }
+  .key-dossier:not(.is-collapsed) .kd-block {
+    font-size: 12.5px;
+    line-height: 1.6;
   }
 
   /* Compact collapsible legend & touch controls */
@@ -2041,6 +2114,20 @@ body.edit-mode #editModeBtn {
   font-size: 10.5px;
   font-weight: 600;
   margin-right: auto;
+}
+.kd-mini-title {
+  display: none;
+}
+.kd-toggle-btn {
+  display: none;
+  padding: 2px 8px;
+  border: 1px solid rgba(184, 50, 39, 0.32);
+  border-radius: 999px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 .kd-body h4 {
   margin: 0 0 3px;
