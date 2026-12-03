@@ -3,6 +3,94 @@
   "notes": "红一军团在湘江战役、四渡赤水、彝海结盟、强渡大渡河、飞夺泸定桥、翻越夹金山、过松潘草地、攻克腊子口至吴起镇全程前锋轨迹。",
   "points": [
     {
+      "date": "1934-10-10",
+      "place": "江西于都银坑—信丰北翼（左翼先遣出发）",
+      "lon": 115.46,
+      "lat": 26.02,
+      "day_km": 0,
+      "activity": "march",
+      "strength_est": [
+        19500,
+        20000
+      ],
+      "summary": "红一军团作为全军左翼前锋率先自于都出发，为中央纵队开辟突破通道。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact",
+      "elev_m": 216
+    },
+    {
+      "date": "1934-10-25",
+      "place": "江西信丰古陂（首破第一道封锁线）",
+      "lon": 114.95,
+      "lat": 25.39,
+      "day_km": 26,
+      "activity": "battle",
+      "strength_est": [
+        18800,
+        19500
+      ],
+      "summary": "强攻突破粤军余汉谋部第一道封锁线金鸡圩阵地，撕开西进缺口。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact",
+      "elev_m": 184
+    },
+    {
+      "date": "1934-10-30",
+      "place": "江西崇义关田（一军团左翼西进）",
+      "lon": 114.32,
+      "lat": 25.66,
+      "day_km": 24,
+      "activity": "march",
+      "summary": "突破第一道封锁线后沿赣粤边界山地开路西进。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx",
+      "elev_m": 478
+    },
+    {
+      "date": "1934-11-05",
+      "place": "湖南桂东—汝城（突破第二道封锁线）",
+      "lon": 113.72,
+      "lat": 25.58,
+      "day_km": 28,
+      "activity": "battle",
+      "strength_est": [
+        17500,
+        18200
+      ],
+      "summary": "趁湘粤军防务结合部空隙突破第二道封锁线，抢占城口至汝城通道。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact",
+      "elev_m": 631
+    },
+    {
+      "date": "1934-11-15",
+      "place": "湖南宜章良田（突破第三道封锁线）",
+      "lon": 112.97,
+      "lat": 25.43,
+      "day_km": 28,
+      "activity": "battle",
+      "strength_est": [
+        16000,
+        17000
+      ],
+      "summary": "攻占良田、宜章越过粤汉铁路，粉碎第三道封锁线推进湘南。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact",
+      "elev_m": 340
+    },
+    {
+      "date": "1934-11-20",
+      "place": "湖南蓝山—宁远（入湘南前锋）",
+      "lon": 112.18,
+      "lat": 25.42,
+      "day_km": 28,
+      "activity": "march",
+      "summary": "攻破粤汉铁路后经临武、蓝山直扑道县湘江前哨。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact",
+      "elev_m": 275
+    },
+    {
       "date": "1934-11-25",
       "place": "湖南道县西进全州方向",
       "lon": 111.58,
@@ -36,7 +124,11 @@
       "activity": "battle",
       "summary": "红一军团红二师、红一师在觉山铺一线死守阻击南下湘军刘建绪部，为中央纵队渡江争取时间。",
       "source": "《中国工农红军长征史》第一章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        13500,
+        14500
+      ]
     },
     {
       "date": "1934-12-01",
@@ -49,6 +141,78 @@
       "summary": "完成北翼阻击任务后交替掩护西撤渡过湘江，进入越城岭山区。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "exact"
+    },
+    {
+      "date": "1934-12-05",
+      "place": "广西资源老山界（翻越越城岭）",
+      "lon": 110.48,
+      "lat": 25.88,
+      "day_km": 22,
+      "activity": "mountain",
+      "summary": "翻越五岭西段老山界，甩开桂军追击向湖南通道机动。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact",
+      "elev_m": 1143
+    },
+    {
+      "date": "1934-12-12",
+      "place": "湖南通道（通道转兵先头）",
+      "lon": 109.78,
+      "lat": 26.16,
+      "day_km": 24,
+      "activity": "march",
+      "summary": "奉命放弃北上湘西，率先转向贵州黎平方向西进。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact",
+      "elev_m": 376
+    },
+    {
+      "date": "1934-12-18",
+      "place": "贵州黎平（先头部队进占黎平）",
+      "lon": 109.14,
+      "lat": 26.23,
+      "day_km": 22,
+      "activity": "march",
+      "summary": "攻占黎平城并警卫中央政治局黎平会议召开。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact",
+      "elev_m": 736
+    },
+    {
+      "date": "1934-12-27",
+      "place": "贵州施秉—黄平（挺进乌江南岸）",
+      "lon": 107.98,
+      "lat": 26.98,
+      "day_km": 26,
+      "activity": "march",
+      "summary": "经剑河、施秉连克黄平、余庆，直抵乌江边准备强渡。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact",
+      "elev_m": 889
+    },
+    {
+      "date": "1935-01-02",
+      "place": "贵州瓮安回龙场（强渡乌江）",
+      "lon": 107.42,
+      "lat": 27.18,
+      "day_km": 24,
+      "activity": "crossing",
+      "summary": "红一军团强渡乌江回龙场渡口，抢占江北滩头阵地。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact",
+      "elev_m": 997
+    },
+    {
+      "date": "1935-01-09",
+      "place": "贵州遵义（警卫遵义会议）",
+      "lon": 106.93,
+      "lat": 27.71,
+      "day_km": 24,
+      "activity": "rest",
+      "summary": "进驻遵义并向娄山关、桐梓警戒川军南犯。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact",
+      "elev_m": 921
     },
     {
       "date": "1935-01-19",
@@ -84,7 +248,11 @@
       "activity": "rest",
       "summary": "抵达扎西地区进行整编，准备回师东进黔北。",
       "source": "《中国工农红军长征史》第三章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        12000,
+        13000
+      ]
     },
     {
       "date": "1935-02-19",
@@ -147,6 +315,30 @@
       "confidence": "exact"
     },
     {
+      "date": "1935-04-17",
+      "place": "贵州惠水—紫云（南下绕敌西进）",
+      "lon": 106.12,
+      "lat": 25.82,
+      "day_km": 30,
+      "activity": "march",
+      "summary": "佯攻贵阳后挥师西南经惠水、紫云直奔北盘江。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact",
+      "elev_m": 1340
+    },
+    {
+      "date": "1935-04-24",
+      "place": "云南曲靖沾益（威逼昆明）",
+      "lon": 103.82,
+      "lat": 25.6,
+      "day_km": 34,
+      "activity": "march",
+      "summary": "越过盘江横扫滇东沾益、曲靖，随即西北直插金沙江。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact",
+      "elev_m": 1859
+    },
+    {
       "date": "1935-04-29",
       "place": "云南寻甸—禄劝（直扑金沙江）",
       "lon": 102.78,
@@ -157,6 +349,30 @@
       "summary": "威逼昆明后迅速折向西北，急行军直奔金沙江龙街渡、皎平渡方向。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "exact"
+    },
+    {
+      "date": "1935-05-04",
+      "place": "云南禄劝龙街渡—皎平渡（巧渡金沙江）",
+      "lon": 102.39,
+      "lat": 26.29,
+      "day_km": 28,
+      "activity": "crossing",
+      "summary": "在龙街渡佯动后转至皎平渡顺利北渡金沙江。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact",
+      "elev_m": 1465
+    },
+    {
+      "date": "1935-05-14",
+      "place": "四川会理—德昌（沿安宁河北上）",
+      "lon": 102.18,
+      "lat": 27.42,
+      "day_km": 28,
+      "activity": "march",
+      "summary": "围攻会理掩护主力休整后北进德昌、西昌外围。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "exact",
+      "elev_m": 1359
     },
     {
       "date": "1935-05-22",
@@ -192,7 +408,11 @@
       "activity": "forced_march",
       "summary": "红一军团红二师红四团一昼夜急行军 240 里赶抵泸定，二十二勇士攀铁索夺桥，打通全军北上生命线。",
       "source": "《中国工农红军长征史》第四章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        9500,
+        10500
+      ]
     },
     {
       "date": "1935-06-12",
@@ -204,7 +424,35 @@
       "activity": "mountain",
       "summary": "红一军团红四团作为全军先头部队成功翻越第一座大雪山夹金山，在山北达维镇与红四方面军先头部队会师。",
       "source": "《中国工农红军长征史》第五章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        8000,
+        8800
+      ]
+    },
+    {
+      "date": "1935-07-05",
+      "place": "四川小金两河口—卓克基（翻越梦笔山）",
+      "lon": 102.36,
+      "lat": 31.68,
+      "day_km": 22,
+      "activity": "mountain",
+      "summary": "翻越梦笔山赴马尔康卓克基、黑水芦花集结。",
+      "source": "《中国工农红军长征史》第五章",
+      "confidence": "exact",
+      "elev_m": 4432
+    },
+    {
+      "date": "1935-08-06",
+      "place": "四川松潘毛儿盖（右路军前锋待命）",
+      "lon": 103.04,
+      "lat": 32.69,
+      "day_km": 22,
+      "activity": "rest",
+      "summary": "集结毛儿盖准备打通松潘草地北上走廊。",
+      "source": "《中国工农红军长征史》第五章",
+      "confidence": "exact",
+      "elev_m": 3635
     },
     {
       "date": "1935-08-21",
@@ -216,7 +464,23 @@
       "activity": "grassland",
       "summary": "红一军团作为右路军先遣前锋从毛儿盖出发，顶风冒雪穿越高寒沼泽松潘草地，率先抵达班佑地区。",
       "source": "《中国工农红军长征史》第五章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        5800,
+        6400
+      ]
+    },
+    {
+      "date": "1935-09-10",
+      "place": "四川若尔盖巴西—俄界（先行北上）",
+      "lon": 103.42,
+      "lat": 33.76,
+      "day_km": 22,
+      "activity": "march",
+      "summary": "巴西紧急决断后率先北出俄界整编为陕甘支队第一纵队。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact",
+      "elev_m": 3392
     },
     {
       "date": "1935-09-17",
@@ -231,6 +495,42 @@
       "confidence": "exact"
     },
     {
+      "date": "1935-09-22",
+      "place": "甘肃宕昌哈达铺—榜罗镇",
+      "lon": 104.72,
+      "lat": 34.62,
+      "day_km": 26,
+      "activity": "march",
+      "summary": "攻克腊子口后经哈达铺休整，进抵通渭榜罗镇。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact",
+      "elev_m": 2066
+    },
+    {
+      "date": "1935-10-07",
+      "place": "宁夏隆德六盘山（翻越六盘山）",
+      "lon": 106.21,
+      "lat": 35.67,
+      "day_km": 28,
+      "activity": "mountain",
+      "summary": "翻越六盘山击溃敌骑兵拦阻，直插陕北吴起镇。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact",
+      "elev_m": 2771
+    },
+    {
+      "date": "1935-10-13",
+      "place": "甘肃环县曲子镇（进入陕甘苏区边界）",
+      "lon": 107.28,
+      "lat": 36.38,
+      "day_km": 28,
+      "activity": "march",
+      "summary": "经环县向东挺进陕北保安、吴起镇方向。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact",
+      "elev_m": 1420
+    },
+    {
       "date": "1935-10-19",
       "place": "陕西吴起镇（改编陕甘支队抵陕北）",
       "lon": 108.176,
@@ -240,7 +540,11 @@
       "activity": "join",
       "summary": "红一军团整编为陕甘支队第一纵队，翻越六盘山后顺利抵达陕北吴起镇胜利会师。",
       "source": "《中国工农红军长征史》第六章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        3600,
+        4000
+      ]
     }
   ]
 }

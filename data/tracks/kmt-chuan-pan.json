@@ -7,9 +7,12 @@
       "place": "四川赤水—习水北（川南南下堵截）",
       "lon": 105.82,
       "lat": 28.56,
-      "elev_m": 480,
+      "elev_m": 522,
       "activity": "blocking",
-      "strength_est": [35000, 45000],
+      "strength_est": [
+        35000,
+        45000
+      ],
       "summary": "潘文华指挥郭勋祺、廖泽等部川军由川南急进赤水、土城方向，企图阻止中央红军北渡长江。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "exact"
@@ -19,9 +22,12 @@
       "place": "贵州习水土城青杠坡（郭勋祺旅激战）",
       "lon": 106.03,
       "lat": 28.31,
-      "elev_m": 620,
+      "elev_m": 601,
       "activity": "battle",
-      "strength_est": [32000, 40000],
+      "strength_est": [
+        32000,
+        40000
+      ],
       "summary": "郭勋祺模范师在青杠坡与红三、五军团激烈交战，援军陆续赶到后迫使红军撤出战斗一渡赤水。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "exact"
@@ -31,9 +37,12 @@
       "place": "四川叙永—古蔺（川南围堵）",
       "lon": 105.62,
       "lat": 28.12,
-      "elev_m": 850,
+      "elev_m": 1155,
       "activity": "pursuit",
-      "strength_est": [32000, 38000],
+      "strength_est": [
+        32000,
+        38000
+      ],
       "summary": "向古蔺、叙永压迫扎西整编后的红军，随后被红军二渡赤水甩在川南。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "approx"
@@ -43,9 +52,12 @@
       "place": "四川古蔺—二郎滩北岸（合围扑空）",
       "lon": 106.02,
       "lat": 28.14,
-      "elev_m": 710,
+      "elev_m": 451,
       "activity": "pursuit",
-      "strength_est": [30000, 36000],
+      "strength_est": [
+        30000,
+        36000
+      ],
       "summary": "三渡赤水后向川南合围，随即被红军秘密四渡赤水东返甩开。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "approx"
@@ -55,9 +67,12 @@
       "place": "四川天全—芦山（川西阻截）",
       "lon": 102.82,
       "lat": 30.12,
-      "elev_m": 820,
+      "elev_m": 789,
       "activity": "blocking",
-      "strength_est": [30000, 35000],
+      "strength_est": [
+        30000,
+        35000
+      ],
       "summary": "西调天全、芦山一线，企图阻挡中央红军翻越夹金山与红四方面军会师。",
       "source": "《中国工农红军长征史》第五章",
       "confidence": "approx"

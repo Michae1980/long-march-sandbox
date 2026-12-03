@@ -51,6 +51,18 @@
       "confidence": "exact"
     },
     {
+      "date": "1934-10-30",
+      "place": "江西崇义—大余（突破第一道封锁线后西进）",
+      "lon": 114.31,
+      "lat": 25.68,
+      "day_km": 24,
+      "activity": "march",
+      "summary": "突破安远信丰封锁线后经崇义、大余翻越五岭东段进入湘粤边。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact",
+      "elev_m": 398
+    },
+    {
       "date": "1934-11-05",
       "place": "湖南汝城—桂东间（突破第二道封锁线）",
       "lon": 113.68,
@@ -67,6 +79,18 @@
       "confidence": "exact"
     },
     {
+      "date": "1934-11-10",
+      "place": "广东乐昌九峰—湖南宜章东（跨粤汉线前）",
+      "lon": 113.34,
+      "lat": 25.31,
+      "day_km": 26,
+      "activity": "march",
+      "summary": "突破第二道封锁线后经九峰山向粤汉铁路宜章段急进。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact",
+      "elev_m": 1014
+    },
+    {
       "date": "1934-11-15",
       "place": "湖南宜章—临武间（突破第三道封锁线）",
       "lon": 112.95,
@@ -81,6 +105,18 @@
       "summary": "突破粤汉铁路沿线第三道封锁线，进至湘南道县、江华地区。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "exact"
+    },
+    {
+      "date": "1934-11-20",
+      "place": "湖南蓝山—宁远（突破第三道封锁线入湘南）",
+      "lon": 112.19,
+      "lat": 25.38,
+      "day_km": 28,
+      "activity": "march",
+      "summary": "经临武、蓝山向道县方向推进，准备抢渡湘江。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact",
+      "elev_m": 281
     },
     {
       "date": "1934-11-25",
@@ -209,6 +245,30 @@
       "summary": "政治局黎平会议正式决定向川黔边建立新根据地，否定北上湘西钻口袋的错误方针。",
       "source": "《中国工农红军长征史》第二章",
       "confidence": "exact"
+    },
+    {
+      "date": "1934-12-23",
+      "place": "贵州剑河—台江（进入黔东南）",
+      "lon": 108.44,
+      "lat": 26.73,
+      "day_km": 26,
+      "activity": "march",
+      "summary": "黎平会议后经锦屏、剑河、台江向施秉、黄平机动。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact",
+      "elev_m": 647
+    },
+    {
+      "date": "1934-12-28",
+      "place": "贵州黄平—施秉（渡清水江逼近乌江）",
+      "lon": 107.9,
+      "lat": 26.91,
+      "day_km": 26,
+      "activity": "march",
+      "summary": "攻占施秉、黄平并由余庆向瓮安猴场推进，准备强渡乌江。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact",
+      "elev_m": 781
     },
     {
       "date": "1935-01-01",
@@ -479,6 +539,42 @@
       "confidence": "exact"
     },
     {
+      "date": "1935-04-16",
+      "place": "贵州惠水—长顺（甩开贵阳西进）",
+      "lon": 106.45,
+      "lat": 26.03,
+      "day_km": 30,
+      "activity": "march",
+      "summary": "调出滇军后经长顺、紫云向北盘江方向大步西进。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact",
+      "elev_m": 1155
+    },
+    {
+      "date": "1935-04-21",
+      "place": "贵州贞丰—兴仁（抢渡北盘江）",
+      "lon": 105.45,
+      "lat": 25.43,
+      "day_km": 32,
+      "activity": "crossing",
+      "summary": "渡过北盘江连克贞丰、兴仁、兴义外围，直指云南。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact",
+      "elev_m": 1423
+    },
+    {
+      "date": "1935-04-25",
+      "place": "云南富源—曲靖沾益（挺进滇东）",
+      "lon": 103.85,
+      "lat": 25.58,
+      "day_km": 34,
+      "activity": "forced_march",
+      "summary": "抢占白水、曲靖一线威逼昆明，迫使龙云急调省防军回守。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact",
+      "elev_m": 1856
+    },
+    {
       "date": "1935-04-28",
       "place": "云南寻甸—嵩明（威逼昆明）",
       "lon": 103.11,
@@ -500,7 +596,11 @@
       "activity": "crossing",
       "summary": "凭借七只木船九天九夜全部渡过金沙江，彻底摆脱数十万国民党军围追堵截。",
       "source": "《中国工农红军长征史》第三章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        28000,
+        31000
+      ]
     },
     {
       "date": "1935-05-12",
@@ -513,6 +613,30 @@
       "summary": "政治局扩大会议统一战略意志，决定北渡大渡河与红四方面军会合。",
       "source": "《中国工农红军长征史》第四章",
       "confidence": "exact"
+    },
+    {
+      "date": "1935-05-18",
+      "place": "四川德昌—西昌礼州（北上安宁河谷）",
+      "lon": 102.18,
+      "lat": 27.55,
+      "day_km": 30,
+      "activity": "march",
+      "summary": "经会理外围沿安宁河谷经德昌、西昌直奔冕宁彝区。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "exact",
+      "elev_m": 1468
+    },
+    {
+      "date": "1935-05-22",
+      "place": "四川冕宁—拖乌（过彝海抵大渡河边）",
+      "lon": 102.17,
+      "lat": 28.55,
+      "day_km": 28,
+      "activity": "march",
+      "summary": "经冕宁顺利通过彝族聚居区，先遣队逼近大渡河安顺场。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "exact",
+      "elev_m": 1775
     },
     {
       "date": "1935-05-25",
@@ -536,7 +660,11 @@
       "activity": "forced_march",
       "summary": "红四团昼夜急行军 240 里夺取泸定铁索桥，为主力打通北上川西通道。",
       "source": "《中国工农红军长征史》第四章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        24000,
+        26000
+      ]
     },
     {
       "date": "1935-06-12",
@@ -548,7 +676,47 @@
       "activity": "mountain",
       "summary": "红一方面军翻越第一座大雪山夹金山，随后在达维、懋功与红四方面军会师。",
       "source": "《中国工农红军长征史》第五章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        19000,
+        21000
+      ]
+    },
+    {
+      "date": "1935-06-26",
+      "place": "四川小金两河口（两河口会议）",
+      "lon": 102.52,
+      "lat": 31.32,
+      "day_km": 22,
+      "activity": "meeting",
+      "summary": "中共中央政治局在两河口召开会议，确立集中主力北上创建川陕甘根据地方针。",
+      "source": "《中国工农红军长征史》第五章",
+      "confidence": "exact",
+      "elev_m": 3680
+    },
+    {
+      "date": "1935-07-12",
+      "place": "四川马尔康卓克基—黑水（翻越梦笔山）",
+      "lon": 102.32,
+      "lat": 31.88,
+      "day_km": 22,
+      "activity": "mountain",
+      "summary": "经梦笔山、长板山等大雪山进驻卓克基、芦花地区筹粮。",
+      "source": "《中国工农红军长征史》第五章",
+      "confidence": "exact",
+      "elev_m": 3199
+    },
+    {
+      "date": "1935-08-05",
+      "place": "四川松潘毛儿盖（沙窝会议集结）",
+      "lon": 103.05,
+      "lat": 32.68,
+      "day_km": 24,
+      "activity": "meeting",
+      "summary": "翻越仓德雪山抵达毛儿盖，召开沙窝会议重申北上方针并分编左右两路军。",
+      "source": "《中国工农红军长征史》第五章",
+      "confidence": "exact",
+      "elev_m": 3501
     },
     {
       "date": "1935-08-21",
@@ -560,7 +728,35 @@
       "activity": "grassland",
       "summary": "右路军穿越人迹罕至的高寒沼泽松潘草地，克服严寒饥饿抵达巴西、班佑地区。",
       "source": "《中国工农红军长征史》第五章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        11500,
+        13000
+      ]
+    },
+    {
+      "date": "1935-09-09",
+      "place": "四川若尔盖巴西（巴西紧急会议）",
+      "lon": 103.24,
+      "lat": 33.65,
+      "day_km": 18,
+      "activity": "meeting",
+      "summary": "连夜在巴西召开紧急会议抵制张国焘南下企图，决定率一、三军团先行北上。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact",
+      "elev_m": 3143
+    },
+    {
+      "date": "1935-09-12",
+      "place": "甘肃迭部俄界（俄界会议整编陕甘支队）",
+      "lon": 103.52,
+      "lat": 33.92,
+      "day_km": 20,
+      "activity": "meeting",
+      "summary": "俄界会议将中央红军整编为陕甘支队，轻装突进甘南。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact",
+      "elev_m": 3140
     },
     {
       "date": "1935-09-17",
@@ -572,7 +768,59 @@
       "activity": "battle",
       "summary": "红四团夜袭天险腊子口，打开红军进入甘南平原和陕北的最后一道关口。",
       "source": "《中国工农红军长征史》第六章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        7500,
+        8500
+      ]
+    },
+    {
+      "date": "1935-09-21",
+      "place": "甘肃宕昌哈达铺（确立落脚陕北）",
+      "lon": 104.26,
+      "lat": 34.05,
+      "day_km": 24,
+      "activity": "meeting",
+      "summary": "从报纸获悉陕北红军根据地尚在，正式作出“到陕北去”战略决策。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact",
+      "elev_m": 2667
+    },
+    {
+      "date": "1935-09-28",
+      "place": "甘肃通渭榜罗镇（榜罗镇会议）",
+      "lon": 105.08,
+      "lat": 35.12,
+      "day_km": 28,
+      "activity": "meeting",
+      "summary": "政治局常委会在榜罗镇召开会议，正式把落脚点定在陕北苏区。",
+      "source": "《中国共产党历史》第一卷",
+      "confidence": "exact",
+      "elev_m": 1731
+    },
+    {
+      "date": "1935-10-07",
+      "place": "宁夏隆德六盘山（翻越六盘山）",
+      "lon": 106.21,
+      "lat": 35.67,
+      "day_km": 28,
+      "activity": "mountain",
+      "summary": "击溃敌骑兵堵截翻越长征最后一座高山六盘山，毛泽东赋《清平乐·六盘山》。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact",
+      "elev_m": 2771
+    },
+    {
+      "date": "1935-10-13",
+      "place": "甘肃环县曲子镇（进入陕甘边）",
+      "lon": 107.28,
+      "lat": 36.38,
+      "day_km": 28,
+      "activity": "march",
+      "summary": "经镇原、环县穿插进入陕甘边界，距吴起镇仅数日行程。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact",
+      "elev_m": 1420
     },
     {
       "date": "1935-10-19",
@@ -589,6 +837,162 @@
       "summary": "中共中央与陕甘支队到达吴起镇，与陕北红军会师，中央红军长征胜利结束。",
       "source": "《中国工农红军长征史》第六章",
       "confidence": "exact"
+    },
+    {
+      "date": "1935-10-21",
+      "place": "陕西吴起镇（「切尾巴」战斗）",
+      "lon": 108.16,
+      "lat": 36.91,
+      "day_km": 18,
+      "activity": "battle",
+      "strength_est": [
+        7500,
+        8200
+      ],
+      "summary": "彭德怀指挥陕甘支队在吴起镇伏击尾追马鸿宾、何柱国骑兵，打退追敌巩固落脚点。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact",
+      "elev_m": 1387
+    },
+    {
+      "date": "1935-11-05",
+      "place": "陕西甘泉象鼻子湾（与红十五军团会师）",
+      "lon": 109.35,
+      "lat": 36.28,
+      "day_km": 26,
+      "activity": "join",
+      "strength_est": [
+        11000,
+        12000
+      ],
+      "summary": "陕甘支队南下甘泉象鼻子湾与红十五军团会合，恢复红一方面军番号。",
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact",
+      "elev_m": 1089
+    },
+    {
+      "date": "1935-11-21",
+      "place": "陕西富县直罗镇（直罗镇大捷）",
+      "lon": 109.03,
+      "lat": 35.98,
+      "day_km": 24,
+      "activity": "battle",
+      "strength_est": [
+        11000,
+        12500
+      ],
+      "summary": "毛泽东、周恩来、彭德怀指挥红一方面军全歼东北军第109师，举行奠基礼粉碎第三次围剿。",
+      "source": "《中国共产党历史》第一卷",
+      "confidence": "exact",
+      "elev_m": 1063
+    },
+    {
+      "date": "1935-12-17",
+      "place": "陕西子长瓦窑堡（瓦窑堡会议）",
+      "lon": 109.68,
+      "lat": 37.14,
+      "day_km": 26,
+      "activity": "meeting",
+      "strength_est": [
+        12000,
+        13000
+      ],
+      "summary": "中共中央政治局召开瓦窑堡会议，正式确立建立抗日民族统一战线的战略方针。",
+      "source": "《中国共产党历史》第一卷",
+      "confidence": "exact",
+      "elev_m": 1128
+    },
+    {
+      "date": "1936-02-20",
+      "place": "陕西清涧—山西石楼（东征渡黄河）",
+      "lon": 110.56,
+      "lat": 37.01,
+      "day_km": 28,
+      "activity": "crossing",
+      "strength_est": [
+        13000,
+        15000
+      ],
+      "summary": "红一方面军以中国人民红军抗日先锋军名义东渡黄河入晋抗日宣传与扩红筹款。",
+      "source": "《中国共产党历史》第一卷",
+      "confidence": "exact",
+      "elev_m": 931
+    },
+    {
+      "date": "1936-05-05",
+      "place": "陕西延川—志丹保安（回师西征准备）",
+      "lon": 108.77,
+      "lat": 36.82,
+      "day_km": 30,
+      "activity": "rest",
+      "strength_est": [
+        15000,
+        17000
+      ],
+      "summary": "为避免内战消耗回师河西进驻保安，组建西方野战军西征宁夏甘肃迎接二、四方面军。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 1284
+    },
+    {
+      "date": "1936-06-20",
+      "place": "宁夏同心豫旺（西征开辟新苏区）",
+      "lon": 106.28,
+      "lat": 36.84,
+      "day_km": 28,
+      "activity": "march",
+      "strength_est": [
+        17000,
+        19000
+      ],
+      "summary": "彭德怀率西方野战军西进豫旺、海原一带打击马鸿宾部，控制甘宁交界接应走廊。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 1602
+    },
+    {
+      "date": "1936-08-10",
+      "place": "甘肃静宁—海原（西征军控制陕甘宁走廊）",
+      "lon": 105.65,
+      "lat": 36.22,
+      "day_km": 26,
+      "activity": "march",
+      "summary": "西方野战军巩固海原、同心一线，准备接应红二、四方面军北上。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 2260
+    },
+    {
+      "date": "1936-10-09",
+      "place": "甘肃会宁（迎红四方面军会师）",
+      "lon": 105.054,
+      "lat": 35.693,
+      "day_km": 26,
+      "activity": "join",
+      "strength_est": [
+        19000,
+        21000
+      ],
+      "summary": "红一方面军接应部队在会宁与红四方面军胜利会师。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "exact",
+      "elev_m": 1732
+    },
+    {
+      "date": "1936-10-22",
+      "place": "宁夏西吉将台堡（三大主力大会师）",
+      "lon": 105.84,
+      "lat": 35.89,
+      "day_km": 24,
+      "activity": "join",
+      "strength_est": [
+        20000,
+        22000
+      ],
+      "summary": "红一方面军红一军团、红十五军团代表在将台堡与红二方面军胜利会师，长征圆满结束。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 1840
     }
   ]
 }

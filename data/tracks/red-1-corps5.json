@@ -3,6 +3,94 @@
   "notes": "红五军团（后卫铁卫，含红34师湘江东岸殿后）在湘江战役与四渡赤水期间的关键日轨迹。",
   "points": [
     {
+      "date": "1934-10-10",
+      "place": "江西于都段屋（全军总后卫出发）",
+      "lon": 115.48,
+      "lat": 25.98,
+      "day_km": 0,
+      "activity": "blocking",
+      "strength_est": [
+        11800,
+        12200
+      ],
+      "summary": "董振堂、李卓然率红五军团担任全军总后卫，掩护中央纵队与伤重人员安全撤出苏区。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact",
+      "elev_m": 129
+    },
+    {
+      "date": "1934-10-25",
+      "place": "江西信丰坪石（掩护突破第一道封锁线）",
+      "lon": 114.97,
+      "lat": 25.41,
+      "day_km": 24,
+      "activity": "blocking",
+      "strength_est": [
+        11200,
+        11800
+      ],
+      "summary": "阻击粤军与追剿中央军先头部队，保障后勤辎重渡过桃江。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx",
+      "elev_m": 147
+    },
+    {
+      "date": "1934-10-30",
+      "place": "江西大余（后卫掩护西进）",
+      "lon": 114.36,
+      "lat": 25.4,
+      "day_km": 24,
+      "activity": "blocking",
+      "summary": "全军后卫抗击尾追粤军，保障大队翻越五岭。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx",
+      "elev_m": 209
+    },
+    {
+      "date": "1934-11-05",
+      "place": "湖南桂东东翼（突破第二道封锁线）",
+      "lon": 113.75,
+      "lat": 25.56,
+      "day_km": 26,
+      "activity": "blocking",
+      "strength_est": [
+        10500,
+        11000
+      ],
+      "summary": "在桂东、汝城之间抗击尾追之敌，确保主力顺利向湘南机动。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx",
+      "elev_m": 756
+    },
+    {
+      "date": "1934-11-15",
+      "place": "湖南郴州宜章东（突破第三道封锁线）",
+      "lon": 113.02,
+      "lat": 25.42,
+      "day_km": 26,
+      "activity": "blocking",
+      "strength_est": [
+        9600,
+        10200
+      ],
+      "summary": "沿粤汉线东侧掩护主力过铁路后迅速西撤跟进。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx",
+      "elev_m": 209
+    },
+    {
+      "date": "1934-11-20",
+      "place": "湖南蓝山（阻击湘南追敌）",
+      "lon": 112.22,
+      "lat": 25.38,
+      "day_km": 26,
+      "activity": "blocking",
+      "summary": "突破粤汉线后在蓝山一带掩护全军向道县转移。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx",
+      "elev_m": 266
+    },
+    {
       "date": "1934-11-25",
       "place": "湖南道县东翼（掩护全军后尾）",
       "lon": 111.72,
@@ -36,7 +124,11 @@
       "activity": "battle",
       "summary": "红五军团主力拼死掩护军委纵队渡江，陈树湘率红34师在湘江东岸被敌切断仍死战到底。",
       "source": "《中国工农红军长征史》第一章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        5200,
+        6000
+      ]
     },
     {
       "date": "1934-12-01",
@@ -49,6 +141,30 @@
       "summary": "红五军团主力完成殿后任务后强渡湘江西撤，红34师大部壮烈牺牲。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "exact"
+    },
+    {
+      "date": "1934-12-12",
+      "place": "湖南通道—贵州黎平（后卫跟进）",
+      "lon": 109.45,
+      "lat": 26.18,
+      "day_km": 24,
+      "activity": "march",
+      "summary": "经老山界进入通道、黎平，接收原红八军团余部并入建制。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact",
+      "elev_m": 453
+    },
+    {
+      "date": "1935-01-05",
+      "place": "贵州瓮安江界河—遵义南（后卫渡乌江）",
+      "lon": 107.38,
+      "lat": 27.2,
+      "day_km": 24,
+      "activity": "crossing",
+      "summary": "最后梯队渡过乌江并阻击尾追周浑元、吴奇伟部。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact",
+      "elev_m": 1058
     },
     {
       "date": "1935-01-28",
@@ -111,6 +227,30 @@
       "confidence": "exact"
     },
     {
+      "date": "1935-04-04",
+      "place": "贵州息烽—乌江北（四渡后殿后渡江）",
+      "lon": 106.7,
+      "lat": 27.16,
+      "day_km": 24,
+      "activity": "crossing",
+      "summary": "在乌江沿线阻敌掩护主力直插贵阳、云南。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact",
+      "elev_m": 929
+    },
+    {
+      "date": "1935-04-22",
+      "place": "贵州贞丰—云南曲靖（西进后卫）",
+      "lon": 104.25,
+      "lat": 25.55,
+      "day_km": 32,
+      "activity": "march",
+      "summary": "跨北盘江经沾益、寻甸跟进主力赴金沙江。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact",
+      "elev_m": 1831
+    },
+    {
       "date": "1935-05-05",
       "place": "云南禄劝皎平渡南岸（石板河阻击掩护渡江）",
       "lon": 102.42,
@@ -120,7 +260,83 @@
       "activity": "blocking",
       "summary": "在皎平渡以南石板河坚守九昼夜阻击吴奇伟纵队，确保全军安全巧渡金沙江。",
       "source": "《中国工农红军长征史》第三章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        3800,
+        4200
+      ]
+    },
+    {
+      "date": "1935-05-09",
+      "place": "云南禄劝皎平渡（最后毁船渡江）",
+      "lon": 102.388,
+      "lat": 26.298,
+      "day_km": 18,
+      "activity": "crossing",
+      "strength_est": [
+        3700,
+        4100
+      ],
+      "summary": "完成石板河九昼夜阻击后撤至皎平渡安全渡江并焚毁渡船，被军委通令嘉奖为铁流后卫。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact",
+      "elev_m": 931
+    },
+    {
+      "date": "1935-05-18",
+      "place": "四川会理—德昌（后卫北进安宁河）",
+      "lon": 102.2,
+      "lat": 27.38,
+      "day_km": 28,
+      "activity": "march",
+      "summary": "随主力沿安宁河谷北进阻击尾追川军。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "exact",
+      "elev_m": 1392
+    },
+    {
+      "date": "1935-05-30",
+      "place": "四川泸定—大渡河后卫",
+      "lon": 102.23,
+      "lat": 29.89,
+      "day_km": 28,
+      "activity": "blocking",
+      "strength_est": [
+        3400,
+        3800
+      ],
+      "summary": "随主力沿大渡河西岸北进过泸定桥，继续掩护全军后尾。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "exact",
+      "elev_m": 1880
+    },
+    {
+      "date": "1935-06-13",
+      "place": "四川宝兴夹金山南麓（掩护翻越雪山）",
+      "lon": 102.78,
+      "lat": 30.65,
+      "day_km": 22,
+      "activity": "mountain",
+      "summary": "过泸定桥后经天全、宝兴掩护全军翻越夹金山。",
+      "source": "《中国工农红军长征史》第五章",
+      "confidence": "exact",
+      "elev_m": 2568
+    },
+    {
+      "date": "1935-06-20",
+      "place": "四川小金懋功（翻越夹金山编入左路军）",
+      "lon": 102.36,
+      "lat": 30.99,
+      "day_km": 22,
+      "activity": "mountain",
+      "strength_est": [
+        2900,
+        3200
+      ],
+      "summary": "翻越夹金山后随红四方面军编入左路军，后按编制序列转战川康并整编入红三十二军。",
+      "source": "《中国工农红军长征史》第五章",
+      "confidence": "exact",
+      "elev_m": 3066
     }
   ]
 }

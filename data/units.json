@@ -13,7 +13,10 @@
       "line_style": "solid",
       "from_date": "1934-10-10",
       "to_date": "1936-10-22",
-      "initial_strength": [86000, 86800],
+      "initial_strength": [
+        86000,
+        86800
+      ],
       "source": "《中国工农红军长征史》（中共党史出版社）"
     },
     {
@@ -72,8 +75,13 @@
       "line_style": "solid",
       "from_date": "1934-10-10",
       "to_date": "1936-10-22",
-      "initial_strength": [32000, 35000],
-      "source": "《中国工农红军长征史》"
+      "initial_strength": [
+        32000,
+        35000
+      ],
+      "source": "《中国工农红军长征史》",
+      "curve_bias": 0.06,
+      "route_note": "红一方面军主力 · 含红一、红三、红五、红八、红九军团"
     },
     {
       "id": "red-1-corps1",
@@ -101,8 +109,13 @@
       "line_style": "solid",
       "from_date": "1934-10-10",
       "to_date": "1935-10-19",
-      "initial_strength": [19800, 20000],
-      "source": "《中国工农红军长征史》"
+      "initial_strength": [
+        19800,
+        20000
+      ],
+      "source": "《中国工农红军长征史》",
+      "curve_bias": -0.14,
+      "route_note": "属中央纵队主线 · 将领：林彪、聂荣臻、左权"
     },
     {
       "id": "red-1-corps3",
@@ -136,8 +149,13 @@
       "line_style": "solid",
       "from_date": "1934-10-10",
       "to_date": "1935-10-19",
-      "initial_strength": [17800, 18000],
-      "source": "《中国工农红军长征史》"
+      "initial_strength": [
+        17800,
+        18000
+      ],
+      "source": "《中国工农红军长征史》",
+      "curve_bias": 0.16,
+      "route_note": "属中央纵队主线 · 将领：彭德怀、杨尚昆、邓萍/叶剑英"
     },
     {
       "id": "red-1-corps5",
@@ -165,8 +183,33 @@
       "line_style": "solid",
       "from_date": "1934-10-10",
       "to_date": "1935-06-30",
-      "initial_strength": [12000, 12200],
-      "source": "《中国工农红军长征史》"
+      "initial_strength": [
+        12000,
+        12200
+      ],
+      "source": "《中国工农红军长征史》",
+      "curve_bias": -0.22,
+      "route_note": "属中央纵队主线 · 将领：董振堂、李卓然"
+    },
+    {
+      "id": "red-1-corps8",
+      "name": "红八军团（湘江后并入五军团）",
+      "short_name": "八军团",
+      "faction": "red",
+      "echelon": "corps",
+      "parent_id": "red-1",
+      "commander": "军团长周昆、政委黄甦、政治部主任罗荣桓",
+      "route_note": "属中央纵队主线 · 将领：周昆、黄甦、罗荣桓（1934.12 黎平整编并入五军团）",
+      "curve_bias": 0.18,
+      "color": "#d46a4e",
+      "line_style": "solid",
+      "from_date": "1934-10-10",
+      "to_date": "1934-12-18",
+      "initial_strength": [
+        10500,
+        10900
+      ],
+      "source": "《中国工农红军长征史》第一—二章"
     },
     {
       "id": "red-1-corps9",
@@ -194,8 +237,13 @@
       "line_style": "solid",
       "from_date": "1934-10-10",
       "to_date": "1935-06-30",
-      "initial_strength": [11500, 11800],
-      "source": "《中国工农红军长征史》"
+      "initial_strength": [
+        11500,
+        11800
+      ],
+      "source": "《中国工农红军长征史》",
+      "curve_bias": 0.22,
+      "route_note": "属中央纵队主线 · 将领：罗炳辉、蔡树藩/何长工"
     },
     {
       "id": "red-2",
@@ -223,8 +271,13 @@
       "line_style": "solid",
       "from_date": "1935-11-19",
       "to_date": "1936-10-22",
-      "initial_strength": [17000, 18000],
-      "source": "《中国工农红军长征史》第七章"
+      "initial_strength": [
+        17000,
+        18000
+      ],
+      "source": "《中国工农红军长征史》第七章",
+      "curve_bias": -0.12,
+      "route_note": "含红二军团、红六军团、红三十二军"
     },
     {
       "id": "red-4",
@@ -252,8 +305,13 @@
       "line_style": "solid",
       "from_date": "1935-03-28",
       "to_date": "1936-10-22",
-      "initial_strength": [80000, 82000],
-      "source": "《中国工农红军长征史》第八章"
+      "initial_strength": [
+        80000,
+        82000
+      ],
+      "source": "《中国工农红军长征史》第八章",
+      "curve_bias": 0.12,
+      "route_note": "含红四、红九、红三十、红三十一、红三十三军"
     },
     {
       "id": "red-25",
@@ -281,8 +339,13 @@
       "line_style": "solid",
       "from_date": "1934-11-16",
       "to_date": "1935-09-16",
-      "initial_strength": [2900, 3000],
-      "source": "《中国工农红军长征史》第九章"
+      "initial_strength": [
+        2900,
+        3000
+      ],
+      "source": "《中国工农红军长征史》第九章",
+      "curve_bias": 0.1,
+      "route_note": "独立成军 · 先达陕北后合编为红十五军团"
     },
     {
       "id": "kmt-xueyue",
@@ -296,8 +359,12 @@
       "line_style": "dashed",
       "from_date": "1934-10-20",
       "to_date": "1935-06-30",
-      "initial_strength": [80000, 100000],
-      "source": "《中国工农红军长征史》"
+      "initial_strength": [
+        80000,
+        100000
+      ],
+      "source": "《中国工农红军长征史》",
+      "curve_bias": -0.12
     },
     {
       "id": "kmt-wuqiwei",
@@ -311,8 +378,12 @@
       "line_style": "dashed",
       "from_date": "1934-10-24",
       "to_date": "1935-06-20",
-      "initial_strength": [35000, 40000],
-      "source": "《中国工农红军长征史》第一—三章"
+      "initial_strength": [
+        35000,
+        40000
+      ],
+      "source": "《中国工农红军长征史》第一—三章",
+      "curve_bias": 0.14
     },
     {
       "id": "kmt-zhouhunyuan",
@@ -326,8 +397,12 @@
       "line_style": "dashed",
       "from_date": "1934-10-22",
       "to_date": "1935-06-25",
-      "initial_strength": [38000, 42000],
-      "source": "《中国工农红军长征史》第一—三章"
+      "initial_strength": [
+        38000,
+        42000
+      ],
+      "source": "《中国工农红军长征史》第一—三章",
+      "curve_bias": -0.19
     },
     {
       "id": "kmt-yue",
@@ -341,8 +416,12 @@
       "line_style": "dashed",
       "from_date": "1934-10-15",
       "to_date": "1934-11-28",
-      "initial_strength": [60000, 80000],
-      "source": "《中国工农红军长征史》第一章"
+      "initial_strength": [
+        60000,
+        80000
+      ],
+      "source": "《中国工农红军长征史》第一章",
+      "curve_bias": 0.16
     },
     {
       "id": "kmt-xiang",
@@ -356,8 +435,12 @@
       "line_style": "dashed",
       "from_date": "1934-10-25",
       "to_date": "1934-12-15",
-      "initial_strength": [70000, 80000],
-      "source": "《中国工农红军长征史》第一章"
+      "initial_strength": [
+        70000,
+        80000
+      ],
+      "source": "《中国工农红军长征史》第一章",
+      "curve_bias": 0.12
     },
     {
       "id": "kmt-gui",
@@ -371,8 +454,12 @@
       "line_style": "dashed",
       "from_date": "1934-11-20",
       "to_date": "1934-12-10",
-      "initial_strength": [40000, 50000],
-      "source": "《中国工农红军长征史》第一章"
+      "initial_strength": [
+        40000,
+        50000
+      ],
+      "source": "《中国工农红军长征史》第一章",
+      "curve_bias": -0.15
     },
     {
       "id": "kmt-qian",
@@ -386,8 +473,12 @@
       "line_style": "dashed",
       "from_date": "1934-12-20",
       "to_date": "1935-04-15",
-      "initial_strength": [25000, 30000],
-      "source": "《中国工农红军长征史》第二—三章"
+      "initial_strength": [
+        25000,
+        30000
+      ],
+      "source": "《中国工农红军长征史》第二—三章",
+      "curve_bias": 0.15
     },
     {
       "id": "kmt-chuan",
@@ -401,8 +492,12 @@
       "line_style": "dashed",
       "from_date": "1935-01-15",
       "to_date": "1935-07-31",
-      "initial_strength": [80000, 100000],
-      "source": "《中国工农红军长征史》第三—五章"
+      "initial_strength": [
+        80000,
+        100000
+      ],
+      "source": "《中国工农红军长征史》第三—五章",
+      "curve_bias": -0.13
     },
     {
       "id": "kmt-chuan-pan",
@@ -416,8 +511,12 @@
       "line_style": "dashed",
       "from_date": "1935-01-20",
       "to_date": "1935-07-20",
-      "initial_strength": [35000, 45000],
-      "source": "《中国工农红军长征史》第三—四章"
+      "initial_strength": [
+        35000,
+        45000
+      ],
+      "source": "《中国工农红军长征史》第三—四章",
+      "curve_bias": 0.17
     },
     {
       "id": "kmt-dian",
@@ -431,8 +530,12 @@
       "line_style": "dashed",
       "from_date": "1935-02-05",
       "to_date": "1935-05-15",
-      "initial_strength": [30000, 40000],
-      "source": "《中国工农红军长征史》第三章"
+      "initial_strength": [
+        30000,
+        40000
+      ],
+      "source": "《中国工农红军长征史》第三章",
+      "curve_bias": 0.14
     },
     {
       "id": "kmt-liuwenhui",
@@ -446,8 +549,12 @@
       "line_style": "dashed",
       "from_date": "1935-05-05",
       "to_date": "1936-06-30",
-      "initial_strength": [28000, 35000],
-      "source": "《中国工农红军长征史》第四、八章"
+      "initial_strength": [
+        28000,
+        35000
+      ],
+      "source": "《中国工农红军长征史》第四、八章",
+      "curve_bias": -0.16
     },
     {
       "id": "kmt-dengxihou",
@@ -461,8 +568,12 @@
       "line_style": "dashed",
       "from_date": "1935-03-25",
       "to_date": "1936-03-15",
-      "initial_strength": [60000, 75000],
-      "source": "《中国工农红军长征史》第五、八章"
+      "initial_strength": [
+        60000,
+        75000
+      ],
+      "source": "《中国工农红军长征史》第五、八章",
+      "curve_bias": 0.15
     },
     {
       "id": "kmt-huzongnan",
@@ -476,8 +587,12 @@
       "line_style": "dashed",
       "from_date": "1935-06-15",
       "to_date": "1936-10-22",
-      "initial_strength": [35000, 45000],
-      "source": "《中国工农红军长征史》第五、八章"
+      "initial_strength": [
+        35000,
+        45000
+      ],
+      "source": "《中国工农红军长征史》第五、八章",
+      "curve_bias": -0.12
     },
     {
       "id": "kmt-ludachang",
@@ -491,8 +606,12 @@
       "line_style": "dashed",
       "from_date": "1935-08-25",
       "to_date": "1936-10-10",
-      "initial_strength": [10000, 12000],
-      "source": "《中国工农红军长征史》第六、八章"
+      "initial_strength": [
+        10000,
+        12000
+      ],
+      "source": "《中国工农红军长征史》第六、八章",
+      "curve_bias": 0.16
     },
     {
       "id": "kmt-dongbei",
@@ -506,8 +625,12 @@
       "line_style": "dashed",
       "from_date": "1935-09-10",
       "to_date": "1936-10-22",
-      "initial_strength": [100000, 130000],
-      "source": "《中国工农红军长征史》第六、八章"
+      "initial_strength": [
+        100000,
+        130000
+      ],
+      "source": "《中国工农红军长征史》第六、八章",
+      "curve_bias": -0.15
     },
     {
       "id": "kmt-majiajun",
@@ -521,8 +644,12 @@
       "line_style": "dashed",
       "from_date": "1935-09-25",
       "to_date": "1936-10-22",
-      "initial_strength": [45000, 60000],
-      "source": "《中国工农红军长征史》第六、八章"
+      "initial_strength": [
+        45000,
+        60000
+      ],
+      "source": "《中国工农红军长征史》第六、八章",
+      "curve_bias": 0.18
     },
     {
       "id": "kmt-fansongfu",
@@ -536,8 +663,12 @@
       "line_style": "dashed",
       "from_date": "1935-11-18",
       "to_date": "1936-06-25",
-      "initial_strength": [60000, 80000],
-      "source": "《中国工农红军长征史》第七章"
+      "initial_strength": [
+        60000,
+        80000
+      ],
+      "source": "《中国工农红军长征史》第七章",
+      "curve_bias": -0.14
     }
   ]
 }

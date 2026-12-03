@@ -31,6 +31,22 @@
       "confidence": "exact"
     },
     {
+      "date": "1935-04-18",
+      "place": "四川江油—北川（围城打援西进岷江）",
+      "lon": 104.74,
+      "lat": 31.78,
+      "day_km": 28,
+      "activity": "battle",
+      "strength_est": [
+        79000,
+        81000
+      ],
+      "summary": "攻破剑门关后连克彰明、中坝、北川，击溃川军邓锡侯、田颂尧部防线。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "exact",
+      "elev_m": 530
+    },
+    {
       "date": "1935-05-15",
       "place": "四川茂县—理县（控制岷江上游迎中央）",
       "lon": 103.85,
@@ -43,6 +59,18 @@
       "confidence": "exact"
     },
     {
+      "date": "1935-06-02",
+      "place": "四川理县—达维（迎接红一方面军）",
+      "lon": 102.88,
+      "lat": 31.32,
+      "day_km": 24,
+      "activity": "march",
+      "summary": "经茂县、理县翻越虹桥山前出达维、懋功迎中央红军。",
+      "source": "《中国工农红军长征史》第五、八章",
+      "confidence": "exact",
+      "elev_m": 4108
+    },
+    {
       "date": "1935-06-18",
       "place": "四川小金懋功（一、四方面军会师）",
       "lon": 102.36,
@@ -52,7 +80,27 @@
       "activity": "join",
       "summary": "与翻越夹金山的红一方面军在达维、懋功胜利会师，随后召开两河口会议商议北上战略。",
       "source": "《中国工农红军长征史》第五章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        78000,
+        80000
+      ]
+    },
+    {
+      "date": "1935-07-20",
+      "place": "四川松潘毛儿盖（一、四方面军混编）",
+      "lon": 103.05,
+      "lat": 32.68,
+      "day_km": 22,
+      "activity": "meeting",
+      "strength_est": [
+        75000,
+        78000
+      ],
+      "summary": "毛儿盖会议后红四方面军主力分编左、右两路军北出草地。",
+      "source": "《中国工农红军长征史》第五、八章",
+      "confidence": "exact",
+      "elev_m": 3501
     },
     {
       "date": "1935-08-29",
@@ -64,7 +112,11 @@
       "activity": "battle",
       "summary": "右路军中红四方面军第三十军、第四军在包座全歼胡宗南第四十九师，打开北出甘南通道。",
       "source": "《中国工农红军长征史》第八章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        68000,
+        72000
+      ]
     },
     {
       "date": "1935-09-10",
@@ -77,6 +129,22 @@
       "summary": "张国焘拒不执行北上方针，率左路军及部分右路军再次南下过草地转战川康边。",
       "source": "《中国工农红军长征史》第八章",
       "confidence": "exact"
+    },
+    {
+      "date": "1935-10-08",
+      "place": "四川丹巴—崇化（绥崇丹懋战役）",
+      "lon": 101.88,
+      "lat": 30.88,
+      "day_km": 26,
+      "activity": "battle",
+      "strength_est": [
+        58000,
+        62000
+      ],
+      "summary": "南下突破川军大金川防线攻克丹巴、崇化，进逼雅安。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "exact",
+      "elev_m": 1905
     },
     {
       "date": "1935-10-24",
@@ -100,7 +168,43 @@
       "activity": "battle",
       "summary": "与川军主力在百丈关血战七昼夜，伤亡惨重后被迫转入战略防御。",
       "source": "《中国工农红军长征史》第八章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        45000,
+        50000
+      ]
+    },
+    {
+      "date": "1935-12-20",
+      "place": "四川雅安—天全（百丈关后转入康东防御）",
+      "lon": 102.76,
+      "lat": 30.06,
+      "day_km": 22,
+      "activity": "blocking",
+      "strength_est": [
+        42000,
+        46000
+      ],
+      "summary": "百丈关激战消耗巨大后在天全、芦山阻击川军及中央军薛岳部反扑。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "exact",
+      "elev_m": 751
+    },
+    {
+      "date": "1936-02-12",
+      "place": "四川康定—丹巴（西翻折多山入康北）",
+      "lon": 101.96,
+      "lat": 30.05,
+      "day_km": 24,
+      "activity": "mountain",
+      "strength_est": [
+        40000,
+        43000
+      ],
+      "summary": "主动放弃川西天芦雅地区，翻越折多山向道孚、炉霍、甘孜转移。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "exact",
+      "elev_m": 2773
     },
     {
       "date": "1936-03-15",
@@ -112,19 +216,55 @@
       "activity": "rest",
       "summary": "撤出天全芦山后西进道孚、炉霍、甘孜地区筹粮休整，迎接红二、六军团北上。",
       "source": "《中国工农红军长征史》第八章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        38000,
+        42000
+      ]
     },
     {
       "date": "1936-07-02",
       "place": "四川甘孜（二、四方面军会师）",
-      "lon": 100.0,
+      "lon": 100,
       "lat": 31.62,
       "elev_m": 3362,
       "day_km": 24,
       "activity": "join",
       "summary": "红四方面军与红二、六军团在甘孜胜利会师，在朱德、任弼时、贺龙等力争下全军共同北上。",
       "source": "《中国工农红军长征史》第八章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        36000,
+        39000
+      ]
+    },
+    {
+      "date": "1936-07-15",
+      "place": "四川阿坝查理寺（三过草地起点）",
+      "lon": 102.02,
+      "lat": 32.88,
+      "day_km": 24,
+      "activity": "march",
+      "summary": "甘孜会师后经炉霍、阿坝再次进入松潘草地北上甘南。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "exact",
+      "elev_m": 3821
+    },
+    {
+      "date": "1936-07-28",
+      "place": "四川若尔盖包座（再度北出草地）",
+      "lon": 103.24,
+      "lat": 33.48,
+      "day_km": 24,
+      "activity": "grassland",
+      "strength_est": [
+        35000,
+        38000
+      ],
+      "summary": "甘孜会师后与红二方面军兵分两路北上，第三次翻越雪山草地进抵甘南。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "exact",
+      "elev_m": 3269
     },
     {
       "date": "1936-08-20",
@@ -137,6 +277,34 @@
       "summary": "克服极度缺粮与严寒第三次穿越草地，进入甘南并攻克岷州外围接应北上。",
       "source": "《中国工农红军长征史》第八章",
       "confidence": "exact"
+    },
+    {
+      "date": "1936-09-08",
+      "place": "甘肃岷县—临潭（攻占甘南重镇）",
+      "lon": 103.85,
+      "lat": 34.48,
+      "day_km": 24,
+      "activity": "march",
+      "strength_est": [
+        34000,
+        36000
+      ],
+      "summary": "进抵岷州、临潭、漳县一线，决定放弃西渡黄河而东进会宁会师。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "exact",
+      "elev_m": 2374
+    },
+    {
+      "date": "1936-09-16",
+      "place": "甘肃漳县—渭源（东进陇中会宁）",
+      "lon": 104.46,
+      "lat": 34.85,
+      "day_km": 24,
+      "activity": "march",
+      "summary": "经岷州、漳县东进通渭、会宁与红一方面军会师。",
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "exact",
+      "elev_m": 1872
     },
     {
       "date": "1936-09-23",

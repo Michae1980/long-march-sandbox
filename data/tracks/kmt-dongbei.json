@@ -7,9 +7,12 @@
       "place": "甘肃静宁—平凉（西北“剿总”陇东布防）",
       "lon": 105.73,
       "lat": 35.52,
-      "elev_m": 1615,
+      "elev_m": 1695,
       "activity": "blocking",
-      "strength_est": [100000, 130000],
+      "strength_est": [
+        100000,
+        130000
+      ],
       "summary": "东北军主力调驻陕甘，沿西兰公路静宁、隆德、平凉一线布防，企图拦截北上的陕甘支队。",
       "source": "《中国工农红军长征史》第六章",
       "confidence": "exact"
@@ -19,9 +22,12 @@
       "place": "宁夏隆德—六盘山青石嘴（第19团骑兵遭袭）",
       "lon": 106.22,
       "lat": 35.72,
-      "elev_m": 2040,
+      "elev_m": 2129,
       "activity": "battle",
-      "strength_est": [100000, 120000],
+      "strength_est": [
+        100000,
+        120000
+      ],
       "summary": "何柱国骑兵军所部在六盘山以东青石嘴遭红军突袭，被歼两个骑兵连。",
       "source": "《中国工农红军长征史》第六章",
       "confidence": "exact"
@@ -31,9 +37,12 @@
       "place": "陕西吴起镇外围（骑兵追击遭“切尾巴”击溃）",
       "lon": 108.05,
       "lat": 36.92,
-      "elev_m": 1350,
+      "elev_m": 1430,
       "activity": "battle",
-      "strength_est": [90000, 110000],
+      "strength_est": [
+        90000,
+        110000
+      ],
       "summary": "何柱国骑兵第6师白凤翔部及宁夏马鸿宾骑兵尾追至吴起镇，被彭德怀指挥红军伏击击溃，彻底甩掉追敌。",
       "source": "《中国工农红军长征史》第六章",
       "confidence": "exact"
@@ -43,9 +52,12 @@
       "place": "陕西延安—甘泉—洛川（陕北南线对峙）",
       "lon": 109.42,
       "lat": 36.35,
-      "elev_m": 1080,
+      "elev_m": 1219,
       "activity": "blocking",
-      "strength_est": [100000, 120000],
+      "strength_est": [
+        100000,
+        120000
+      ],
       "summary": "直罗镇战役受挫后，张学良逐步转向与红军秘密接触停战，陕北南线进入相对对峙。",
       "source": "《中国工农红军长征史》第八章",
       "confidence": "approx"
@@ -55,9 +67,12 @@
       "place": "甘肃静宁—界石铺（会宁外围态势）",
       "lon": 105.62,
       "lat": 35.58,
-      "elev_m": 1680,
+      "elev_m": 1732,
       "activity": "blocking",
-      "strength_est": [95000, 110000],
+      "strength_est": [
+        95000,
+        110000
+      ],
       "summary": "三大主力在会宁、将台堡会师期间，东北军驻守静宁、平凉一线，未积极阻挠红军会师。",
       "source": "《中国工农红军长征史》第八章",
       "confidence": "approx"

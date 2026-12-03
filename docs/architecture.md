@@ -2,41 +2,31 @@
 
 ## 一、定位与约束
 
-- **历史范围**：首版聚焦中央红军（红一方面军，`1934-10-10` 至 `1935-10-19`，375 天），数据模型原生支持红二/四方面军与红二十五军扩展。
-- **核心能力**：高精度山地与水系地形底图、逐日机动推演、**敌我态势与动态封锁线突破**、四渡赤水时间窗轨迹拖尾、可持续更新与质量门。
-- **技术与许可约束**：全栈 MIT 兼容；零第三方前端框架、零打包器、纯静态可部署。
+- **历史范围**：完整覆盖 `1934-10-10` 至 `1936-10-22`（743 天）四路红军长征与三大主力会师全过程：红一方面军（中央纵队及红一、三、五、八、九军团）、红二方面军、红四方面军、红二十五军，以及 17 支国民党军追堵纵队。
+- **核心能力**：高精度地形水系底图、现代省县边界空间网格实时对照、逐日机动与动态封锁线突破推演、全局防碰撞标签引擎、宣纸浅色 / 夜间指挥部双主题、战役自动巡演、四路兵力对比剖面与 `?edit=1` 在线标绘直存。
+- **技术与许可约束**：全栈 MIT 兼容；零第三方前端框架、零打包器、原生 ES Modules 纯静态可部署。
 
-## 二、三层零依赖渲染架构
+## 二、三层零依赖渲染与脏标记架构
 
-| 层级 | DOM 载体 | 内容 | 设计要点 |
+| 层级 | DOM 载体 | 核心模块 | 设计要点 |
 | --- | --- | --- | --- |
-| **L1 高精地形底图** | 原生 `<canvas>` | 离线预渲染 `tiles/{z}/{x}/{y}.webp`（山体阴影 Hillshade + 分层设色 + 等高线） | 仅切**长征走廊缓冲区**：全局 `z=5..6`，主线走廊 `z=7..8`，重点战区（湘江、赤水河、大渡河、夹金山、腊子口）`z=9..10`；按视口动态加载并保留低级瓦片兜底防白屏 |
-| **L2 地理骨架层** | 原生 `<svg>` | Natural Earth 1:10m 省界 + 原创精修核心水系（湘江、乌江、赤水河、金沙江、大渡河、岷江、渭河）+ 山脉/关隘/渡口标注 | 与 `<canvas>` 共用 Web Mercator 投影矩阵，按缩放级别控制次级水系与地名显隐 |
-| **L3 态势沙盘层** | 原生 `<svg>` | 红军各纵队逐日轨迹、国军追堵部队动态位置、动态封锁线与包围圈、态势箭头、战役标记 | 支持「近 7 日 / 近 15 日 / 阶段全程 / 长征全程」轨迹拖尾；封锁线按 `from_date` → `breach_date` → `to_date` 动态切换警戒/突破断口/淡出三种状态 |
+| **L1 高精地形底图** | 原生 `<canvas>` | `js/map/tile-engine.js` | 离线预渲染 `tiles/{z}/{x}/{y}.webp`（Hillshade + 分层设色 + 1:10m 水系）；内置 `flyTo` / `fitBboxAnimated` 三次缓动运镜；夜间模式通过 CSS 滤镜与暗色基底融合 |
+| **L2 现代政区层** | 原生 `<canvas>` | `js/map/admin-layer.js`、`js/data/admin-index.js` | `provinces.json` 随首屏包加载；2.1 MB `counties.json` 仅在缩放 `zoom >= 6.2` 或查询详情时懒加载，并建 `1°×1°` 空间网格桶索引实现 O(1) 悬停识别 |
+| **L3 态势沙盘层** | 原生 `<svg>` | `js/map/tactical-layer.js`、`js/map/label-placer.js` | 5 级兵力自适应贝塞尔曲线箭头、动态封锁线、分化图符；`LabelPlacer` 按优先级（高亮部队 > 关键战役 > 活跃单位 > 封锁线 > 箭头 > 普通节点 > 水系）做多方位屏幕碰撞避让 |
 
-## 三、核心数据模型
+**三层脏标记调度（`js/core/store.js`）**：
 
-所有权威数据以 JSON 存于 `data/`，受 `schema/*.schema.json` 与 `scripts/validate.mjs` 双重约束：
+- `viewport`（平移、缩放、运镜）：仅重绘 L1/L2/L3 画布与比例尺，**绝不触碰右侧指挥台、图例或时间轴 DOM**，保证拖拽帧率稳定且列表滚动位置不丢失。
+- `time`（日期推进、阶段跳转）：同步更新态势层、时间轴游标、顶部阶段胶囊及当前窗口指标。
+- `ui`（切换 Tab、筛选部队、点击选点）：局部刷新 4-Tab 指挥台（`态势` / `部署` / `大事` / `详情`）与底部图例。
+- `theme`（切换宣纸 / 暗夜主题）：写入 `localStorage('lm-theme')` 并触发画布重绘。
 
-1. `data/units.json`：敌我编制树（`faction: "red" | "kmt"`、`parent_id`、颜色、线型、存续日期与初始兵力区间）。
-2. `data/tracks/<unit_id>.json`：逐日/关键日机动节点（`date`、`place`、`lon`、`lat`、`elev_m`、`day_km`、`activity`、`strength_est`、`summary`、`source`、`confidence`）。
-3. `data/barriers.json`：动态封锁线、包围圈与敌军防线（`kind`、`from_date`、`breach_date`、`to_date`、`defender`、`geometry`、`source`、`confidence`）。
-4. `data/campaigns.json`：战略阶段书签、推荐微距视野 `bbox`、阶段时间窗与敌我态势箭头（`maneuvers`）。
+## 三、数据单一事实源与质量门
 
-## 四、可持续更新与质量门闭环
+所有权威数据以 JSON 存于 `data/`，受 9 份 `schema/*.schema.json` 与 `scripts/validate.mjs` 双重约束：
 
-- **质量门（`scripts/validate.mjs`）**：
-  - 编制树引用完整、时间区间合法；
-  - 轨迹日期 `YYYY-MM-DD` 严格非递减、坐标落在中国西南—西北有效视野（`95°E–120°E, 22°N–40°N`）；
-  - 使用 Haversine 公式计算相邻节点直线距离，单日跳变超过阈值自动输出 `WARN` 提示史料复核；
-  - 封锁线满足 `from_date <= breach_date <= to_date`；
-  - 强制检查 `source`（史料出处）与 `confidence`（`exact` / `approx` / `disputed`）非空；
-  - 合规检查：`LICENSE` 为 MIT，`THIRD_PARTY_NOTICES.md` 与 `docs/prior-art.md` 齐备。
-- **浏览器标绘模式（`?edit=1`，M3 落地）**：纯前端轻量编辑层，支持在地形底图上拖动校正驻地坐标、调整封锁线顶点与态势箭头，采用「编辑会话—确认提交」机制一键导出标准 JSON 补丁回填 `data/`。
-
-## 五、分阶段里程碑
-
-- **M0（当前）**：立项调研留痕、MIT 仓库初始化、架构文档、JSON Schema、中央红军最小骨架数据与 `validate.mjs` 质量门。
-- **M1（双战区高精原型）**：搭建 `.venv`（`pillow` + `numpy`）与离线走廊切图脚本，跑通**湘江战役（四道封锁线突破）**与**四渡赤水（敌我穿插与拖尾）**两个战区的完整交互原型。
-- **M2（中央红军 375 天全线）**：补齐 1934-10-10 至 1935-10-19 全线轨迹、主要追堵国军纵队、9 大阶段书签与自动化浏览器冒烟测试。
-- **M3（更新工作台与分发）**：上线 `?edit=1` 标绘导出工具、静态部署配置与多方面军扩展接入指南。
+1. `data/units.json`：27 支敌我编制树、分期将领 `command_periods`、曲率偏置 `curve_bias` 与线路备注 `route_note`。
+2. `data/tracks/<unit_id>.json`：26 条轨迹共 282 个实采 SRTM 高程节点。
+3. `data/campaigns.json`：11 个连续阶段、`corps_deployments`（阶段部署）、`battle_comparison`（重点战例敌我对比）与 `maneuvers`（战术态势箭头）。
+4. `data/barriers.json` / `data/hydro.json` / `data/quotes.json` / `data/figures.json` / `data/key-events.json` / `data/references.json`。
+5. `data/bundle.json`：由 `scripts/build_bundle.mjs` 合包生成，将首屏核心数据请求合并为 1 次；`scripts/serve.mjs` 在 `?edit=1` 直接保存后自动同步重建该包。

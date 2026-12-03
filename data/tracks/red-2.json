@@ -19,6 +19,22 @@
       "confidence": "exact"
     },
     {
+      "date": "1935-11-21",
+      "place": "湖南大庸—慈利（抢渡澧水、沅江）",
+      "lon": 110.48,
+      "lat": 29.12,
+      "day_km": 30,
+      "activity": "crossing",
+      "strength_est": [
+        17000,
+        18000
+      ],
+      "summary": "强渡澧水、沅江突破湘军封锁线，向湘中涟源、新化机动。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 166
+    },
+    {
       "date": "1935-11-26",
       "place": "湖南溆浦—新化（转战湘中筹粮扩红）",
       "lon": 110.6,
@@ -40,7 +56,23 @@
       "activity": "battle",
       "summary": "在便水一带伏击尾追之湘军陶广纵队，掩护主力西入贵州。",
       "source": "《中国工农红军长征史》第七章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        16500,
+        17500
+      ]
+    },
+    {
+      "date": "1936-01-02",
+      "place": "贵州玉屏—镇远（西进黔东）",
+      "lon": 108.85,
+      "lat": 27.18,
+      "day_km": 26,
+      "activity": "march",
+      "summary": "突破芷江便水防线后经玉屏、江口进入黔东。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 446
     },
     {
       "date": "1936-01-09",
@@ -55,6 +87,22 @@
       "confidence": "exact"
     },
     {
+      "date": "1936-01-20",
+      "place": "贵州瓮安—修文（渡乌江进逼贵阳外围）",
+      "lon": 107.18,
+      "lat": 27.06,
+      "day_km": 30,
+      "activity": "crossing",
+      "strength_est": [
+        16500,
+        17500
+      ],
+      "summary": "强渡乌江后佯动威逼贵阳、龙里，趁虚西进黔西、大定、毕节。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 1017
+    },
+    {
       "date": "1936-02-02",
       "place": "贵州黔西—大定（创建黔大毕根据地）",
       "lon": 106.03,
@@ -64,7 +112,11 @@
       "activity": "rest",
       "summary": "南渡乌江连克黔西、大定（今大方）、毕节三城，建立中华苏维埃川滇黔省革命委员会，扩红五千余人。",
       "source": "《中国工农红军长征史》第七章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        19000,
+        21000
+      ]
     },
     {
       "date": "1936-02-27",
@@ -79,6 +131,22 @@
       "confidence": "exact"
     },
     {
+      "date": "1936-03-14",
+      "place": "贵州盘县—云南曲靖（跳出乌蒙合围）",
+      "lon": 104.46,
+      "lat": 25.71,
+      "day_km": 34,
+      "activity": "march",
+      "strength_est": [
+        18500,
+        19500
+      ],
+      "summary": "经乌蒙山回旋南下盘县、宣威一线，打破樊嵩甫、万耀煌纵队夹击。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 1783
+    },
+    {
       "date": "1936-03-28",
       "place": "云南宣威来宾铺（入滇大捷）",
       "lon": 104.1,
@@ -91,6 +159,34 @@
       "confidence": "exact"
     },
     {
+      "date": "1936-04-04",
+      "place": "云南寻甸—富民（威逼昆明后西折）",
+      "lon": 102.82,
+      "lat": 25.38,
+      "day_km": 32,
+      "activity": "march",
+      "summary": "自宣威南下威逼昆明北郊富民，随即迅速西插楚雄、丽江。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 2252
+    },
+    {
+      "date": "1936-04-12",
+      "place": "云南楚雄—宾川（直插滇西金沙江）",
+      "lon": 101.24,
+      "lat": 25.44,
+      "day_km": 36,
+      "activity": "forced_march",
+      "strength_est": [
+        17800,
+        18800
+      ],
+      "summary": "佯攻昆明后挥师西进楚雄、祥云、宾川，迅速抢占石鼓渡口。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 2018
+    },
+    {
       "date": "1936-04-25",
       "place": "云南丽江石鼓（抢渡金沙江）",
       "lon": 99.96,
@@ -100,7 +196,11 @@
       "activity": "crossing",
       "summary": "自石鼓至巨甸一线利用七只木船四天三夜全部渡过金沙江，彻底甩脱尾追敌军。",
       "source": "《中国工农红军长征史》第七章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        17500,
+        18500
+      ]
     },
     {
       "date": "1936-05-05",
@@ -115,6 +215,18 @@
       "confidence": "exact"
     },
     {
+      "date": "1936-05-20",
+      "place": "四川乡城—稻城（翻越横断雪山）",
+      "lon": 99.88,
+      "lat": 28.92,
+      "day_km": 24,
+      "activity": "mountain",
+      "summary": "自中甸北上经大小雪山进抵川西乡城、理塘方向。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 4591
+    },
+    {
       "date": "1936-06-03",
       "place": "四川理塘甲洼（与红四方面军先头部队会合）",
       "lon": 100.27,
@@ -127,6 +239,22 @@
       "confidence": "exact"
     },
     {
+      "date": "1936-06-18",
+      "place": "四川德格—白玉（康巴高原北进）",
+      "lon": 99.38,
+      "lat": 30.88,
+      "day_km": 24,
+      "activity": "mountain",
+      "strength_est": [
+        14800,
+        15800
+      ],
+      "summary": "克服高原缺氧与雪山严寒沿金沙江东岸北进甘孜。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 4766
+    },
+    {
       "date": "1936-07-02",
       "place": "四川甘孜（二、四方面军会师整编）",
       "lon": 99.99,
@@ -136,7 +264,23 @@
       "activity": "join",
       "summary": "翻越大雪山抵达甘孜与红四方面军会师，奉中央命合编为中国工农红军第二方面军，共同北上。",
       "source": "《中国工农红军长征史》第七章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        14000,
+        15500
+      ]
+    },
+    {
+      "date": "1936-07-22",
+      "place": "四川阿坝查理寺—班佑（过草地北段）",
+      "lon": 102.08,
+      "lat": 32.85,
+      "day_km": 24,
+      "activity": "grassland",
+      "summary": "自甘孜出发经东谷、阿坝进入若尔盖沼泽草地。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 3768
     },
     {
       "date": "1936-08-12",
@@ -151,6 +295,22 @@
       "confidence": "exact"
     },
     {
+      "date": "1936-08-30",
+      "place": "甘肃岷县—陇南（出草地进抵甘南）",
+      "lon": 104.03,
+      "lat": 34.43,
+      "day_km": 26,
+      "activity": "march",
+      "strength_est": [
+        12500,
+        13500
+      ],
+      "summary": "走出松潘草地攻占哈达铺与岷州外围，随后东进发起成徽两康战役。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 2479
+    },
+    {
       "date": "1936-09-18",
       "place": "甘肃成县—徽县（成徽两康战役）",
       "lon": 105.73,
@@ -161,6 +321,34 @@
       "summary": "攻克成县、徽县、两当、康县四城，有力牵制胡宗南主力并打通北上宁夏通道。",
       "source": "《中国工农红军长征史》第七章",
       "confidence": "exact"
+    },
+    {
+      "date": "1936-10-02",
+      "place": "甘肃天水—武山（北渡渭河）",
+      "lon": 105.12,
+      "lat": 34.72,
+      "day_km": 28,
+      "activity": "crossing",
+      "summary": "结束成徽两康战役后北渡渭河进抵通渭、静宁一线。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 1565
+    },
+    {
+      "date": "1936-10-12",
+      "place": "甘肃静宁界石铺（与红一方面军先头会面）",
+      "lon": 105.72,
+      "lat": 35.42,
+      "day_km": 24,
+      "activity": "march",
+      "strength_est": [
+        11500,
+        12500
+      ],
+      "summary": "北渡渭河经静宁界石铺直奔西吉将台堡，准备大会师。",
+      "source": "《中国工农红军长征史》第七章",
+      "confidence": "exact",
+      "elev_m": 1622
     },
     {
       "date": "1936-10-22",

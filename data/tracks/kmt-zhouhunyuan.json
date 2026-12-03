@@ -7,9 +7,12 @@
       "place": "江西赣县—上犹（中央军第2纵队西追）",
       "lon": 114.54,
       "lat": 25.79,
-      "elev_m": 180,
+      "elev_m": 146,
       "activity": "pursuit",
-      "strength_est": [38000, 42000],
+      "strength_est": [
+        38000,
+        42000
+      ],
       "summary": "周浑元率第36军等四个师自赣南出发，与吴奇伟纵队并进追剿中央红军。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "approx"
@@ -19,9 +22,12 @@
       "place": "湖南道县北—全州东南（湘江东岸追击）",
       "lon": 111.55,
       "lat": 25.78,
-      "elev_m": 210,
+      "elev_m": 692,
       "activity": "pursuit",
-      "strength_est": [36000, 40000],
+      "strength_est": [
+        36000,
+        40000
+      ],
       "summary": "自湘南急追至湘江东岸，企图协同湘、桂两军将红军全歼于湘江之滨。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "exact"
@@ -31,9 +37,12 @@
       "place": "贵州息烽—仁怀南（北渡乌江推进）",
       "lon": 106.64,
       "lat": 27.32,
-      "elev_m": 1120,
+      "elev_m": 1005,
       "activity": "pursuit",
-      "strength_est": [35000, 38000],
+      "strength_est": [
+        35000,
+        38000
+      ],
       "summary": "自黔中向黔北推进，构筑碉堡步步紧逼红军。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "approx"
@@ -43,9 +52,12 @@
       "place": "贵州仁怀鲁班场（激战凭碉固守）",
       "lon": 106.38,
       "lat": 27.71,
-      "elev_m": 960,
+      "elev_m": 1222,
       "activity": "battle",
-      "strength_est": [34000, 38000],
+      "strength_est": [
+        34000,
+        38000
+      ],
       "summary": "在鲁班场依托坚固碉堡阵地与红军激战终日，随后在中央军援军逼近下引诱红军主动撤出战斗三渡赤水。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "exact"
@@ -55,9 +67,12 @@
       "place": "贵州安顺—盘县一线（向滇黔边追堵）",
       "lon": 105.62,
       "lat": 26.15,
-      "elev_m": 1420,
+      "elev_m": 1328,
       "activity": "pursuit",
-      "strength_est": [32000, 36000],
+      "strength_est": [
+        32000,
+        36000
+      ],
       "summary": "随薛岳兵团自贵阳方向西追，企图阻止红军西入云南。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "approx"
@@ -67,9 +82,12 @@
       "place": "云南元谋—会理南岸（金沙江追堵落空）",
       "lon": 102.08,
       "lat": 25.86,
-      "elev_m": 1220,
+      "elev_m": 1282,
       "activity": "pursuit",
-      "strength_est": [30000, 34000],
+      "strength_est": [
+        30000,
+        34000
+      ],
       "summary": "赶抵金沙江南岸时红军已北进会理，被迫绕道渡江入川。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "approx"
@@ -79,9 +97,12 @@
       "place": "四川雅安—名山（入川截击）",
       "lon": 103.08,
       "lat": 30.06,
-      "elev_m": 640,
+      "elev_m": 617,
       "activity": "blocking",
-      "strength_est": [30000, 34000],
+      "strength_est": [
+        30000,
+        34000
+      ],
       "summary": "集结于川西雅安、名山一线，协同川军封锁成都平原西缘。",
       "source": "《中国工农红军长征史》第五章",
       "confidence": "approx"

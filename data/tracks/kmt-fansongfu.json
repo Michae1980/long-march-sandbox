@@ -7,9 +7,12 @@
       "place": "湖南桑植—大庸（合围湘鄂川黔苏区）",
       "lon": 110.48,
       "lat": 29.13,
-      "elev_m": 260,
+      "elev_m": 181,
       "activity": "pursuit",
-      "strength_est": [60000, 80000],
+      "strength_est": [
+        60000,
+        80000
+      ],
       "summary": "樊嵩甫、李觉等部十余万国民党军分路“围剿”湘鄂川黔根据地，红二、六军团突围开始长征。",
       "source": "《中国工农红军长征史》第七章",
       "confidence": "exact"
@@ -19,9 +22,12 @@
       "place": "湖南新化—芷江（湘中追堵）",
       "lon": 110.25,
       "lat": 27.55,
-      "elev_m": 320,
+      "elev_m": 224,
       "activity": "pursuit",
-      "strength_est": [60000, 75000],
+      "strength_est": [
+        60000,
+        75000
+      ],
       "summary": "万耀煌第13师及樊嵩甫纵队紧追红二、六军团西入黔东。",
       "source": "《中国工农红军长征史》第七章",
       "confidence": "approx"
@@ -31,9 +37,12 @@
       "place": "贵州黔西—毕节（黔西合围追剿）",
       "lon": 105.58,
       "lat": 27.18,
-      "elev_m": 1520,
+      "elev_m": 1480,
       "activity": "pursuit",
-      "strength_est": [65000, 80000],
+      "strength_est": [
+        65000,
+        80000
+      ],
       "summary": "联合滇军孙渡纵队自东、南、北三面合围黔西、大定、毕节地区。",
       "source": "《中国工农红军长征史》第七章",
       "confidence": "exact"
@@ -43,9 +52,12 @@
       "place": "云南宣威—昭通乌蒙山区（被红军大回旋拖垮）",
       "lon": 104.12,
       "lat": 26.85,
-      "elev_m": 2050,
+      "elev_m": 2380,
       "activity": "pursuit",
-      "strength_est": [60000, 75000],
+      "strength_est": [
+        60000,
+        75000
+      ],
       "summary": "在乌蒙山区被红二、六军团大踏步穿插回旋牵着鼻子走，疲惫不堪却始终未能合围。",
       "source": "《中国工农红军长征史》第七章",
       "confidence": "exact"
@@ -55,9 +67,12 @@
       "place": "云南鹤庆—丽江石鼓南（追至金沙江扑空）",
       "lon": 100.12,
       "lat": 26.62,
-      "elev_m": 2180,
+      "elev_m": 3080,
       "activity": "pursuit",
-      "strength_est": [55000, 68000],
+      "strength_est": [
+        55000,
+        68000
+      ],
       "summary": "赶抵丽江石鼓金沙江南岸时，红二、六军团已全军抢渡金沙江北上雪山。",
       "source": "《中国工农红军长征史》第七章",
       "confidence": "exact"

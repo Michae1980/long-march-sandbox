@@ -7,9 +7,12 @@
       "place": "江西信丰—安远（第一道封锁线守备）",
       "lon": 115.02,
       "lat": 25.32,
-      "elev_m": 215,
+      "elev_m": 172,
       "activity": "blocking",
-      "strength_est": [60000, 80000],
+      "strength_est": [
+        60000,
+        80000
+      ],
       "summary": "余汉谋率粤军第1军在赣南安远、信丰一线构筑第一道封锁线，遭红一、三军团正面突破。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "exact"
@@ -19,9 +22,12 @@
       "place": "广东南雄—仁化—城口（第二道封锁线）",
       "lon": 113.78,
       "lat": 25.25,
-      "elev_m": 240,
+      "elev_m": 401,
       "activity": "blocking",
-      "strength_est": [60000, 75000],
+      "strength_est": [
+        60000,
+        75000
+      ],
       "summary": "粤军在仁化城口、乐昌一线协同湘军设防，因陈济棠意在保境，未全力死拼，被红军迅速突破。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "exact"
@@ -31,9 +37,12 @@
       "place": "广东乐昌—连县北翼（湘粤边防线警戒）",
       "lon": 112.95,
       "lat": 25.14,
-      "elev_m": 285,
+      "elev_m": 408,
       "activity": "blocking",
-      "strength_est": [55000, 65000],
+      "strength_est": [
+        55000,
+        65000
+      ],
       "summary": "红军突破第三道封锁线西进湘南后，粤军主力止步于粤北边境维持防线。",
       "source": "《中国工农红军长征史》第一章",
       "confidence": "approx"

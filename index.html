@@ -5,155 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>红军长征路线沙盘 · Long March Sandbox</title>
   <meta name="description" content="1934—1936 四路红军长征高精度地形水系、现代行政区划与敌我态势、动态封锁线推演沙盘（MIT 开源）">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
   <header id="topbar">
     <div class="brand">
       <h1>红军长征路线沙盘</h1>
-      <p>1934.10 — 1936.10 · 四路红军长征逐日机动与三大主力会师推演（MIT）</p>
+      <p>1934.10 — 1936.10 · 四路红军逐日机动与三大主力会师推演（MIT）</p>
     </div>
-    <div class="top-controls">
-      <div id="tourWidget" class="tour-widget">
-        <button type="button" id="tourToggle" class="top-pill" aria-haspopup="listbox" aria-expanded="false" aria-controls="tourMenu">
-          <span>主力路线</span>
-          <span class="pill-caret" aria-hidden="true">▾</span>
-        </button>
-        <div id="tourMenu" class="tour-menu hidden" role="listbox" aria-label="选择主力行军路线">
-          <button type="button" data-tour="red-1-hq">
-            <span class="tm-main">
-              <span class="tm-title">中央纵队</span>
-              <span class="tm-sub">红一方面军主力 · 含红一、红三、红五、红八、红九军团</span>
-            </span>
-            <span class="cm-dates">1934.10 — 1935.10</span>
-          </button>
-          <button type="button" data-tour="red-4">
-            <span class="tm-main">
-              <span class="tm-title">红四方面军</span>
-              <span class="tm-sub">含红四、红九、红三十、红三十一、红三十三军</span>
-            </span>
-            <span class="cm-dates">1935.03 — 1936.10</span>
-          </button>
-          <button type="button" data-tour="red-2">
-            <span class="tm-main">
-              <span class="tm-title">红二方面军</span>
-              <span class="tm-sub">含红二军团、红六军团、红三十二军</span>
-            </span>
-            <span class="cm-dates">1935.11 — 1936.10</span>
-          </button>
-          <button type="button" data-tour="red-25">
-            <span class="tm-main">
-              <span class="tm-title">红二十五军</span>
-              <span class="tm-sub">独立成军 · 先达陕北后合编为红十五军团</span>
-            </span>
-            <span class="cm-dates">1934.11 — 1935.09</span>
-          </button>
-        </div>
-      </div>
 
-      <div id="figuresWidget" class="figures-widget">
-        <button type="button" id="figuresToggle" class="top-pill" aria-haspopup="listbox" aria-expanded="false" aria-controls="figuresMenu">
-          <span>人物视角</span>
-          <span class="pill-caret" aria-hidden="true">▾</span>
-        </button>
-        <div id="figuresMenu" class="tour-menu figures-menu hidden" role="listbox" aria-label="选择历史人物视角"></div>
-      </div>
-
-      <div id="layersWidget" class="layers-widget">
-        <button type="button" id="layersToggle" class="top-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="layersPopover">
-          <span>图层与底图</span>
-          <span class="pill-caret" aria-hidden="true">▾</span>
-        </button>
-        <div id="layersPopover" class="layers-popover hidden" role="dialog" aria-label="战局态势与底图图层控制">
-          <div class="lp-section">
-            <div class="ctl-title">战局态势图层</div>
-            <div class="lp-grid">
-              <label class="ctl-row"><input type="checkbox" data-layer="red" checked><span>红军轨迹驻地</span></label>
-              <label class="ctl-row"><input type="checkbox" data-layer="kmt" checked><span>国军追堵态势</span></label>
-              <label class="ctl-row"><input type="checkbox" data-layer="barriers" checked><span>动态封锁线</span></label>
-              <label class="ctl-row"><input type="checkbox" data-layer="maneuvers" checked><span>战术态势箭头</span></label>
-            </div>
-          </div>
-          <div class="lp-section">
-            <div class="ctl-title">底图与专题参照</div>
-            <div class="lp-grid">
-              <label class="ctl-row"><input type="checkbox" data-layer="terrain" checked><span>地形水系融合</span></label>
-              <label class="ctl-row"><input type="checkbox" data-layer="admin" checked><span>省 · 县级市界</span></label>
-              <label class="ctl-row"><input type="checkbox" data-layer="grid" checked><span>经纬网标尺</span></label>
-              <label class="ctl-row" title="默认关闭；叠加北上抗日先遣队与包座战役细化推演，不修改主干路线"><input type="checkbox" data-layer="deepOverlay"><span>深度战役叠加层</span></label>
-              <label class="ctl-row" title="默认关闭；开启后在阶段与节点卡显示外部 YouTube 沙盘推演参考链接"><input type="checkbox" data-layer="videoRef"><span>视频推演参考</span></label>
-            </div>
-          </div>
-          <div class="lp-section">
-            <div class="ctl-title">轨迹拖尾窗口</div>
-            <div id="trailGroup" class="trail-group" role="group" aria-label="轨迹拖尾天数">
-              <button type="button" data-trail="7">7天</button>
-              <button type="button" data-trail="15" class="active">15天</button>
-              <button type="button" data-trail="30">30天</button>
-              <button type="button" data-trail="0">全程</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="corpsWidget" class="layers-widget">
-        <button type="button" id="corpsToggle" class="top-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="corpsPopover">
-          <span>军团筛选</span>
-          <span class="pill-caret" aria-hidden="true">▾</span>
-        </button>
-        <div id="corpsPopover" class="layers-popover hidden" role="dialog" aria-label="红军各军团独立筛选">
-          <div class="lp-section">
-            <div class="ctl-title-row">
-              <span class="ctl-title" style="margin:0;">红军军团（附所属主线备注）</span>
-              <span class="ctl-mini-actions">
-                <button type="button" id="corpsAllBtn" class="ctl-mini-btn">全选</button>
-                <button type="button" id="corpsCentralBtn" class="ctl-mini-btn">仅中央纵队</button>
-              </span>
-            </div>
-            <div class="lp-route-list">
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-hq" checked><span class="ctl-route-text"><span>军委纵队（中央纵队直属）</span><small>属中央纵队主线 · 遵义前旧三人团（博古/李德/周恩来）→ 遵义后新三人团/陕甘支队</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-corps1" checked><span class="ctl-route-text"><span>红一军团</span><small>属中央纵队主线 · 将领：林彪、聂荣臻、左权</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-corps3" checked><span class="ctl-route-text"><span>红三军团</span><small>属中央纵队主线 · 将领：彭德怀、杨尚昆、邓萍</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-corps5" checked><span class="ctl-route-text"><span>红五军团（后卫铁卫）</span><small>属中央纵队主线 · 将领：董振堂、李卓然</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-1-corps9" checked><span class="ctl-route-text"><span>红九军团（战略翼侧）</span><small>属中央纵队主线 · 将领：罗炳辉、蔡树藩、何长工</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-4" checked><span class="ctl-route-text"><span>红四、九、三十、三十一、三十三军</span><small>属红四方面军主线 · 将领：徐向前、陈昌浩、朱德、王树声</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-2" checked><span class="ctl-route-text"><span>红二军团、红六军团、红三十二军</span><small>属红二方面军主线 · 将领：贺龙、任弼时、关向应、肖克</small></span></label>
-              <label class="ctl-row ctl-route-row"><input type="checkbox" data-unit="red-25" checked><span class="ctl-route-text"><span>红二十五军</span><small>属红二十五军主线 · 将领：程子华、吴焕先、徐海东</small></span></label>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="panelsWidget" class="layers-widget">
-        <button type="button" id="panelsToggle" class="top-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="panelsPopover">
-          <span>界面板块</span>
-          <span class="pill-caret" aria-hidden="true">▾</span>
-        </button>
-        <div id="panelsPopover" class="layers-popover hidden" role="dialog" aria-label="界面信息板块显隐控制">
-          <div class="lp-section">
-            <div class="ctl-title-row">
-              <span class="ctl-title" style="margin:0;">界面信息板块</span>
-              <span class="ctl-mini-actions">
-                <button type="button" id="panelsShowAllBtn" class="ctl-mini-btn">全显</button>
-                <button type="button" id="panelsMinimalBtn" class="ctl-mini-btn">精简看图</button>
-              </span>
-            </div>
-            <div class="lp-grid">
-              <label class="ctl-row"><input type="checkbox" data-panel="search" checked><span>全图检索框</span></label>
-              <label class="ctl-row"><input type="checkbox" data-panel="keyDossier" checked><span>关键节点纪要</span></label>
-              <label class="ctl-row"><input type="checkbox" data-panel="corpsDeploy" checked><span>阶段军团部署</span></label>
-              <label class="ctl-row"><input type="checkbox" data-panel="legend" checked><span>阶段摘要与图例</span></label>
-              <label class="ctl-row"><input type="checkbox" data-panel="side" checked><span>右侧态势栏</span></label>
-              <label class="ctl-row"><input type="checkbox" data-panel="profile" checked><span>主力剖面图</span></label>
-              <label class="ctl-row"><input type="checkbox" data-panel="barriersPanel" checked><span>活跃封锁线</span></label>
-              <label class="ctl-row"><input type="checkbox" data-panel="chronicle" checked><span>编年大事流</span></label>
-              <label class="ctl-row"><input type="checkbox" data-panel="scaleDock" checked><span>全景钮与比例尺</span></label>
-              <label class="ctl-row"><input type="checkbox" data-panel="statusBar" checked><span>底部操作提示</span></label>
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <div class="top-center">
       <div id="campaignWidget" class="campaign-widget">
         <button type="button" id="campaignToggle" class="campaign-pill" aria-haspopup="listbox" aria-expanded="false" aria-label="当前战略阶段（点击切换）">
           <span class="campaign-kicker">当前阶段</span>
@@ -163,6 +28,86 @@
         </button>
         <div id="campaignMenu" class="campaign-menu hidden" role="listbox" aria-label="选择战略阶段"></div>
       </div>
+    </div>
+
+    <div class="top-controls">
+      <button type="button" id="searchTriggerBtn" class="top-pill" aria-label="打开全图检索面板">
+        <span aria-hidden="true">⌕</span>
+        <span>检索</span>
+        <kbd class="pill-kbd">/</kbd>
+      </button>
+
+      <div id="filterWidget" class="filter-widget">
+        <button type="button" id="filterToggle" class="top-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="filterPopover">
+          <span>视角与图层</span>
+          <span class="pill-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="filterPopover" class="filter-popover hidden" role="dialog" aria-label="路线、人物、军团与图层控制">
+          <div class="fp-tabs" role="tablist">
+            <button type="button" class="fp-tab active" data-fptab="routes" role="tab">主力路线</button>
+            <button type="button" class="fp-tab" data-fptab="figures" role="tab">人物视角</button>
+            <button type="button" class="fp-tab" data-fptab="corps" role="tab">军团筛选</button>
+            <button type="button" class="fp-tab" data-fptab="layers" role="tab">图层底图</button>
+          </div>
+          <div class="fp-body">
+            <div class="fp-pane active" data-fppane="routes">
+              <div class="ctl-title">选择主力路线逐程推演</div>
+              <div id="tourMenuList" class="menu-list"></div>
+            </div>
+            <div class="fp-pane" data-fppane="figures">
+              <div id="figuresMenuList"></div>
+            </div>
+            <div class="fp-pane" data-fppane="corps">
+              <div class="ctl-title-row">
+                <span class="ctl-title" style="margin:0;">红军军团独立显隐</span>
+                <span class="ctl-mini-actions">
+                  <button type="button" id="corpsAllBtn" class="ctl-mini-btn">全选</button>
+                  <button type="button" id="corpsCentralBtn" class="ctl-mini-btn">仅中央纵队</button>
+                </span>
+              </div>
+              <div id="corpsList"></div>
+            </div>
+            <div class="fp-pane" data-fppane="layers">
+              <div class="lp-section">
+                <div class="ctl-title">战局态势图层</div>
+                <div class="lp-grid">
+                  <label class="ctl-row"><input type="checkbox" data-layer="red" checked><span>红军轨迹驻地</span></label>
+                  <label class="ctl-row"><input type="checkbox" data-layer="kmt" checked><span>国军追堵态势</span></label>
+                  <label class="ctl-row"><input type="checkbox" data-layer="barriers" checked><span>动态封锁线</span></label>
+                  <label class="ctl-row"><input type="checkbox" data-layer="maneuvers" checked><span>战术态势箭头</span></label>
+                </div>
+              </div>
+              <div class="lp-section">
+                <div class="ctl-title">底图与专题参照</div>
+                <div class="lp-grid">
+                  <label class="ctl-row"><input type="checkbox" data-layer="terrain" checked><span>地形水系融合</span></label>
+                  <label class="ctl-row"><input type="checkbox" data-layer="admin" checked><span>省 · 县级市界</span></label>
+                  <label class="ctl-row"><input type="checkbox" data-layer="grid" checked><span>经纬网标尺</span></label>
+                  <label class="ctl-row" title="默认关闭；叠加北上抗日先遣队与包座战役细化推演"><input type="checkbox" data-layer="deepOverlay"><span>深度战役叠加层</span></label>
+                  <label class="ctl-row" title="默认关闭；在节点详情显示外部 YouTube 参考链接"><input type="checkbox" data-layer="videoRef"><span>视频推演参考</span></label>
+                </div>
+              </div>
+              <div class="lp-section">
+                <div class="ctl-title">轨迹拖尾窗口</div>
+                <div id="trailGroup" class="trail-group" role="group" aria-label="轨迹拖尾天数">
+                  <button type="button" data-trail="7">7天</button>
+                  <button type="button" data-trail="15" class="active">15天</button>
+                  <button type="button" data-trail="30">30天</button>
+                  <button type="button" data-trail="0">全程</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="显示与演示模式">
+        <button type="button" class="mode-btn active" data-mode="command">推演</button>
+        <button type="button" class="mode-btn" data-mode="minimal">看图</button>
+        <button type="button" class="mode-btn" data-mode="autoTour">巡演</button>
+      </div>
+
+      <button type="button" id="themeToggleBtn" class="top-pill" aria-label="切换浅色宣纸与深色夜战主题">☾ 暗夜</button>
     </div>
   </header>
 
@@ -195,77 +140,37 @@
         <g id="gEditor"></g>
       </svg>
 
-      <!-- Top-left universal search box -->
-      <div id="mapSearchBox" class="map-search-box" role="search" aria-label="快速检索部队、人物、战役、渡口、会议或地名">
-        <div class="search-input-wrap">
-          <span class="search-icon" aria-hidden="true">⌕</span>
-          <input id="mapSearchInput" type="search" autocomplete="off" placeholder="搜主线 / 军团 / 人物 / 战役 / 渡口（按 / 聚焦）" aria-label="检索长征主线、军团、人物、战役、渡口或会议">
-        </div>
-        <ul id="mapSearchResults" class="search-results hidden" role="listbox"></ul>
+      <!-- Top-center non-obstructive key event notification ribbon -->
+      <div id="keyRibbon" class="key-ribbon hidden" role="status">
+        <span id="krTag" class="kr-tag">关键节点</span>
+        <button type="button" id="krBtn" class="kr-btn"></button>
+        <span id="krHint" class="kr-hint">查看纪要 ›</span>
+        <button type="button" id="krClose" class="kr-close" aria-label="忽略本条提示">×</button>
       </div>
 
-      <!-- Floating node trace / historical detail card -->
-      <article id="traceCard" class="trace-card hidden" role="dialog" aria-label="节点溯源与史料详情">
-        <div class="trace-head">
-          <span id="traceKicker" class="trace-kicker">节点溯源</span>
-          <button type="button" id="traceCloseBtn" class="trace-close" aria-label="关闭溯源卡片">×</button>
-        </div>
-        <div id="traceBody" class="trace-body"></div>
-      </article>
+      <div id="autoTourToast" class="autotour-toast hidden" aria-live="polite"></div>
 
-      <!-- Floating route progression card -->
-      <section id="tourCard" class="tour-card hidden" role="region" aria-label="主力路线逐程行军">
-        <div class="tour-head">
-          <span id="tourTitle" class="tour-title">主力路线</span>
-          <span id="tourStepBadge" class="tour-step-badge">1 / 43</span>
-          <button type="button" id="tourOverviewBtn" class="tour-mini-btn">全程视野</button>
-          <button type="button" id="tourExitBtn" class="trace-close" aria-label="退出逐程行军">×</button>
+      <!-- Top-right compass rose & elevation hypsometric scale -->
+      <div class="map-compass" aria-hidden="true">
+        <div class="compass-rose" title="正北方向">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path d="M12 2 L15 11 L12 9 L9 11 Z" fill="var(--red)"></path>
+            <path d="M12 22 L15 13 L12 15 L9 13 Z" fill="var(--ink-3)" opacity="0.55"></path>
+            <text x="12" y="13" text-anchor="middle" font-size="6" font-weight="700" fill="var(--ink)">N</text>
+          </svg>
         </div>
-        <div id="tourRouteNote" class="tour-route-note"></div>
-        <div id="tourStopBody" class="tour-stop-body"></div>
-        <div class="tour-nav">
-          <button type="button" id="tourPrevBtn" class="tour-nav-btn">‹ 上一节点</button>
-          <button type="button" id="tourNextBtn" class="tour-nav-btn primary">下一节点 ›</button>
+        <div class="elev-legend">
+          <div class="elev-ramp"></div>
+          <div class="elev-ticks"><span>0</span><span>2k</span><span>4.5k m</span></div>
         </div>
-      </section>
+      </div>
 
-      <!-- Floating historical figure perspective card -->
-      <section id="figureCard" class="figure-card hidden" role="region" aria-label="历史人物视角与亲历节点">
-        <div class="tour-head">
-          <span id="figureTitle" class="figure-title">人物视角</span>
-          <span id="figureStepBadge" class="figure-step-badge">1 / 5</span>
-          <button type="button" id="figureOverviewBtn" class="tour-mini-btn">全程足迹</button>
-          <button type="button" id="figureExitBtn" class="trace-close" aria-label="退出人物视角">×</button>
-        </div>
-        <div id="figureMeta" class="figure-meta"></div>
-        <p id="figureBio" class="figure-bio"></p>
-        <div id="figureStopBody" class="tour-stop-body"></div>
-        <div class="tour-nav">
-          <button type="button" id="figurePrevBtn" class="tour-nav-btn">‹ 上一节点</button>
-          <button type="button" id="figureNextBtn" class="tour-nav-btn primary">下一节点 ›</button>
-        </div>
-      </section>
-
-      <!-- Bottom-right key-node historical dossier (auto-shown on pivotal nodes) -->
-      <aside id="keyDossierCard" class="key-dossier hidden" role="region" aria-label="关键节点纪要">
-        <div class="kd-head">
-          <span class="kd-kicker">关键节点纪要</span>
-          <span id="kdTag" class="kd-tag">关键决策</span>
-          <span id="kdMiniTitle" class="kd-mini-title"></span>
-          <button type="button" id="kdToggleBtn" class="kd-toggle-btn" aria-expanded="false">展开</button>
-          <button type="button" id="kdCloseBtn" class="trace-close" aria-label="收起关键节点纪要">×</button>
-        </div>
-        <div id="kdBody" class="kd-body"></div>
-      </aside>
-
-      <!-- Bottom-left stage summary & interactive hover-highlight legend -->
-      <section id="mapLegend" class="map-legend" aria-label="当前阶段摘要与敌我图例">
+      <!-- Bottom-left compact legend pill -->
+      <section id="mapLegend" class="map-legend" aria-label="敌我部队图例">
         <div class="legend-head">
           <span id="legendStageKicker" class="legend-kicker">阶段 1/11</span>
-          <span id="legendStageDates" class="legend-dates">1934-10-10 — 1934-11-24</span>
           <button type="button" id="legendCollapseBtn" class="legend-collapse-btn" aria-expanded="true">收起</button>
         </div>
-        <p id="legendSummary" class="legend-summary"></p>
         <div id="legendUnits" class="legend-units"></div>
         <div class="legend-glyphs" aria-hidden="true">
           <span>★ 会议</span>
@@ -274,10 +179,9 @@
           <span>▲ 雪山/草地</span>
           <span>✦ 会师</span>
         </div>
-        <div id="legendVideoRef" class="legend-video-ref hidden"></div>
       </section>
 
-      <!-- Bottom-right reset view + zoom + scale bar dock -->
+      <!-- Bottom-right zoom + reset + scale bar dock -->
       <div id="mapBrDock" class="map-br-dock">
         <div class="br-zoom-group" role="group" aria-label="地图缩放">
           <button type="button" id="zoomInBtn" class="br-zoom-btn" title="放大地图" aria-label="放大">+</button>
@@ -290,8 +194,7 @@
         </div>
       </div>
 
-      <!-- Right-edge sidebar collapse handle -->
-      <button type="button" id="toggleSideBtn" class="toggle-side-btn" title="收起或展开右侧态势栏（全屏看图）" aria-expanded="true">
+      <button type="button" id="toggleSideBtn" class="toggle-side-btn" title="收起或展开右侧指挥台" aria-expanded="true">
         <span class="ts-arrow" aria-hidden="true">›</span>
         <span class="ts-label">全图</span>
       </button>
@@ -301,53 +204,79 @@
     </div>
 
     <div id="drawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
-    <aside id="sidePanel" aria-label="当日态势与编年大事流">
+    <aside id="sidePanel" aria-label="长征战情指挥台">
       <div class="side-sheet-head">
         <span class="side-sheet-handle" aria-hidden="true"></span>
-        <span class="side-sheet-title">当日态势 · 军团部署</span>
+        <span class="side-sheet-title">长征战情指挥台</span>
         <button type="button" id="sideSheetCloseBtn" class="trace-close" aria-label="收起态势面板">×</button>
       </div>
-      <div id="panelSituationSec" class="panel-sec">
-        <div class="sec-kicker">当日敌我态势</div>
-        <div id="sitDate" class="sit-date">1934-10-10</div>
-        <div id="sitCampaign" class="sit-campaign">突围与前三道封锁线</div>
-        <dl id="sitMetrics" class="metrics"></dl>
-      </div>
-      <div id="panelCorpsDeploySec" class="panel-sec">
-        <div class="chronicle-head">
-          <span class="sec-kicker" style="margin:0;">阶段军团部署与将领</span>
-          <div class="chronicle-tabs" role="group" aria-label="敌我部署筛选">
-            <button type="button" id="deployTabAll" class="chr-tab active">全部</button>
-            <button type="button" id="deployTabRed" class="chr-tab">红军</button>
-            <button type="button" id="deployTabKmt" class="chr-tab">国军</button>
+
+      <nav class="side-tabs" role="tablist" aria-label="指挥台分栏">
+        <button type="button" class="side-tab active" data-tab="situation" role="tab" aria-selected="true">态势</button>
+        <button type="button" class="side-tab" data-tab="deploy" role="tab" aria-selected="false">部署<span id="deployTabBadge" class="tab-badge">0</span></button>
+        <button type="button" class="side-tab" data-tab="chronicle" role="tab" aria-selected="false">大事</button>
+        <button type="button" class="side-tab" data-tab="detail" role="tab" aria-selected="false">详情</button>
+      </nav>
+
+      <div class="side-tab-body">
+        <!-- Tab 1: Situation -->
+        <div class="side-pane active" data-pane="situation">
+          <div class="panel-sec">
+            <div class="sec-kicker">当日敌我态势</div>
+            <div id="sitDate" class="sit-date">1934-10-10</div>
+            <div id="sitCampaign" class="sit-campaign">突围与前三道封锁线</div>
+            <p id="sitSummary" class="sit-summary"></p>
+            <dl id="sitMetrics" class="metrics"></dl>
           </div>
-        </div>
-        <div id="corpsDeployCount" class="deploy-count"></div>
-        <ul id="corpsDeployList" class="deploy-list"></ul>
-      </div>
-      <div id="panelProfileSec" class="panel-sec">
-        <div class="chronicle-head">
-          <span class="sec-kicker" style="margin:0;">主力剖面（点击跳转日期）</span>
-          <div class="chronicle-tabs" role="group" aria-label="剖面图切换">
-            <button type="button" id="chartTabElev" class="chr-tab active">海拔</button>
-            <button type="button" id="chartTabStrength" class="chr-tab">兵力</button>
+          <div class="panel-sec">
+            <div class="chronicle-head">
+              <span class="sec-kicker" style="margin:0;">主力剖面（点击跳转日期）</span>
+              <div class="chronicle-tabs" role="group" aria-label="剖面图切换">
+                <button type="button" class="chr-tab active" data-chartmode="elev">海拔</button>
+                <button type="button" class="chr-tab" data-chartmode="strength">兵力</button>
+                <button type="button" class="chr-tab" data-chartmode="compare">四路对比</button>
+              </div>
+            </div>
+            <svg id="elevChart" class="elev-chart" viewBox="0 0 316 104" role="img" aria-label="红军行军海拔、兵力及四路对比剖面图"></svg>
+            <div id="chartLegend" class="chart-legend-row"></div>
           </div>
-        </div>
-        <svg id="elevChart" class="elev-chart" viewBox="0 0 296 92" role="img" aria-label="中央红军行军海拔与兵力剖面图"></svg>
-      </div>
-      <div id="panelBarriersSec" class="panel-sec">
-        <div class="sec-kicker">活跃封锁线</div>
-        <ul id="sitBarriers" class="sit-list"></ul>
-      </div>
-      <div id="panelChronicleSec" class="panel-sec chronicle-sec">
-        <div class="chronicle-head">
-          <span class="sec-kicker" style="margin:0;">编年大事流</span>
-          <div class="chronicle-tabs" role="group" aria-label="大事流筛选">
-            <button type="button" id="chrScopeStage" class="chr-tab active">本阶段</button>
-            <button type="button" id="chrScopeAll" class="chr-tab">全线</button>
+          <div class="panel-sec">
+            <div class="sec-kicker">活跃封锁线</div>
+            <ul id="sitBarriers" class="sit-list"></ul>
           </div>
+          <div id="battleComparisonSec" class="panel-sec hidden"></div>
         </div>
-        <ol id="chronicleList" class="chronicle-list"></ol>
+
+        <!-- Tab 2: Corps Deployment -->
+        <div class="side-pane" data-pane="deploy">
+          <div class="chronicle-head">
+            <span class="sec-kicker" style="margin:0;">阶段军团部署与将领</span>
+            <div class="chronicle-tabs" role="group" aria-label="敌我部署筛选">
+              <button type="button" class="chr-tab active" data-deployfaction="all">全部</button>
+              <button type="button" class="chr-tab" data-deployfaction="red">红军</button>
+              <button type="button" class="chr-tab" data-deployfaction="kmt">国军</button>
+            </div>
+          </div>
+          <div id="corpsDeployCount" class="deploy-count"></div>
+          <ul id="corpsDeployList" class="deploy-list"></ul>
+        </div>
+
+        <!-- Tab 3: Chronicle Stream -->
+        <div class="side-pane" data-pane="chronicle">
+          <div class="chronicle-head">
+            <span class="sec-kicker" style="margin:0;">编年大事流</span>
+            <div class="chronicle-tabs" role="group" aria-label="大事流筛选">
+              <button type="button" class="chr-tab active" data-chrscope="stage">本阶段</button>
+              <button type="button" class="chr-tab" data-chrscope="all">全线</button>
+            </div>
+          </div>
+          <ol id="chronicleList" class="chronicle-list"></ol>
+        </div>
+
+        <!-- Tab 4: Unified Detail (Trace, Key Dossier, Tour, Figure) -->
+        <div class="side-pane" data-pane="detail">
+          <div id="detailContainer" style="display:flex;flex-direction:column;gap:11px;"></div>
+        </div>
       </div>
     </aside>
   </main>
@@ -358,21 +287,15 @@
       <button type="button" id="speedBtn" class="chip" aria-label="播放速度">3天/秒</button>
     </div>
 
-    <div id="timelineRailWrap" class="tl-rail-wrap">
+    <div class="tl-rail-wrap">
       <div id="railBubble" class="rail-bubble" aria-live="polite">1934-10-10 · 突围与前三道封锁线</div>
+      <div id="railHoverTip" class="rail-hover-tip hidden" aria-hidden="true"></div>
       <div id="timelineRail" class="tl-rail" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="743" aria-valuenow="0" aria-label="长征分阶段时间轴">
         <div id="stageBands" class="stage-bands"></div>
         <div id="eventDots" class="event-dots"></div>
         <div id="railHandle" class="rail-handle"></div>
       </div>
-      <div class="rail-ticks">
-        <span>1934.10 瑞金</span>
-        <span>1935.01 遵义</span>
-        <span>1935.05 金沙江/大渡河</span>
-        <span>1935.10 吴起镇</span>
-        <span>1936.07 甘孜</span>
-        <span>1936.10 会宁/将台堡</span>
-      </div>
+      <div id="railTicks" class="rail-ticks"></div>
     </div>
 
     <div class="tl-right">
@@ -381,14 +304,32 @@
         <strong id="dateLabel">1934-10-10</strong>
         <button type="button" id="nextEventBtn" class="step-btn" title="下一重大事件">›</button>
       </div>
-      <button type="button" id="mobileSideBtn" class="chip mobile-side-btn" aria-expanded="false">态势</button>
+      <button type="button" id="mobileSideBtn" class="chip mobile-side-btn" aria-expanded="false">指挥台</button>
       <button type="button" id="editModeBtn" class="chip">标绘修订</button>
     </div>
   </footer>
 
-  <script src="js/tile-engine.js"></script>
-  <script src="js/tactical-layer.js"></script>
-  <script src="js/editor.js"></script>
-  <script src="js/app.js"></script>
+  <!-- Command Palette Search Modal -->
+  <div id="searchBackdrop" class="search-backdrop hidden" role="dialog" aria-modal="true" aria-label="全图快速检索">
+    <div class="search-modal">
+      <div class="sm-input-row">
+        <span class="sm-icon" aria-hidden="true">⌕</span>
+        <input id="cmdSearchInput" type="search" autocomplete="off" placeholder="搜阶段 / 主线 / 军团 / 人物 / 关键节点 / 渡口 / 封锁线…" aria-label="检索长征资料">
+        <button type="button" id="searchCloseBtn" class="trace-close" aria-label="关闭检索">×</button>
+      </div>
+      <div class="sm-cats" role="group" aria-label="检索类别筛选">
+        <button type="button" class="sm-cat active" data-cat="all">全部</button>
+        <button type="button" class="sm-cat" data-cat="campaign">阶段</button>
+        <button type="button" class="sm-cat" data-cat="keyEvent">关键节点</button>
+        <button type="button" class="sm-cat" data-cat="figure">人物</button>
+        <button type="button" class="sm-cat" data-cat="unit">部队</button>
+        <button type="button" class="sm-cat" data-cat="barrier">封锁线</button>
+        <button type="button" class="sm-cat" data-cat="place">地名/水系</button>
+      </div>
+      <ul id="cmdSearchResults" class="sm-results" role="listbox"></ul>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -17,8 +17,35 @@
       "background": "第五次反“围剿”失利后，国民党军重兵合围中央苏区核心地带，红军已无在内线打破合围的可能。",
       "decision_or_mission": "中共中央与中革军委决定实施战略转移。8.6万余名将士秘密集结于都河畔，架设浮桥夜间渡河，红一、红三军团分任左右两翼前锋，红五军团殿后掩护，红八、红九军团护卫军委纵队。",
       "outcome": "主力成功隐蔽渡过于都河，突破苏区外围封锁，踏上历时两年的长征征程。",
-      "figure_ids": ["mao-zedong", "zhou-enlai", "zhu-de", "peng-dehuai"],
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "zhu-de",
+        "peng-dehuai"
+      ],
       "source": "《中国工农红军长征史》第一章（中共党史出版社）",
+      "confidence": "exact"
+    },
+    {
+      "id": "red25-dushu-shaanbei",
+      "title": "红二十五军独树镇血战与庾家河突围",
+      "tag": "生死关头",
+      "date": "1934-11-26",
+      "from_date": "1934-11-25",
+      "to_date": "1934-12-11",
+      "place": "河南方城独树镇—陕西丹凤庾家河",
+      "lon": 113.08,
+      "lat": 33.42,
+      "route_id": "red-25",
+      "route_label": "红二十五军",
+      "corps_involved": "红二十五军（全军约2900人）",
+      "background": "红二十五军高举“中国工农红军北上抗日第二先遣队”旗帜自罗山何家冲西征，在豫西独树镇突遭敌军步骑合击与风雪夹击，部队濒临溃散。",
+      "decision_or_mission": "政委吴焕先挥大刀率交通队迎头顶住缺口，副军长徐海东率后卫团急速赶到发起反冲锋；随后在陕南庾家河激战中，徐海东头部负重伤仍坚持指挥部队突围进入鄂豫陕边。",
+      "outcome": "打破敌军半道围歼图谋，成功挺进秦岭创建鄂豫陕游击根据地，全军不减反增。",
+      "figure_ids": [
+        "xu-haidong"
+      ],
+      "source": "《中国工农红军长征史》第九章",
       "confidence": "exact"
     },
     {
@@ -37,7 +64,11 @@
       "background": "蒋介石调集约30万湘军、桂军及中央军，企图依托湘江天险将中央红军合围歼灭于湘江以东。",
       "decision_or_mission": "红一军团在北翼觉山铺、红三军团在南翼光华铺与新圩死守阵地，红五军团（含红三十四师）在东翼承担绝命后卫，以血肉之躯为行动迟缓的军委纵队争取渡江通道。",
       "outcome": "中央红军强渡湘江粉碎围歼企图，但付出惨烈代价，兵力由出发时8.6万余人锐减至3万余人，红三十四师几乎全师牺牲，全军上下对“左”倾军事路线产生强烈质疑。",
-      "figure_ids": ["mao-zedong", "peng-dehuai", "dong-zhentang"],
+      "figure_ids": [
+        "mao-zedong",
+        "peng-dehuai",
+        "dong-zhentang"
+      ],
       "source": "《中国工农红军长征史》第一章",
       "confidence": "exact"
     },
@@ -57,8 +88,36 @@
       "background": "湘江战役后，国民党军在湘西布下重兵口袋阵，坐等中央红军按原计划北上与红二、六军团会合。",
       "decision_or_mission": "毛泽东在通道紧急会议上力主放弃北上湘西、改向敌军兵力薄弱的贵州西进；随后在黎平政治局会议上获周恩来等多数人支持，正式作出西入黔北、创建川黔边新根据地的战略决议。",
       "outcome": "避开敌军二十余万重兵口袋阵，挽救了濒临绝境的中央红军，成为长征中首次重大战略转向。",
-      "figure_ids": ["mao-zedong", "zhou-enlai", "zhu-de"],
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "zhu-de"
+      ],
       "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact"
+    },
+    {
+      "id": "houchang-meeting",
+      "title": "猴场会议 · 强渡乌江定策",
+      "tag": "关键决策",
+      "date": "1935-01-01",
+      "from_date": "1934-12-31",
+      "to_date": "1935-01-03",
+      "place": "贵州瓮安猴场—江界河",
+      "lon": 107.46,
+      "lat": 27.14,
+      "route_id": "red-1-hq",
+      "route_label": "中央纵队（红一方面军）",
+      "corps_involved": "红一、红三军团及军委纵队",
+      "background": "黎平会议后仍有“左”倾领导人试图回师湘西，红军面临强渡天险乌江与北渡长江抉择。",
+      "decision_or_mission": "中央政治局在猴场召开跨年会议，作出《关于渡江后新的行动方针的决定》，明确彻底放弃湘西、强渡乌江北上建立川黔边新根据地，并规定作战计划须交政治局审查。",
+      "outcome": "首次从制度上限制了李德、博古的军事独断权；红一、三军团随即将强渡乌江突破黔军防线，打开通往遵义的门户。",
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "liu-bocheng"
+      ],
+      "source": "《中国共产党历史》第一卷；《中国工农红军长征史》第二章",
       "confidence": "exact"
     },
     {
@@ -77,8 +136,60 @@
       "background": "红军强渡乌江进占遵义后获得短暂休整，亟须总结第五次反“围剿”与湘江惨败的军事教训，解决最高军事指挥权问题。",
       "decision_or_mission": "会议集中批判博古、李德的单纯防御与逃跑主义军事错误，增选毛泽东为中央政治局常委，取消原三人团，明确仍由中革军委主要负责人朱德、周恩来指挥军事，毛泽东协助周恩来参与核心决策。",
       "outcome": "确立了毛泽东在党中央和红军中的实际领导地位，在最危急关头挽救了党、挽救了红军、挽救了中国革命。",
-      "figure_ids": ["mao-zedong", "zhou-enlai", "zhu-de", "peng-dehuai"],
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "zhu-de",
+        "peng-dehuai"
+      ],
       "source": "《中国共产党历史》第一卷；《中国工农红军长征史》第二章",
+      "confidence": "exact"
+    },
+    {
+      "id": "zhaxi-reorg",
+      "title": "扎西会议与缩编整训",
+      "tag": "战略调整",
+      "date": "1935-02-07",
+      "from_date": "1935-02-05",
+      "to_date": "1935-02-10",
+      "place": "云南威信扎西（水田寨—大河滩）",
+      "lon": 105.05,
+      "lat": 27.88,
+      "route_id": "red-1-hq",
+      "route_label": "中央纵队（红一方面军）",
+      "corps_involved": "中央红军各军团",
+      "background": "土城青杠坡战斗失利一渡赤水后，川军重兵封锁长江南岸，红军原定北渡长江计划受阻。",
+      "decision_or_mission": "中共中央在扎西连续召开会议，正式推举张闻天（洛甫）在党内负总责，批准《遵义会议决议》传达全军；同时果断缩编部队（师缩为团、充实连队、精简机关）并组建川南游击纵队。",
+      "outcome": "全军轻装上阵，机动力与单兵战斗力大幅增强，抓住黔北防务空虚战机随即二渡赤水取得遵义大捷。",
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "peng-dehuai"
+      ],
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "id": "gouba-meeting",
+      "title": "苟坝会议与成立「新三人团」",
+      "tag": "历史转折",
+      "date": "1935-03-11",
+      "from_date": "1935-03-10",
+      "to_date": "1935-03-12",
+      "place": "贵州遵义枫香苟坝",
+      "lon": 106.64,
+      "lat": 27.58,
+      "route_id": "red-1-hq",
+      "route_label": "中央纵队（红一方面军）",
+      "corps_involved": "中央政治局及新三人团",
+      "background": "遵义大捷后多数将领提议乘胜进攻打鼓新场黔军，毛泽东敏锐察觉敌重兵正合围而来，连夜提马灯找周恩来力阻冒险攻坚。",
+      "decision_or_mission": "政治局最终采纳毛泽东放弃进攻打鼓新场的正确意见；随后成立由毛泽东、周恩来、王稼祥组成的“三人军事指挥小组”，全权代表政治局指挥作战。",
+      "outcome": "彻底解决了遵义会议后“群龙议事”效率不足问题，形成了长征中最机动高效的最高军事指挥中枢。",
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai"
+      ],
+      "source": "《中国共产党历史》第一卷；《中国工农红军长征史》第三章",
       "confidence": "exact"
     },
     {
@@ -97,8 +208,34 @@
       "background": "土城青杠坡战斗失利后，川军、黔军、滇军及国民党中央军从四面合围，企图将红军压缩于川南长江以南。",
       "decision_or_mission": "毛泽东、周恩来、王稼祥组成新三人团，采取“避实击虚、大步穿插”方针：一渡赤水入川南扎西整编，二渡回师激战娄山关获遵义大捷，三渡入川吸引敌军重兵西集，随即秘密四渡赤水急插南下乌江。",
       "outcome": "彻底调动并甩开数十万敌军重兵，变被动为主动，成为红军战争史上以少胜多的运动战典范。",
-      "figure_ids": ["mao-zedong", "zhou-enlai", "peng-dehuai"],
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "peng-dehuai"
+      ],
       "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "id": "jialing-river-crossing",
+      "title": "红四方面军强渡嘉陵江战役",
+      "tag": "关键任务",
+      "date": "1935-03-28",
+      "from_date": "1935-03-28",
+      "to_date": "1935-04-05",
+      "place": "四川苍溪塔山湾—阆中—剑门关",
+      "lon": 105.96,
+      "lat": 31.73,
+      "route_id": "red-4",
+      "route_label": "红四方面军",
+      "corps_involved": "红四方面军（约8万人）",
+      "background": "中央红军正机动于川黔滇边，蒋介石令川军沿嘉陵江构筑百余里防线围堵川陕根据地。",
+      "decision_or_mission": "徐向前指挥红四方面军秘密造船，于苍溪塔山湾、鸳溪口多路夜渡嘉陵江，继而连克剑门关、昭化、梓潼。",
+      "outcome": "歼敌万余人，彻底粉碎川军“川陕会剿”，有力策应了中央红军主力转移，拉开红四方面军八万大军长征序幕。",
+      "figure_ids": [
+        "xu-xiangqian"
+      ],
+      "source": "《中国工农红军长征史》第八章",
       "confidence": "exact"
     },
     {
@@ -117,8 +254,37 @@
       "background": "敌军在金沙江沿线封锁渡口、毁船设防，企图趁红军渡江时半渡而击。",
       "decision_or_mission": "红军先佯攻贵阳调动滇军东援，主力趁虚西进威逼昆明，随后干部团昼夜急行军夺占皎平渡，依靠7只木船连续九天九夜组织全军渡江；红五军团在南岸石板河顽强阻击追敌九昼夜。",
       "outcome": "约3万中央红军不费一枪一弹渡过天险金沙江，彻底跳出国民党几十万大军的围追堵截。",
-      "figure_ids": ["mao-zedong", "zhou-enlai", "dong-zhentang"],
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "dong-zhentang"
+      ],
       "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact"
+    },
+    {
+      "id": "huili-meeting",
+      "title": "会理会议 · 统一党和红军团结",
+      "tag": "关键决策",
+      "date": "1935-05-12",
+      "from_date": "1935-05-12",
+      "to_date": "1935-05-13",
+      "place": "四川会理郊区铁厂",
+      "lon": 102.24,
+      "lat": 26.66,
+      "route_id": "red-1-hq",
+      "route_label": "中央纵队（红一方面军）",
+      "corps_involved": "中央政治局及各军团主要负责同志",
+      "background": "巧渡金沙江后连日行军疲劳且攻打会理城未克，部队内部对绕道机动产生疑议。",
+      "decision_or_mission": "中共中央在会理召开政治局扩大会议，批评无根据的分散怀疑，巩固以毛泽东、周恩来、王稼祥为核心的军事指挥权，决定立即北上强渡大渡河与红四方面军会师。",
+      "outcome": "及时消除内部波动、统一全军思想，确保了随后的彝海结盟与飞夺泸定桥胜利。",
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "peng-dehuai",
+        "nie-rongzhen"
+      ],
+      "source": "《中国工农红军长征史》第四章",
       "confidence": "exact"
     },
     {
@@ -137,7 +303,11 @@
       "background": "蒋介石意图在大渡河重演石达开全军覆没的历史；安顺场渡船极少，主力无法迅速过河，南北两岸敌军正急速合拢。",
       "decision_or_mission": "刘伯承与彝族首领小叶丹彝海结盟打通彝区通道；红一团十七勇士强渡安顺场后，军委果断决策夹河而上、抢占泸定桥。红四团在泥泞山路一昼夜急行军240里，二十二勇士冒死攀越铁索夺下桥头。",
       "outcome": "大渡河天险被强行撕开，粉碎敌军南北夹击计划，打开红一方面军北上川西的唯一通道。",
-      "figure_ids": ["mao-zedong", "zhou-enlai", "zhu-de"],
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "zhu-de"
+      ],
       "source": "《中国工农红军长征史》第四章",
       "confidence": "exact"
     },
@@ -150,14 +320,19 @@
       "to_date": "1935-06-28",
       "place": "四川宝兴—小金（懋功）—两河口",
       "lon": 102.364,
-      "lat": 31.0,
+      "lat": 31,
       "route_id": "red-1-hq",
       "route_label": "中央纵队（红一方面军）",
       "corps_involved": "红一方面军与红四方面军先头部队",
       "background": "红一方面军衣单粮缺、翻越海拔4000余米夹金山后与8万余人的红四方面军会师，两大主力亟须统一后续战略方向。",
       "decision_or_mission": "中共中央在两河口召开政治局会议，确立“集中主力向北进攻，在运动战中大量消灭敌人，首先取得甘肃南部以创造川陕甘苏区根据地”的北上战略方针，反对向川康偏僻地区退却。",
       "outcome": "正式定下两大主力共同北上创建川陕甘根据地的方针，为随后穿越草地北进奠定政治与战略依据。",
-      "figure_ids": ["mao-zedong", "zhou-enlai", "zhu-de", "xu-xiangqian"],
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "zhu-de",
+        "xu-xiangqian"
+      ],
       "source": "《中国工农红军长征史》第五章",
       "confidence": "exact"
     },
@@ -177,48 +352,36 @@
       "background": "草地海拔3500米以上，气候骤变、沼泽遍布、人烟绝迹；草地北口包座又有胡宗南部第四十九师重兵扼守。",
       "decision_or_mission": "右路军自毛儿盖出发，以草根树皮充饥艰难走出草地；徐向前、陈昌浩指挥红三十军、红四军发起包座战役，全歼胡宗南部第四十九师及援军一部约五千人。",
       "outcome": "强行打开通往甘南的北上大门，使红军走出绝境获得宝贵粮草补给。",
-      "figure_ids": ["mao-zedong", "peng-dehuai", "xu-xiangqian"],
+      "figure_ids": [
+        "mao-zedong",
+        "peng-dehuai",
+        "xu-xiangqian"
+      ],
       "source": "《中国工农红军长征史》第五章",
       "confidence": "exact"
     },
     {
-      "id": "baxi-north",
-      "title": "巴西紧急决断与攻克腊子口",
+      "id": "ejie-meeting",
+      "title": "俄界会议与组建陕甘支队",
       "tag": "关键决策",
-      "date": "1935-09-17",
-      "from_date": "1935-09-09",
-      "to_date": "1935-09-18",
-      "place": "四川若尔盖巴西—甘肃迭部腊子口",
-      "lon": 103.902,
-      "lat": 34.122,
+      "date": "1935-09-12",
+      "from_date": "1935-09-12",
+      "to_date": "1935-09-13",
+      "place": "甘肃迭部俄界（今高吉村）",
+      "lon": 103.52,
+      "lat": 33.92,
       "route_id": "red-1-hq",
       "route_label": "中央纵队（红一方面军）",
-      "corps_involved": "红一军团、红三军团（整编为陕甘支队）",
-      "background": "张国焘在左路军坚持南下并电令右路军南返，党中央面临路线分裂与安全危局；北上甘南唯一隘口腊子口被鲁大昌部重兵封锁。",
-      "decision_or_mission": "毛泽东、周恩来、张闻天、博古等连夜在巴西召开紧急会议，果断率红一、红三军团先行北上；红一军团红四团夜攀悬崖侧击，强攻夺取天险腊子口。",
-      "outcome": "粉碎南下分裂危局，冲出岷山雪山草地最后一道天险，从哈达铺报纸中获悉陕北红军与根据地尚在，明确落脚陕北目标。",
-      "figure_ids": ["mao-zedong", "zhou-enlai", "peng-dehuai"],
+      "corps_involved": "红一、红三军团（整编为陕甘支队）",
+      "background": "巴西紧急北上后张国焘已率左路军南返，中央红军单独北上面临人员减少与甘南重兵阻截严峻局势。",
+      "decision_or_mission": "政治局在俄界召开扩大会议，作出《关于张国焘同志的错误的决定》，决定将红一、红三军团与军委纵队整编为中国工农红军陕甘支队，由彭德怀任司令员、毛泽东任政委。",
+      "outcome": "实现了组织瘦身与集中指挥，使八千精锐得以轻装攻克腊子口并直插陕北。",
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "peng-dehuai"
+      ],
       "source": "《中国工农红军长征史》第六章",
-      "confidence": "exact"
-    },
-    {
-      "id": "red25-dushu-shaanbei",
-      "title": "红二十五军独树镇血战与庾家河突围",
-      "tag": "生死关头",
-      "date": "1934-11-26",
-      "from_date": "1934-11-25",
-      "to_date": "1934-12-11",
-      "place": "河南方城独树镇—陕西丹凤庾家河",
-      "lon": 113.08,
-      "lat": 33.42,
-      "route_id": "red-25",
-      "route_label": "红二十五军",
-      "corps_involved": "红二十五军（全军约2900人）",
-      "background": "红二十五军高举“中国工农红军北上抗日第二先遣队”旗帜自罗山何家冲西征，在豫西独树镇突遭敌军步骑合击与风雪夹击，部队濒临溃散。",
-      "decision_or_mission": "政委吴焕先挥大刀率交通队迎头顶住缺口，副军长徐海东率后卫团急速赶到发起反冲锋；随后在陕南庾家河激战中，徐海东头部负重伤仍坚持指挥部队突围进入鄂豫陕边。",
-      "outcome": "打破敌军半道围歼图谋，成功挺进秦岭创建鄂豫陕游击根据地，全军不减反增。",
-      "figure_ids": ["xu-haidong"],
-      "source": "《中国工农红军长征史》第九章",
       "confidence": "exact"
     },
     {
@@ -237,8 +400,59 @@
       "background": "获知党中央与中央红军北上动向后，红二十五军毅然西出陕甘牵制敌军，经历四坡村激战（政委吴焕先牺牲）后直插陕北。",
       "decision_or_mission": "徐海东、程子华率红二十五军抵达延川永坪镇，与刘志丹率领的陕北红军胜利会师并合编为红十五军团，随即在劳山、榆林桥连战告捷，粉碎国民党对陕北苏区的第三次“围剿”。",
       "outcome": "红二十五军成为第一支到达陕北的长征部队，巩固并扩大了陕北革命根据地，为中共中央和中央红军落脚陕北备好立足点。",
-      "figure_ids": ["xu-haidong"],
+      "figure_ids": [
+        "xu-haidong"
+      ],
       "source": "《中国工农红军长征史》第九章",
+      "confidence": "exact"
+    },
+    {
+      "id": "baxi-north",
+      "title": "巴西紧急决断与攻克腊子口",
+      "tag": "关键决策",
+      "date": "1935-09-17",
+      "from_date": "1935-09-09",
+      "to_date": "1935-09-18",
+      "place": "四川若尔盖巴西—甘肃迭部腊子口",
+      "lon": 103.902,
+      "lat": 34.122,
+      "route_id": "red-1-hq",
+      "route_label": "中央纵队（红一方面军）",
+      "corps_involved": "红一军团、红三军团（整编为陕甘支队）",
+      "background": "张国焘在左路军坚持南下并电令右路军南返，党中央面临路线分裂与安全危局；北上甘南唯一隘口腊子口被鲁大昌部重兵封锁。",
+      "decision_or_mission": "毛泽东、周恩来、张闻天、博古等连夜在巴西召开紧急会议，果断率红一、红三军团先行北上；红一军团红四团夜攀悬崖侧击，强攻夺取天险腊子口。",
+      "outcome": "粉碎南下分裂危局，冲出岷山雪山草地最后一道天险，从哈达铺报纸中获悉陕北红军与根据地尚在，明确落脚陕北目标。",
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "peng-dehuai"
+      ],
+      "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact"
+    },
+    {
+      "id": "hadapu-decision",
+      "title": "哈达铺休整与落脚陕北定策",
+      "tag": "关键决策",
+      "date": "1935-09-20",
+      "from_date": "1935-09-20",
+      "to_date": "1935-09-23",
+      "place": "甘肃宕昌哈达铺",
+      "lon": 104.26,
+      "lat": 34.05,
+      "route_id": "red-1-hq",
+      "route_label": "中央纵队（红一方面军）",
+      "corps_involved": "陕甘支队全军",
+      "background": "攻克腊子口走出岷山后，部队极度疲惫，且急需明确长征最终战略落脚点。",
+      "decision_or_mission": "毛泽东、周恩来从哈达铺邮政代办所找到的国民党报纸《大公报》等报刊中，惊喜获悉刘志丹陕北红军与红二十五军在陕甘根据地的最新消息，随即向全军发出“到陕北去！”动员令。",
+      "outcome": "全军获得大块肉面休整补充并明确了清晰最终目的地，士气空前高涨，一鼓作气翻越六盘山直奔吴起镇。",
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "peng-dehuai",
+        "nie-rongzhen"
+      ],
+      "source": "《中国工农红军长征史》第六章",
       "confidence": "exact"
     },
     {
@@ -257,8 +471,60 @@
       "background": "中央红军翻越六盘山抵达陕甘苏区边缘吴起镇，身后仍有国民党骑兵师紧追不舍。",
       "decision_or_mission": "毛泽东提出“不能把敌人带进根据地”，彭德怀指挥陕甘支队在吴起镇周边设伏发起“切尾巴”战斗，一举击溃尾追的马鸿宾、马鸿逵及何柱国骑兵部队。",
       "outcome": "中央红军胜利结束二万五千里长征，中共中央正式把中国革命大本营奠基在西北。",
-      "figure_ids": ["mao-zedong", "zhou-enlai", "peng-dehuai", "xu-haidong"],
+      "figure_ids": [
+        "mao-zedong",
+        "zhou-enlai",
+        "peng-dehuai",
+        "xu-haidong"
+      ],
       "source": "《中国工农红军长征史》第六章",
+      "confidence": "exact"
+    },
+    {
+      "id": "baizhangguan-battle",
+      "title": "百丈关激战与红四方面军西撤甘孜",
+      "tag": "生死关头",
+      "date": "1935-11-19",
+      "from_date": "1935-11-13",
+      "to_date": "1935-11-26",
+      "place": "四川名山百丈关—邛崃",
+      "lon": 103.22,
+      "lat": 30.16,
+      "route_id": "red-4",
+      "route_label": "红四方面军",
+      "corps_involved": "红四方面军（含原红五、九军团）",
+      "background": "张国焘坚持南下川康并另立“中央”，率八万红军发动绥崇丹懋战役后试图夺取成都外围战略重镇。",
+      "decision_or_mission": "红四方面军在百丈关一线与川军刘湘及中央军薛岳十余万兵力展开连续七昼夜阵地血战。",
+      "outcome": "虽歼敌万余人但红军自身伤亡亦近万人、弹尽粮绝，最终南下战略受挫，退往康巴甘孜高原待命，证明南下方针行不通。",
+      "figure_ids": [
+        "zhu-de",
+        "xu-xiangqian",
+        "liu-bocheng"
+      ],
+      "source": "《中国工农红军长征史》第八章",
+      "confidence": "exact"
+    },
+    {
+      "id": "sangzhi-wumeng",
+      "title": "桑植突围、乌蒙山回旋与石鼓渡江",
+      "tag": "关键决策",
+      "date": "1936-04-25",
+      "from_date": "1935-11-19",
+      "to_date": "1936-04-28",
+      "place": "湘西桑植—黔滇乌蒙山—云南石鼓",
+      "lon": 99.96,
+      "lat": 26.87,
+      "route_id": "red-2",
+      "route_label": "红二方面军",
+      "corps_involved": "红二军团、红六军团",
+      "background": "湘鄂川黔根据地遭国民党军十三万兵力“围剿”，红二、六军团被迫实行战略转移。",
+      "decision_or_mission": "贺龙、任弼时、关向应率部自桑植突围，创设黔大毕根据地扩红五千，继而在乌蒙山区大步回旋近月甩开十万追兵，最终急插丽江石鼓四天三夜渡过金沙江。",
+      "outcome": "成功保存了一万八千余名生力军北上川康甘孜，成为长征中兵力保存最完整的主力部队。",
+      "figure_ids": [
+        "he-long",
+        "ren-bishi"
+      ],
+      "source": "《中国工农红军长征史》第七章",
       "confidence": "exact"
     },
     {
@@ -277,7 +543,11 @@
       "background": "红四方面军南下百丈关受挫退守甘孜；红二、六军团从湘鄂川黔突围，经乌蒙山回旋、石鼓抢渡金沙江、翻越玉龙与大雪山艰苦北上。",
       "decision_or_mission": "朱德、任弼时、贺龙、刘伯承、徐向前等紧密团结，促使张国焘取消第二“中央”，红二、六军团与红三十二军正式组成红二方面军，决定与红四方面军共同北上陕甘。",
       "outcome": "维护了党和红军的统一，两大主力携手穿越草地北进，促成三大主力会师的最终格局。",
-      "figure_ids": ["zhu-de", "he-long", "xu-xiangqian"],
+      "figure_ids": [
+        "zhu-de",
+        "he-long",
+        "xu-xiangqian"
+      ],
       "source": "《中国工农红军长征史》第七—八章",
       "confidence": "exact"
     },
@@ -297,7 +567,14 @@
       "background": "红二、四方面军再次翻越雪山草地进入甘南，红一方面军（含红一军团、红十五军团）西征接应。",
       "decision_or_mission": "1936年10月9日红一、红四方面军在甘肃会宁会师；10月22日红一、红二方面军在宁夏将台堡会师，三大主力历经两年转战终成合流。",
       "outcome": "红军三大主力大会师，宣告人类历史上空前艰苦的战略大转移胜利结束，打开全民族抗战新局面。",
-      "figure_ids": ["mao-zedong", "zhu-de", "peng-dehuai", "xu-xiangqian", "he-long", "xu-haidong"],
+      "figure_ids": [
+        "mao-zedong",
+        "zhu-de",
+        "peng-dehuai",
+        "xu-xiangqian",
+        "he-long",
+        "xu-haidong"
+      ],
       "source": "《中国工农红军长征史》第七—八章",
       "confidence": "exact"
     }

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://long-march-sandbox.local/schema/quotes.schema.json",
+  "title": "Landmark Quotes & Historical Excerpts",
+  "description": "长征地标诗词与史料引文（可追溯出处）",
+  "type": "object",
+  "required": ["version", "quotes"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "quotes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["key", "text", "cite", "source", "confidence"],
+        "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 },
+          "cite": { "type": "string", "minLength": 1 },
+          "source": { "type": "string", "minLength": 1 },
+          "confidence": { "type": "string", "enum": ["exact", "approx", "disputed"] }
+        }
+      }
+    }
+  }
+}

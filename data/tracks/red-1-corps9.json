@@ -3,6 +3,94 @@
   "notes": "红九军团在湘江战役（右翼侧卫）与四渡赤水（北留乌江佯动牵制敌军主力）的关键日轨迹。",
   "points": [
     {
+      "date": "1934-10-10",
+      "place": "江西于都—会昌北（左翼侧卫出发）",
+      "lon": 115.44,
+      "lat": 25.88,
+      "day_km": 0,
+      "activity": "march",
+      "strength_est": [
+        11200,
+        11800
+      ],
+      "summary": "罗炳辉、蔡树藩率红九军团担任中央纵队战略翼侧掩护出发。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "exact",
+      "elev_m": 372
+    },
+    {
+      "date": "1934-10-25",
+      "place": "江西安远重石（突破第一道封锁线）",
+      "lon": 114.92,
+      "lat": 25.29,
+      "day_km": 24,
+      "activity": "battle",
+      "strength_est": [
+        10600,
+        11200
+      ],
+      "summary": "在安远以西配合一、三军团撕破第一道封锁线。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx",
+      "elev_m": 179
+    },
+    {
+      "date": "1934-10-30",
+      "place": "江西大余—南雄北（翼侧西进）",
+      "lon": 114.25,
+      "lat": 25.32,
+      "day_km": 24,
+      "activity": "march",
+      "summary": "在中央纵队翼侧经大余向湘粤边机动。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx",
+      "elev_m": 398
+    },
+    {
+      "date": "1934-11-05",
+      "place": "湖南汝城南翼（突破第二道封锁线）",
+      "lon": 113.64,
+      "lat": 25.46,
+      "day_km": 26,
+      "activity": "battle",
+      "strength_est": [
+        9800,
+        10400
+      ],
+      "summary": "沿粤湘交界山脊突破第二道封锁线，警戒南翼粤军动向。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx",
+      "elev_m": 646
+    },
+    {
+      "date": "1934-11-15",
+      "place": "湖南宜章白石渡（突破第三道封锁线）",
+      "lon": 112.94,
+      "lat": 25.33,
+      "day_km": 26,
+      "activity": "battle",
+      "strength_est": [
+        8800,
+        9400
+      ],
+      "summary": "经白石渡越过粤汉铁路，随主力进入湘南蓝山、道县。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx",
+      "elev_m": 218
+    },
+    {
+      "date": "1934-11-20",
+      "place": "湖南宁远—道县（翼侧掩护入湘南）",
+      "lon": 111.94,
+      "lat": 25.54,
+      "day_km": 26,
+      "activity": "march",
+      "summary": "越过粤汉铁路后掩护主翼向湘江边推进。",
+      "source": "《中国工农红军长征史》第一章",
+      "confidence": "approx",
+      "elev_m": 223
+    },
+    {
       "date": "1934-11-26",
       "place": "湖南道县—灌阳北路（右翼掩护）",
       "lon": 111.41,
@@ -24,7 +112,35 @@
       "activity": "crossing",
       "summary": "在湘江激战尾声经大坪渡口抢渡湘江，突出第四道封锁线。",
       "source": "《中国工农红军长征史》第一章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        5000,
+        5600
+      ]
+    },
+    {
+      "date": "1934-12-12",
+      "place": "湖南通道—贵州黎平（西入贵州）",
+      "lon": 109.52,
+      "lat": 26.2,
+      "day_km": 24,
+      "activity": "march",
+      "summary": "翻越越城岭随主力西入贵州。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact",
+      "elev_m": 394
+    },
+    {
+      "date": "1935-01-04",
+      "place": "贵州瓮安—湄潭（强渡乌江护翼）",
+      "lon": 107.48,
+      "lat": 27.48,
+      "day_km": 24,
+      "activity": "crossing",
+      "summary": "渡过乌江向湄潭、绥阳方向展开翼侧警戒。",
+      "source": "《中国工农红军长征史》第二章",
+      "confidence": "exact",
+      "elev_m": 836
     },
     {
       "date": "1935-01-29",
@@ -72,7 +188,11 @@
       "activity": "blocking",
       "summary": "奉中革军委命令故意留在乌江以北，大张旗鼓伪装主力在马鬃岭、打鼓新场一带牵制敌军重兵。",
       "source": "《中国工农红军长征史》第三章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        3800,
+        4300
+      ]
     },
     {
       "date": "1935-04-03",
@@ -87,6 +207,18 @@
       "confidence": "exact"
     },
     {
+      "date": "1935-04-12",
+      "place": "贵州毕节—赫章（孤军西进穿插）",
+      "lon": 105.28,
+      "lat": 27.25,
+      "day_km": 30,
+      "activity": "march",
+      "summary": "击溃老木孔黔军后绕过毕节、威宁向云南宣威突进。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact",
+      "elev_m": 1578
+    },
+    {
       "date": "1935-04-22",
       "place": "云南宣威—会泽（独立西进云南）",
       "lon": 104.1,
@@ -97,6 +229,66 @@
       "summary": "完成战略牵制后自黔西长途奔袭入滇，攻占宣威、会泽筹粮扩红并北渡金沙江归建。",
       "source": "《中国工农红军长征史》第三章",
       "confidence": "exact"
+    },
+    {
+      "date": "1935-05-06",
+      "place": "云南东川树桔渡（独立巧渡金沙江）",
+      "lon": 103.01,
+      "lat": 26.44,
+      "day_km": 28,
+      "activity": "crossing",
+      "strength_est": [
+        3800,
+        4200
+      ],
+      "summary": "孤军转战滇东北后在树桔渡口靠少数船只独立巧渡金沙江，摆脱追敌北上。",
+      "source": "《中国工农红军长征史》第三章",
+      "confidence": "exact",
+      "elev_m": 1514
+    },
+    {
+      "date": "1935-05-20",
+      "place": "四川西昌—礼州（越彝区外围归建）",
+      "lon": 102.21,
+      "lat": 27.95,
+      "day_km": 32,
+      "activity": "march",
+      "strength_est": [
+        3500,
+        3900
+      ],
+      "summary": "经会理、德昌北上至西昌外围礼州一带，与中央红军主力重新会合归建。",
+      "source": "《中国工农红军长征史》第四章",
+      "confidence": "exact",
+      "elev_m": 1593
+    },
+    {
+      "date": "1935-06-02",
+      "place": "四川天全—宝兴（护翼北进川西）",
+      "lon": 102.76,
+      "lat": 30.18,
+      "day_km": 26,
+      "activity": "march",
+      "summary": "归建后经越西、汉源、天全北上准备翻越夹金山。",
+      "source": "《中国工农红军长征史》第四—五章",
+      "confidence": "exact",
+      "elev_m": 1501
+    },
+    {
+      "date": "1935-06-22",
+      "place": "四川马尔康松岗（翻越夹金山编入左路军）",
+      "lon": 102.18,
+      "lat": 31.88,
+      "day_km": 24,
+      "activity": "mountain",
+      "strength_est": [
+        3000,
+        3300
+      ],
+      "summary": "翻越夹金山后随左路军进驻马尔康松岗一带，后改称红三十二军并随红二方面军北上。",
+      "source": "《中国工农红军长征史》第五章",
+      "confidence": "exact",
+      "elev_m": 3967
     }
   ]
 }

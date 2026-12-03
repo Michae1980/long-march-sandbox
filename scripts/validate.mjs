@@ -3,16 +3,16 @@
  * Quality gate for long-march-sandbox (zero external dependencies).
  *
  * Validates:
- *   1. Compliance files (MIT LICENSE, THIRD_PARTY_NOTICES.md, docs/prior-art.md)
+ *   1. Compliance files (MIT LICENSE, THIRD_PARTY_NOTICES.md, docs/prior-art.md, schemas)
  *   2. Units ORBAT integrity (unique ids, valid parents, valid date spans, sources)
  *   3. Track integrity (known unit_id, YYYY-MM-DD monotonic dates, viewport bounds,
- *      mandatory source/confidence, daily jump distance warning via Haversine)
+ *      mandatory source/confidence, daily jump distance warning via Haversine, units <-> tracks match)
  *   4. Barriers integrity (from_date <= breach_date <= to_date, geometry, sources)
- *   5. Campaigns integrity (valid bbox, date spans, sources)
+ *   5. Campaigns integrity (valid bbox, date spans, corps_deployments, battle_comparison, maneuvers, sources)
  *   6. Key hydrography labels & coordinates
  *   7. Modern China administrative boundaries (province + county/county-level city, Public Domain / PDDL)
- *
- *   node scripts/validate.mjs
+ *   8. External video references, deep overlays, quotes, key-events (+ figure_ids FK), figures
+ *   9. Bundle sync (data/bundle.json exists and matches track count)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,6 +28,7 @@ const ACTIVITIES = new Set([
   'grassland', 'meeting', 'rest', 'join', 'blocking', 'pursuit',
 ]);
 const BARRIER_KINDS = new Set(['blockade_line', 'encirclement', 'garrison', 'river_defense']);
+const SCHEMA_NAMES = ['units', 'track', 'barriers', 'campaigns', 'hydro', 'quotes', 'key-events', 'figures', 'overlays'];
 
 let failures = 0;
 let warnings = 0;
@@ -81,9 +82,9 @@ function main() {
   check('MIT LICENSE present', /MIT License/.test(licText));
   check('THIRD_PARTY_NOTICES.md present', fs.existsSync(path.join(ROOT, 'THIRD_PARTY_NOTICES.md')));
   check('docs/prior-art.md present', fs.existsSync(path.join(ROOT, 'docs', 'prior-art.md')));
-  check('schema files present', ['units', 'track', 'barriers', 'campaigns', 'hydro'].every((s) =>
+  check('schema files present', SCHEMA_NAMES.every((s) =>
     fs.existsSync(path.join(ROOT, 'schema', `${s}.schema.json`)),
-  ));
+  ), `${SCHEMA_NAMES.length} schemas`);
 
   // 2. Units ORBAT
   const unitsDoc = readJson('data/units.json');
@@ -96,6 +97,7 @@ function main() {
     if (!u.name || !['red', 'kmt'].includes(u.faction) || !HEX_RE.test(u.color || '')) unitErrors += 1;
     if (!isValidDate(u.from_date) || !isValidDate(u.to_date) || u.from_date > u.to_date) unitErrors += 1;
     if (!u.source || !u.source.trim()) unitErrors += 1;
+    if (u.curve_bias !== undefined && (!Number.isFinite(u.curve_bias) || u.curve_bias < -0.5 || u.curve_bias > 0.5)) unitErrors += 1;
     if (u.command_periods !== undefined) {
       if (!Array.isArray(u.command_periods) || !u.command_periods.length) unitErrors += 1;
       else {
@@ -119,9 +121,11 @@ function main() {
   let totalPoints = 0;
   let trackErrors = 0;
   let speedWarns = 0;
+  const trackUnitIds = new Set();
   for (const file of trackFiles) {
     const doc = readJson(path.join('data', 'tracks', file));
-    if (!unitIds.has(doc.unit_id)) trackErrors += 1;
+    if (!unitIds.has(doc.unit_id) || `${doc.unit_id}.json` !== file) trackErrors += 1;
+    trackUnitIds.add(doc.unit_id);
     const pts = Array.isArray(doc.points) ? doc.points : [];
     if (!pts.length) trackErrors += 1;
     for (let i = 0; i < pts.length; i += 1) {
@@ -139,7 +143,6 @@ function main() {
         if (p.date < pts[i - 1].date) trackErrors += 1;
         const dd = daysBetween(pts[i - 1].date, p.date);
         const km = haversineKm(pts[i - 1].lon, pts[i - 1].lat, p.lon, p.lat);
-        // Only warn on adjacent-day jumps (dd === 1) exceeding plausible daily march speed
         const limit = p.activity === 'forced_march' ? 130 : 80;
         if (dd === 1 && km > limit) {
           speedWarns += 1;
@@ -148,7 +151,9 @@ function main() {
       }
     }
   }
+  const missingTracks = units.filter((u) => u.id !== 'red-1' && !trackUnitIds.has(u.id)).map((u) => u.id);
   check('all track points valid with source & confidence', trackErrors === 0, `${totalPoints} points, ${trackErrors} error(s)`);
+  check('units <-> tracks consistency', missingTracks.length === 0, missingTracks.length ? `missing: ${missingTracks.join(', ')}` : `${trackUnitIds.size} tracks matched`);
   if (speedWarns === 0) check('no suspicious 1-day march jumps', true);
 
   // 4. Barriers
@@ -179,7 +184,26 @@ function main() {
       && inBox(c.bbox[0], c.bbox[1]) && inBox(c.bbox[2], c.bbox[3])
       && c.bbox[0] < c.bbox[2] && c.bbox[1] < c.bbox[3];
     const okDates = isValidDate(c.from_date) && isValidDate(c.to_date) && c.from_date <= c.to_date;
-    if (!c.id || !c.name || !okBox || !okDates || !c.summary || !c.source) campErrors += 1;
+    let okManeuvers = true;
+    if (c.maneuvers !== undefined) {
+      okManeuvers = Array.isArray(c.maneuvers) && c.maneuvers.every((m) =>
+        m.id && ['red', 'kmt'].includes(m.faction) && m.label
+        && isValidDate(m.from_date) && isValidDate(m.to_date) && m.from_date <= m.to_date
+        && Array.isArray(m.path) && m.path.length >= 2 && m.path.every(([lon, lat]) => inBox(lon, lat)),
+      );
+    }
+    let okDeploy = true;
+    if (c.corps_deployments !== undefined) {
+      okDeploy = typeof c.corps_deployments === 'object' && Object.entries(c.corps_deployments).every(([uid, dep]) =>
+        unitIds.has(uid) && dep && typeof dep.strength === 'string' && dep.strength.trim() && typeof dep.deploy === 'string' && dep.deploy.trim(),
+      );
+    }
+    let okCmp = true;
+    if (c.battle_comparison !== undefined) {
+      const bc = c.battle_comparison;
+      okCmp = bc && bc.red_strength && bc.kmt_strength && bc.terrain_note && bc.key_outcome && bc.source;
+    }
+    if (!c.id || !c.name || !okBox || !okDates || !c.summary || !c.source || !okManeuvers || !okDeploy || !okCmp) campErrors += 1;
   }
   check('campaigns.json schema, bbox & dates valid', campaigns.length > 0 && campErrors === 0, `${campaigns.length} campaigns`);
 
@@ -219,7 +243,20 @@ function main() {
     check(`${cfg.rel} valid (${cfg.label})`, itemsOk && licenseOk, `${items.length} units · ${src}`);
   }
 
-  // 8. Optional external video references (links-only metadata, no copyrighted assets)
+  // 8. Quotes
+  const quotesPath = path.join(ROOT, 'data', 'quotes.json');
+  if (fs.existsSync(quotesPath)) {
+    const qDoc = readJson('data/quotes.json');
+    const qList = Array.isArray(qDoc.quotes) ? qDoc.quotes : [];
+    const qOk = qList.length > 0 && qList.every(
+      (q) => q.key && q.text && q.cite && q.source && CONFIDENCE.has(q.confidence),
+    );
+    check('data/quotes.json valid (landmark excerpts)', qOk, `${qList.length} quotes`);
+  } else {
+    check('data/quotes.json present', false, 'missing');
+  }
+
+  // 9. Optional external video references (links-only metadata, no copyrighted assets)
   const refPath = path.join(ROOT, 'data', 'references.json');
   if (fs.existsSync(refPath)) {
     const refDoc = readJson('data/references.json');
@@ -232,7 +269,7 @@ function main() {
     check('data/references.json valid (external links only)', refOk, `${vids.length} episode links`);
   }
 
-  // 9. Optional deep-campaign overlays (data/overlays/*.json)
+  // 10. Optional deep-campaign overlays (data/overlays/*.json)
   const overlaysDir = path.join(ROOT, 'data', 'overlays');
   if (fs.existsSync(overlaysDir)) {
     const ovFiles = fs.readdirSync(overlaysDir).filter((f) => f.endsWith('.json')).sort();
@@ -260,29 +297,17 @@ function main() {
     check('data/overlays/*.json valid (optional deep layers)', ovFiles.length > 0 && ovErrors === 0, `${ovFiles.length} overlays, ${ovPoints} points`);
   }
 
-  // 10. Key-node historical dossiers (data/key-events.json)
-  const keyEventsPath = path.join(ROOT, 'data', 'key-events.json');
-  if (fs.existsSync(keyEventsPath)) {
-    const keDoc = readJson('data/key-events.json');
-    const keList = Array.isArray(keDoc.events) ? keDoc.events : [];
-    const keOk = keList.length > 0 && keList.every(
-      (ev) => ev.id && ev.title && ev.tag
-        && isValidDate(ev.date) && isValidDate(ev.from_date) && isValidDate(ev.to_date) && ev.from_date <= ev.to_date
-        && inBox(ev.lon, ev.lat)
-        && ev.background && ev.decision_or_mission && ev.outcome
-        && ev.source && CONFIDENCE.has(ev.confidence),
-    );
-    check('data/key-events.json valid (key node dossiers)', keOk, `${keList.length} key events`);
-  }
-
   // 11. Historical figures perspective (data/figures.json)
+  const figureIds = new Set();
   const figuresPath = path.join(ROOT, 'data', 'figures.json');
   if (fs.existsSync(figuresPath)) {
     const figDoc = readJson('data/figures.json');
     const figs = Array.isArray(figDoc.figures) ? figDoc.figures : [];
     let figMilestones = 0;
     const figOk = figs.length > 0 && figs.every((f) => {
-      if (!f.id || !f.name || !f.role || !f.bio || !f.source || !CONFIDENCE.has(f.confidence)) return false;
+      if (!f.id || figureIds.has(f.id) || !f.name || !f.role || !f.bio || !f.source || !CONFIDENCE.has(f.confidence)) return false;
+      if (f.faction !== undefined && !['red', 'kmt'].includes(f.faction)) return false;
+      figureIds.add(f.id);
       if (!Array.isArray(f.milestones) || !f.milestones.length) return false;
       for (const m of f.milestones) {
         figMilestones += 1;
@@ -291,6 +316,39 @@ function main() {
       return true;
     });
     check('data/figures.json valid (historical figures)', figOk, `${figs.length} figures, ${figMilestones} milestones`);
+  }
+
+  // 12. Key-node historical dossiers (data/key-events.json) + figure_ids FK
+  const keyEventsPath = path.join(ROOT, 'data', 'key-events.json');
+  if (fs.existsSync(keyEventsPath)) {
+    const keDoc = readJson('data/key-events.json');
+    const keList = Array.isArray(keDoc.events) ? keDoc.events : [];
+    let badFigRefs = 0;
+    const keOk = keList.length > 0 && keList.every((ev) => {
+      const okFields = ev.id && ev.title && ev.tag
+        && isValidDate(ev.date) && isValidDate(ev.from_date) && isValidDate(ev.to_date) && ev.from_date <= ev.to_date
+        && inBox(ev.lon, ev.lat)
+        && ev.background && ev.decision_or_mission && ev.outcome
+        && ev.source && CONFIDENCE.has(ev.confidence);
+      if (Array.isArray(ev.figure_ids)) {
+        for (const fid of ev.figure_ids) {
+          if (!figureIds.has(fid)) badFigRefs += 1;
+        }
+      }
+      return okFields;
+    });
+    check('data/key-events.json valid (key node dossiers)', keOk && badFigRefs === 0, `${keList.length} key events, ${badFigRefs} dangling figure_ids`);
+  }
+
+  // 13. Bundle sync check
+  const bundlePath = path.join(ROOT, 'data', 'bundle.json');
+  if (fs.existsSync(bundlePath)) {
+    const bundle = readJson('data/bundle.json');
+    const bTracks = Array.isArray(bundle.tracks) ? bundle.tracks.length : 0;
+    const bQuotes = Array.isArray(bundle.quotes?.quotes) ? bundle.quotes.quotes.length : 0;
+    check('data/bundle.json synced with tracks', bTracks === trackFiles.length && bQuotes > 0, `${bTracks}/${trackFiles.length} tracks`);
+  } else {
+    check('data/bundle.json present', false, 'run npm run build:bundle');
   }
 
   console.log(`\nRESULT: ${failures === 0 ? 'PASS' : 'FAIL'} (failures=${failures}, warnings=${warnings})`);

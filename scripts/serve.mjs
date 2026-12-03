@@ -6,11 +6,13 @@
  * Endpoints:
  *   GET  /api/capabilities  -> { directSave: true }
  *   POST /api/save-edits    -> atomically writes edited data/tracks/*.json & data/barriers.json
+ *                              and refreshes data/bundle.json
  */
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildBundle } from './build_bundle.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || process.argv[2] || 8090);
@@ -147,6 +149,8 @@ async function handleSaveEdits(req, res) {
     return;
   }
 
+  buildBundle();
+  saved.push('data/bundle.json');
   console.log(`[save-edits] wrote ${saved.join(', ')}`);
   sendJson(res, 200, { ok: true, saved });
 }

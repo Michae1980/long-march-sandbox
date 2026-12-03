@@ -19,6 +19,22 @@
       "confidence": "exact"
     },
     {
+      "date": "1934-11-19",
+      "place": "河南信阳—泌阳（夜越平汉铁路）",
+      "lon": 113.88,
+      "lat": 32.48,
+      "day_km": 34,
+      "activity": "crossing",
+      "strength_est": [
+        2850,
+        3000
+      ],
+      "summary": "趁夜越过平汉铁路封锁线进入伏牛山南麓。",
+      "source": "《中国工农红军长征史》第九章",
+      "confidence": "exact",
+      "elev_m": 120
+    },
+    {
       "date": "1934-11-26",
       "place": "河南方城独树镇（独树镇血战突围）",
       "lon": 113.18,
@@ -28,7 +44,39 @@
       "activity": "battle",
       "summary": "冒雨雪遭遇国民党军伏击，政委吴焕先率部肉搏突围，翻越伏牛山进入豫西。",
       "source": "《中国工农红军长征史》第九章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        2800,
+        2950
+      ]
+    },
+    {
+      "date": "1934-11-29",
+      "place": "河南嵩县—栾川（伏牛山穿插）",
+      "lon": 111.75,
+      "lat": 33.92,
+      "day_km": 32,
+      "activity": "mountain",
+      "summary": "独树镇血战突围后经鲁山、嵩县、卢氏进入伏牛山腹地。",
+      "source": "《中国工农红军长征史》第九章",
+      "confidence": "exact",
+      "elev_m": 769
+    },
+    {
+      "date": "1934-12-02",
+      "place": "河南卢氏官坡（翻越伏牛山入陕）",
+      "lon": 110.95,
+      "lat": 33.92,
+      "day_km": 32,
+      "activity": "mountain",
+      "strength_est": [
+        2800,
+        2950
+      ],
+      "summary": "经嵩县、卢氏冒风雪翻越熊耳山与伏牛山直插陕南商洛。",
+      "source": "《中国工农红军长征史》第九章",
+      "confidence": "exact",
+      "elev_m": 1190
     },
     {
       "date": "1934-12-08",
@@ -40,7 +88,11 @@
       "activity": "battle",
       "summary": "进入陕南商洛山区并粉碎敌军多次围剿，创建鄂豫陕革命根据地。",
       "source": "《中国工农红军长征史》第九章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        2850,
+        3000
+      ]
     },
     {
       "date": "1935-03-10",
@@ -52,7 +104,27 @@
       "activity": "battle",
       "summary": "诱敌深入在葛牌镇歼灭陕军警备第二旅大部，进一步巩固鄂豫陕游击区。",
       "source": "《中国工农红军长征史》第九章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        3300,
+        3500
+      ]
+    },
+    {
+      "date": "1935-04-12",
+      "place": "湖北郧西—陕南商南（九间房/荆紫关机动）",
+      "lon": 110.42,
+      "lat": 33.12,
+      "day_km": 28,
+      "activity": "battle",
+      "strength_est": [
+        3400,
+        3600
+      ],
+      "summary": "在鄂豫陕边开展机动游击战，连战连捷扩大红军至三千七百人。",
+      "source": "《中国工农红军长征史》第九章",
+      "confidence": "exact",
+      "elev_m": 798
     },
     {
       "date": "1935-07-02",
@@ -64,7 +136,11 @@
       "activity": "battle",
       "summary": "全歼陕军警备第一旅，生俘旅长唐嗣桐，彻底粉碎国民党军对鄂豫陕的第二次围剿。",
       "source": "《中国工农红军长征史》第九章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        3600,
+        3800
+      ]
     },
     {
       "date": "1935-07-16",
@@ -79,6 +155,22 @@
       "confidence": "exact"
     },
     {
+      "date": "1935-07-26",
+      "place": "陕西周至—留坝（穿行秦岭西进）",
+      "lon": 107.68,
+      "lat": 33.86,
+      "day_km": 30,
+      "activity": "mountain",
+      "strength_est": [
+        3500,
+        3700
+      ],
+      "summary": "沿秦岭南麓西进佛坪、留坝，牵制胡宗南与东北军后方交通线。",
+      "source": "《中国工农红军长征史》第九章",
+      "confidence": "exact",
+      "elev_m": 2756
+    },
+    {
       "date": "1935-08-03",
       "place": "陕西凤县双石铺（切断宝汉公路）",
       "lon": 106.52,
@@ -91,6 +183,22 @@
       "confidence": "exact"
     },
     {
+      "date": "1935-08-14",
+      "place": "甘肃秦安—平凉（北越六盘山南段）",
+      "lon": 106.42,
+      "lat": 35.12,
+      "day_km": 32,
+      "activity": "march",
+      "strength_est": [
+        3400,
+        3600
+      ],
+      "summary": "攻占秦安、隆德后向东越过六盘山直奔陇东陕北。",
+      "source": "《中国工农红军长征史》第九章",
+      "confidence": "exact",
+      "elev_m": 2270
+    },
+    {
       "date": "1935-08-21",
       "place": "甘肃泾川四坡村（四坡村战斗）",
       "lon": 107.36,
@@ -100,7 +208,39 @@
       "activity": "battle",
       "summary": "抢渡汭河激战歼敌千余人，军政委吴焕先英勇牺牲。",
       "source": "《中国工农红军长征史》第九章",
-      "confidence": "exact"
+      "confidence": "exact",
+      "strength_est": [
+        3300,
+        3500
+      ]
+    },
+    {
+      "date": "1935-08-29",
+      "place": "甘肃庆阳—华池（经陇东直插陕北）",
+      "lon": 107.88,
+      "lat": 36.18,
+      "day_km": 28,
+      "activity": "march",
+      "summary": "四坡村激战后经泾川、庆阳、华池快速进入陕甘苏区。",
+      "source": "《中国工农红军长征史》第九章",
+      "confidence": "exact",
+      "elev_m": 1274
+    },
+    {
+      "date": "1935-09-04",
+      "place": "陕西定边—保安（进入陕甘苏区）",
+      "lon": 108.58,
+      "lat": 36.88,
+      "day_km": 28,
+      "activity": "march",
+      "strength_est": [
+        3350,
+        3500
+      ],
+      "summary": "绕过泾川追敌进入陕甘苏区保安一带，与陕北红军先头部队取得联络。",
+      "source": "《中国工农红军长征史》第九章",
+      "confidence": "exact",
+      "elev_m": 1497
     },
     {
       "date": "1935-09-16",

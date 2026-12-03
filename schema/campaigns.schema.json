@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://long-march-sandbox.local/schema/campaigns.schema.json",
   "title": "Strategic Campaigns & Tactical Maneuvers",
-  "description": "长征战略阶段书签、微距推荐视口与敌我态势箭头",
+  "description": "长征战略阶段书签、微距推荐视口、阶段军团部署、战例对比与敌我态势箭头",
   "type": "object",
   "required": ["version", "campaigns"],
   "additionalProperties": false,
@@ -28,6 +28,31 @@
           },
           "trail_days": { "type": "integer", "minimum": 1, "maximum": 400 },
           "summary": { "type": "string", "minLength": 1 },
+          "corps_deployments": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["strength", "deploy"],
+              "additionalProperties": false,
+              "properties": {
+                "strength": { "type": "string", "minLength": 1 },
+                "deploy": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "battle_comparison": {
+            "type": "object",
+            "required": ["red_strength", "kmt_strength", "terrain_note", "key_outcome", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "title": { "type": "string" },
+              "red_strength": { "type": "string", "minLength": 1 },
+              "kmt_strength": { "type": "string", "minLength": 1 },
+              "terrain_note": { "type": "string", "minLength": 1 },
+              "key_outcome": { "type": "string", "minLength": 1 },
+              "source": { "type": "string", "minLength": 1 }
+            }
+          },
           "maneuvers": {
             "type": "array",
             "items": {
