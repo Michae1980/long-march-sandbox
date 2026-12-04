@@ -37,6 +37,11 @@
   --hydro-text-hover: #173d57;
   --maneuver-red-text: #9e281f;
   --maneuver-kmt-text: #234a70;
+  --place-text: #4c4237;
+  --barrier-text: #8c4d14;
+  --unit-badge-red-bg: rgba(253, 246, 242, 0.92);
+  --unit-badge-kmt-bg: rgba(242, 247, 252, 0.92);
+  --unit-badge-shadow: rgba(34, 44, 53, 0.16);
 
   --serif: Georgia, 'Songti SC', 'Noto Serif SC', serif;
   --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -79,4 +84,9 @@
   --hydro-text-hover: #a6d9f7;
   --maneuver-red-text: #ff9c92;
   --maneuver-kmt-text: #8ec5f7;
+  --place-text: #bdb7aa;
+  --barrier-text: #e6ac63;
+  --unit-badge-red-bg: rgba(32, 20, 22, 0.9);
+  --unit-badge-kmt-bg: rgba(18, 28, 40, 0.9);
+  --unit-badge-shadow: rgba(0, 0, 0, 0.45);
 }

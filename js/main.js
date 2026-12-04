@@ -198,6 +198,7 @@ function renderViewport() {
       trailDays: state.trailDays,
       visibleUnits: state.visibleUnits,
       highlightUnitId: state.highlightUnitId,
+      theme: state.theme,
     },
     openDetail,
     placer,

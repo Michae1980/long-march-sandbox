@@ -462,6 +462,42 @@
   stroke-width: 3px;
   pointer-events: none;
 }
+.place-label {
+  font-family: var(--serif);
+  font-size: 10.2px;
+  font-weight: 400;
+  fill: var(--place-text);
+  paint-order: stroke;
+  stroke: var(--map-halo-soft);
+  stroke-width: 2.8px;
+  pointer-events: none;
+}
+.barrier-label {
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 500;
+  fill: var(--barrier-text);
+  paint-order: stroke;
+  stroke: var(--map-halo-soft);
+  stroke-width: 2.8px;
+  pointer-events: none;
+}
+.unit-label-group {
+  cursor: pointer;
+  filter: drop-shadow(0 1px 2px var(--unit-badge-shadow));
+}
+.unit-label-group.is-boosted {
+  filter: drop-shadow(0 1px 4px var(--unit-badge-shadow));
+}
+.unit-label-bg,
+.unit-label-accent {
+  pointer-events: none;
+}
+.unit-label {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  pointer-events: none;
+}
 .hydro-label {
   font-family: var(--serif);
   font-style: italic;

@@ -70,6 +70,73 @@ export class LabelPlacer {
         ];
 
       let placed = null;
+      if (c.badge) {
+        const padX = 5;
+        const padY = 2.5;
+        const accentW = 2.8;
+        const totalW = w + padX * 2 + accentW;
+        const totalH = fontSize + padY * 2 + 1;
+
+        for (const p of probes) {
+          const tx = c.x + p.dx;
+          const ty = c.y + p.dy;
+          let boxX;
+          if (p.anchor === 'start') boxX = tx;
+          else if (p.anchor === 'end') boxX = tx - totalW;
+          else boxX = tx - totalW / 2;
+          const boxY = ty - totalH * 0.62;
+          const box = [boxX - 2, boxY - 2, boxX + totalW + 2, boxY + totalH + 2];
+          if (this._fits(box[0], box[1], box[2], box[3])) {
+            placed = { boxX, boxY, totalW, totalH, accentW, padX, box };
+            break;
+          }
+        }
+
+        if (!placed) continue;
+        this.occupied.push(placed.box);
+
+        const g = svgEl('g', {
+          class: c.badge.boosted ? 'unit-label-group is-boosted' : 'unit-label-group',
+          opacity: c.opacity ?? 1,
+        });
+        g.appendChild(svgEl('rect', {
+          x: placed.boxX.toFixed(1),
+          y: placed.boxY.toFixed(1),
+          width: placed.totalW.toFixed(1),
+          height: placed.totalH.toFixed(1),
+          rx: 3.5,
+          fill: c.badge.bg,
+          stroke: c.badge.border,
+          'stroke-width': c.badge.boosted ? 1.4 : 0.85,
+          'stroke-dasharray': c.badge.dashed ? '3 2' : null,
+          class: 'unit-label-bg',
+        }));
+        g.appendChild(svgEl('rect', {
+          x: placed.boxX.toFixed(1),
+          y: placed.boxY.toFixed(1),
+          width: placed.accentW.toFixed(1),
+          height: placed.totalH.toFixed(1),
+          rx: 1.4,
+          fill: c.badge.accent,
+          class: 'unit-label-accent',
+        }));
+        const txtAttrs = {
+          x: (placed.boxX + placed.accentW + placed.padX).toFixed(1),
+          y: (placed.boxY + placed.totalH / 2 + 0.5).toFixed(1),
+          'text-anchor': 'start',
+          'dominant-baseline': 'central',
+          class: c.className || 'unit-label',
+        };
+        if (c.fill) txtAttrs.fill = c.fill;
+        if (c.fontWeight) txtAttrs['font-weight'] = c.fontWeight;
+        const txt = svgEl('text', txtAttrs);
+        txt.textContent = c.text;
+        g.appendChild(txt);
+        if (c.onClick) g.addEventListener('click', c.onClick);
+        frag.appendChild(g);
+        continue;
+      }
+
       for (const p of probes) {
         const tx = c.x + p.dx;
         const ty = c.y + p.dy;

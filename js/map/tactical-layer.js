@@ -1,9 +1,55 @@
 /* Long March Sandbox — Native SVG Tactical, Barrier, Track & Tour Renderer (MIT) */
 import { svgEl } from '../core/dom.js';
-import { dateToOffset, daysDiff, offsetToDate } from '../core/geo.js';
+import { dateToOffset, daysDiff } from '../core/geo.js';
 import { LabelPlacer } from './label-placer.js';
 
 const FRONT_ARMY_IDS = new Set(['red-1-hq', 'red-4', 'red-2']);
+
+function resolveUnitLabelColor(hex, faction, isDark) {
+  const fallback = isDark
+    ? (faction === 'red' ? '#ff9c92' : '#8ec5f7')
+    : (faction === 'red' ? '#9e281f' : '#234a70');
+  if (typeof hex !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return fallback;
+
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let h = 0;
+  let s = 0;
+  let l = (max + min) / 2;
+
+  if (d > 0) {
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+    else if (max === g) h = ((b - r) / d + 2) / 6;
+    else h = ((r - g) / d + 4) / 6;
+  }
+
+  if (isDark) {
+    l = Math.max(0.70, Math.min(0.80, l));
+    s = Math.max(s, 0.58);
+  } else {
+    l = Math.max(0.24, Math.min(0.39, l));
+    s = Math.max(s, 0.50);
+  }
+
+  const hue2rgb = (p, q, tRaw) => {
+    let t = tRaw;
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const toHex = (v) => Math.round(v * 255).toString(16).padStart(2, '0');
+  return `#${toHex(hue2rgb(p, q, h + 1 / 3))}${toHex(hue2rgb(p, q, h))}${toHex(hue2rgb(p, q, h - 1 / 3))}`;
+}
 
 export function interpolateAtDate(points, targetDate) {
   if (!points || !points.length || targetDate < points[0].date) return null;
@@ -53,8 +99,9 @@ export function sampleTrack(points, currentDate, trailDays = 0) {
     if (p.date <= currentDate) history.push(p);
     else break;
   }
+  const headIdx = history.length - 1;
   const current = interpolateAtDate(points, currentDate);
-  if (!current) return null;
+  if (!current || headIdx < 0) return null;
 
   if (trailDays <= 0) {
     return {
@@ -68,37 +115,29 @@ export function sampleTrack(points, currentDate, trailDays = 0) {
     };
   }
 
-  const startOff = dateToOffset(points[0].date);
-  const curOff = dateToOffset(currentDate);
-  const tailOff = Math.max(startOff, curOff - trailDays);
-  const tailDate = offsetToDate(tailOff);
-  const tailAnchor = tailOff > startOff ? interpolateAtDate(points, tailDate) : null;
-  const visibleHistory = history.filter((pt) => pt.date > tailDate);
-
-  // Build 20-day smooth transitional wake behind tailAnchor + subtle archive trace
-  const wakeStartOff = Math.max(startOff, tailOff - 20);
-  const wakeStartDate = offsetToDate(wakeStartOff);
-  const transitionWake = [];
-  const archiveWake = [];
-
-  if (tailOff > startOff) {
-    const wakeStartAnchor = wakeStartOff > startOff ? interpolateAtDate(points, wakeStartDate) : null;
-    if (wakeStartAnchor) transitionWake.push(wakeStartAnchor);
-    else if (history.length) transitionWake.push(history[0]);
-
-    for (const p of history) {
-      if (p.date <= wakeStartDate) archiveWake.push(p);
-      else if (p.date <= tailDate) transitionWake.push(p);
-    }
-    if (wakeStartAnchor && archiveWake.length) archiveWake.push(wakeStartAnchor);
-    if (tailAnchor) transitionWake.push(tailAnchor);
+  const refOff = dateToOffset(points[headIdx].date);
+  let tailIdx = headIdx;
+  while (tailIdx > 0 && (refOff - dateToOffset(points[tailIdx - 1].date)) <= trailDays) {
+    tailIdx -= 1;
   }
+  if (headIdx > 0 && tailIdx === headIdx) tailIdx = headIdx - 1;
+
+  const visibleHistory = history.slice(tailIdx);
+  const tailRefOff = dateToOffset(points[tailIdx].date);
+  let wakeStartIdx = tailIdx;
+  while (wakeStartIdx > 0 && (tailRefOff - dateToOffset(points[wakeStartIdx - 1].date)) <= 20) {
+    wakeStartIdx -= 1;
+  }
+  if (tailIdx > 0 && wakeStartIdx === tailIdx) wakeStartIdx = tailIdx - 1;
+
+  const transitionWake = tailIdx > 0 ? history.slice(wakeStartIdx, tailIdx + 1) : [];
+  const archiveWake = wakeStartIdx > 0 ? history.slice(0, wakeStartIdx + 1) : [];
 
   return {
     current,
     history,
     visibleHistory,
-    tailAnchor,
+    tailAnchor: null,
     transitionWake,
     archiveWake,
     fadeFactor,
@@ -195,7 +234,8 @@ export function renderBarriers(gBarriers, engine, barriers, currentDate, visible
         priority: 72,
         fontSize: 10.5,
         anchorRadius: 5,
-        className: 'map-label',
+        className: 'barrier-label',
+        fill: breached ? 'var(--red)' : null,
       });
     }
 
@@ -301,31 +341,47 @@ function buildCurvedArrowGeom(rawPts, curveBias = 0.12, pullBackPx = 0, notchBac
     const nx = -dy / len;
     const ny = dx / len;
     const sign = curveBias >= 0 ? 1 : -1;
-    const mag = Math.min(len * 0.26, Math.max(10, len * Math.abs(curveBias)));
+    const mag = Math.min(10, len * Math.abs(curveBias) * 0.45);
     const ctrl = [(p0[0] + p3[0]) / 2 + nx * mag * sign, (p0[1] + p3[1]) / 2 + ny * mag * sign];
     const c1 = [p0[0] + (2 / 3) * (ctrl[0] - p0[0]), p0[1] + (2 / 3) * (ctrl[1] - p0[1])];
     const c2 = [p3[0] + (2 / 3) * (ctrl[0] - p3[0]), p3[1] + (2 / 3) * (ctrl[1] - p3[1])];
     segments.push({ p0, c1, c2, p3, len });
   } else {
-    const tau = 0.15;
+    const uSeg = [];
     for (let i = 0; i < n - 1; i += 1) {
-      const pPrev = pts[Math.max(0, i - 1)];
+      const dx = pts[i + 1][0] - pts[i][0];
+      const dy = pts[i + 1][1] - pts[i][1];
+      const len = Math.max(1, Math.hypot(dx, dy));
+      uSeg.push([dx / len, dy / len, len]);
+    }
+    const tan = [];
+    for (let i = 0; i < n; i += 1) {
+      if (i === 0) {
+        tan.push([uSeg[0][0], uSeg[0][1]]);
+      } else if (i === n - 1) {
+        tan.push([uSeg[n - 2][0], uSeg[n - 2][1]]);
+      } else {
+        const sx = uSeg[i - 1][0] + uSeg[i][0];
+        const sy = uSeg[i - 1][1] + uSeg[i][1];
+        const sl = Math.hypot(sx, sy);
+        tan.push(sl > 0.25 ? [sx / sl, sy / sl] : [0, 0]);
+      }
+    }
+    for (let i = 0; i < n - 1; i += 1) {
       const p0 = pts[i];
       const p3 = pts[i + 1];
-      const pNext = pts[Math.min(n - 1, i + 2)];
-      const dx = p3[0] - p0[0];
-      const dy = p3[1] - p0[1];
-      const len = Math.max(1, Math.hypot(dx, dy));
-      const nx = -dy / len;
-      const ny = dx / len;
-      const bow = Math.max(-4, Math.min(4, len * curveBias * 0.14));
+      const [ux, uy, len] = uSeg[i];
+      const nx = -uy;
+      const ny = ux;
+      const handle = len * 0.24;
+      const bow = Math.max(-3.5, Math.min(3.5, len * curveBias * 0.12));
       const c1 = [
-        p0[0] + (p3[0] - pPrev[0]) * tau + nx * bow,
-        p0[1] + (p3[1] - pPrev[1]) * tau + ny * bow,
+        p0[0] + tan[i][0] * handle + nx * bow,
+        p0[1] + tan[i][1] * handle + ny * bow,
       ];
       const c2 = [
-        p3[0] - (pNext[0] - p0[0]) * tau + nx * bow,
-        p3[1] - (pNext[1] - p0[1]) * tau + ny * bow,
+        p3[0] - tan[i + 1][0] * handle + nx * bow,
+        p3[1] - tan[i + 1][1] * handle + ny * bow,
       ];
       segments.push({ p0, c1, c2, p3, len });
     }
@@ -622,8 +678,8 @@ export function renderTracksAndUnits(layers, engine, unitsById, tracks, currentD
           d: archGeom.d,
           class: 'track-path',
           stroke: unit.color,
-          'stroke-width': Math.max(1.2, style.strokeW * 0.40).toFixed(2),
-          opacity: (isDimmed ? 0.08 : (isBoosted ? 0.28 : 0.14)) * sampled.fadeFactor,
+          'stroke-width': Math.max(1.1, style.strokeW * 0.34).toFixed(2),
+          opacity: (isDimmed ? 0.06 : (isBoosted ? 0.20 : 0.10)) * sampled.fadeFactor,
           'stroke-dasharray': style.dashArray,
         }));
       }
@@ -637,8 +693,8 @@ export function renderTracksAndUnits(layers, engine, unitsById, tracks, currentD
           d: wakeGeom.d,
           class: 'track-path',
           stroke: unit.color,
-          'stroke-width': Math.max(1.6, style.strokeW * 0.62).toFixed(2),
-          opacity: (isDimmed ? 0.18 : (isBoosted ? 0.52 : 0.36)) * sampled.fadeFactor,
+          'stroke-width': Math.max(1.4, style.strokeW * 0.48).toFixed(2),
+          opacity: (isDimmed ? 0.12 : (isBoosted ? 0.36 : 0.22)) * sampled.fadeFactor,
           'stroke-dasharray': style.dashArray,
         }));
       }
@@ -734,9 +790,10 @@ export function renderTracksAndUnits(layers, engine, unitsById, tracks, currentD
           x: px,
           y: py,
           text: pt.place.split('（')[0],
-          priority: isBoosted ? 94 : (isMajorPt ? 86 : 52),
-          fontSize: 10.5,
+          priority: isBoosted ? 90 : (isMajorPt ? 74 : 46),
+          fontSize: 10.2,
           anchorRadius: 6,
+          className: 'place-label',
           opacity: isDimmed ? 0.72 : 1,
         });
       }
@@ -773,15 +830,27 @@ export function renderTracksAndUnits(layers, engine, unitsById, tracks, currentD
     unitFrag.appendChild(marker);
 
     if (placer) {
+      const isDark = opts.theme === 'dark';
+      const labelColor = resolveUnitLabelColor(unit.color, unit.faction, isDark);
       placer.add({
         x: curScreen[0],
         y: curScreen[1],
         text: unit.short_name || unit.name,
-        priority: isBoosted ? 100 : (unit.faction === 'red' ? 84 : 78),
-        fontSize: 11,
+        priority: isBoosted ? 100 : (unit.faction === 'red' ? 88 : 82),
+        fontSize: 10.5,
         fontWeight: isBoosted ? '700' : '600',
-        anchorRadius: style.dotR + 2,
-        opacity: isDimmed ? 0.78 : 1,
+        anchorRadius: style.dotR + 3,
+        className: 'unit-label',
+        fill: labelColor,
+        opacity: isDimmed ? 0.72 : sampled.fadeFactor,
+        onClick: () => onSelect({ type: 'point', unit, data: sampled.current }),
+        badge: {
+          bg: unit.faction === 'red' ? 'var(--unit-badge-red-bg)' : 'var(--unit-badge-kmt-bg)',
+          border: labelColor,
+          accent: labelColor,
+          dashed: unit.faction === 'kmt',
+          boosted: isBoosted,
+        },
       });
     }
   }
@@ -870,8 +939,9 @@ export function renderDeepOverlays(gOverlays, engine, overlays, currentDate, vis
           y: py,
           text: pt.place.split('（')[0],
           priority: 56,
-          fontSize: 10.5,
+          fontSize: 10.2,
           anchorRadius: 5,
+          className: 'place-label',
         });
       }
     }
