@@ -1,6 +1,7 @@
 /* Long March Sandbox — 4-Tab Right Command Console (Situation / Deploy / Chronicle / Detail) (MIT) */
 import { esc } from '../core/dom.js';
-import { ACT_LABELS, dateToOffset, haversineKm, MAIN_ROUTES } from '../core/geo.js';
+import { dateToOffset, haversineKm, MAIN_ROUTES } from '../core/geo.js';
+import { actLabel, fmtCount, t } from '../core/i18n.js';
 import {
   findCampaign,
   findQuote,
@@ -16,15 +17,14 @@ import { renderCompareProfile, renderElevationProfile, renderStrengthProfile } f
 function videoRefHtml(state, videos) {
   if (!state.layers.videoRef || !videos.length) return '';
   const links = videos.map((v) =>
-    `<a class="vref-link" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">▶ 参考视频：${esc(v.title)} ↗</a>`,
+    `<a class="vref-link" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(t('vrefPrefix'))}${esc(v.title)} ↗</a>`,
   ).join('');
   return `<div>${links}</div>`;
 }
 
 function fmtStrengthRange(arr) {
-  if (!Array.isArray(arr) || arr.length !== 2) return '兵力待补';
-  const fmt = (n) => (n >= 10000 ? `${(n / 10000).toFixed(n % 10000 === 0 ? 0 : 1)}万` : n.toLocaleString());
-  return `约 ${fmt(arr[0])}—${fmt(arr[1])} 人`;
+  if (!Array.isArray(arr) || arr.length !== 2) return t('strengthTbd');
+  return t('strengthRange', { lo: fmtCount(arr[0]), hi: fmtCount(arr[1]) });
 }
 
 export function switchSidebarTab(el, state, tabName) {
@@ -49,8 +49,8 @@ export function renderSidebar(el, state, actions) {
 
   // --- 1. Situation Tab ---
   if (el.sitDate) el.sitDate.textContent = currentDate;
-  if (el.sitCampaign) el.sitCampaign.textContent = camp ? camp.name : '长征机动阶段';
-  if (el.sitSummary) el.sitSummary.textContent = camp ? camp.summary : '拖动底部时间轴或切换阶段查看四路红军与国军追堵态势。';
+  if (el.sitCampaign) el.sitCampaign.textContent = camp ? camp.name : t('defaultStageName');
+  if (el.sitSummary) el.sitSummary.textContent = camp ? camp.summary : t('sitFallbackSummary');
 
   const activeMainId = getActiveMainRouteId();
   const activeMainPos = livePositions.find((x) => x.unit.id === activeMainId)
@@ -59,14 +59,19 @@ export function renderSidebar(el, state, actions) {
   const activeMainUnit = activeMainPos ? activeMainPos.unit : state.unitsById.get(activeMainId);
   const kmtUnits = livePositions.filter((x) => x.unit.faction === 'kmt');
 
-  let nearestEnemy = '当前窗口无追踪敌军';
+  let nearestEnemy = t('nearestEnemyNone');
   if (activeMainPos && kmtUnits.length) {
     let best = null;
     for (const k of kmtUnits) {
       const km = haversineKm(activeMainPos.current.lon, activeMainPos.current.lat, k.current.lon, k.current.lat);
       if (!best || km < best.km) best = { k, km };
     }
-    if (best) nearestEnemy = `${best.k.unit.short_name || best.k.unit.name}（直线约 ${Math.round(best.km)} km）`;
+    if (best) {
+      nearestEnemy = t('nearestEnemyFmt', {
+        name: best.k.unit.short_name || best.k.unit.name,
+        km: Math.round(best.km),
+      });
+    }
   }
 
   const activeTrack = activeMainUnit ? state.tracksByUnitId.get(activeMainUnit.id) : null;
@@ -81,16 +86,20 @@ export function renderSidebar(el, state, actions) {
       cumKm += haversineKm(last.lon, last.lat, activeMainPos.current.lon, activeMainPos.current.lat);
     }
   }
-  const elevText = activeMainPos && activeMainPos.current.elev_m != null ? `${activeMainPos.current.elev_m} m` : '待采样';
-  const posText = activeMainPos ? activeMainPos.current.place : '未出发 / 已汇合';
+  const elevText = activeMainPos && activeMainPos.current.elev_m != null ? `${activeMainPos.current.elev_m} m` : t('elevTbd');
+  const posText = activeMainPos ? activeMainPos.current.place : t('posInactive');
 
   if (el.sitMetrics) {
-    const labelName = activeMainUnit ? (activeMainUnit.short_name || activeMainUnit.name) : '红军主力';
+    const labelName = activeMainUnit ? (activeMainUnit.short_name || activeMainUnit.name) : t('redMainFallback');
+    const distVal = t('metricDistVal', {
+      direct: Math.round(cumKm).toLocaleString(),
+      mountain: Math.round(cumKm * 1.65).toLocaleString(),
+    });
     el.sitMetrics.innerHTML = `
       <dt>${esc(labelName)}</dt><dd>${esc(posText)}</dd>
-      <dt>参考海拔</dt><dd>${esc(elevText)}</dd>
-      <dt>累计里程</dt><dd>直线约 ${Math.round(cumKm).toLocaleString()} km（折合山地约 ${Math.round(cumKm * 1.65).toLocaleString()} km）</dd>
-      <dt>最近追堵</dt><dd>${esc(nearestEnemy)}</dd>`;
+      <dt>${esc(t('metricElev'))}</dt><dd>${esc(elevText)}</dd>
+      <dt>${esc(t('metricDist'))}</dt><dd>${esc(distVal)}</dd>
+      <dt>${esc(t('metricNearest'))}</dt><dd>${esc(nearestEnemy)}</dd>`;
   }
 
   if (el.elevChart) {
@@ -106,13 +115,13 @@ export function renderSidebar(el, state, actions) {
 
   if (el.sitBarriers) {
     if (!activeBarriers.length) {
-      el.sitBarriers.innerHTML = '<li class="empty">当日无激活封锁线</li>';
+      el.sitBarriers.innerHTML = `<li class="empty">${esc(t('barriersEmpty'))}</li>`;
     } else {
       el.sitBarriers.innerHTML = '';
       for (const b of activeBarriers) {
         const li = document.createElement('li');
         if (b.breached) li.classList.add('breached');
-        li.innerHTML = `${esc(b.name)}<span class="badge${b.breached ? ' breached' : ''}">${b.breached ? '已突破' : '封锁中'}</span>`;
+        li.innerHTML = `${esc(b.name)}<span class="badge${b.breached ? ' breached' : ''}">${esc(b.breached ? t('barrierBreached') : t('barrierActive'))}</span>`;
         li.addEventListener('click', () => actions.openTraceDetail({ type: 'barrier', data: b }));
         el.sitBarriers.appendChild(li);
       }
@@ -127,22 +136,22 @@ export function renderSidebar(el, state, actions) {
     } else {
       el.battleComparisonSec.classList.remove('hidden');
       el.battleComparisonSec.innerHTML = `
-        <div class="sec-kicker">战例敌我对比</div>
+        <div class="sec-kicker">${esc(t('battleCmpKicker'))}</div>
         <div class="cmp-card">
           <h4 class="cmp-title">${esc(cmp.title || camp.name)}</h4>
           <div class="cmp-grid">
             <div class="cmp-side is-red">
-              <div class="cmp-side-label">红军兵力</div>
+              <div class="cmp-side-label">${esc(t('battleCmpRed'))}</div>
               <p>${esc(cmp.red_strength)}</p>
             </div>
             <div class="cmp-side is-kmt">
-              <div class="cmp-side-label">国民党军</div>
+              <div class="cmp-side-label">${esc(t('battleCmpKmt'))}</div>
               <p>${esc(cmp.kmt_strength)}</p>
             </div>
           </div>
-          <p class="cmp-note"><strong>地形条件：</strong>${esc(cmp.terrain_note)}</p>
-          <p class="cmp-note"><strong>战局得失：</strong>${esc(cmp.key_outcome)}</p>
-          <div class="trace-src">来源：${esc(cmp.source)}</div>
+          <p class="cmp-note"><strong>${esc(t('battleCmpTerrain'))}</strong>${esc(cmp.terrain_note)}</p>
+          <p class="cmp-note"><strong>${esc(t('battleCmpOutcome'))}</strong>${esc(cmp.key_outcome)}</p>
+          <div class="trace-src">${esc(t('sourcePrefix'))}${esc(cmp.source)}</div>
         </div>`;
     }
   }
@@ -154,12 +163,12 @@ export function renderSidebar(el, state, actions) {
     const kmtLive = livePositions.filter((lp) => lp.unit.faction === 'kmt');
     if (el.deployTabBadge) el.deployTabBadge.textContent = String(livePositions.length);
     if (el.corpsDeployCount) {
-      el.corpsDeployCount.textContent = `当日活跃：红军 ${redLive.length} 支 · 国军追堵 ${kmtLive.length} 支（单击定位溯源）`;
+      el.corpsDeployCount.textContent = t('deployCountFmt', { red: redLive.length, kmt: kmtLive.length });
     }
     const shown = state.deployFaction === 'red' ? redLive : (state.deployFaction === 'kmt' ? kmtLive : [...redLive, ...kmtLive]);
     el.corpsDeployList.replaceChildren();
     if (!shown.length) {
-      el.corpsDeployList.innerHTML = '<li class="sit-list empty">当前筛选下无活跃部队</li>';
+      el.corpsDeployList.innerHTML = `<li class="sit-list empty">${esc(t('deployEmpty'))}</li>`;
     } else {
       const frag = document.createDocumentFragment();
       for (const lp of shown) {
@@ -180,21 +189,21 @@ export function renderSidebar(el, state, actions) {
           || (Array.isArray(lp.current.strength_est)
             ? fmtStrengthRange(lp.current.strength_est)
             : fmtStrengthRange(u.initial_strength));
-        const deployText = info.deploy || lp.current.summary || '按本阶段战局机动部署';
-        const routeTag = isKmt ? '国军追堵' : (u.parent_id ? '属中央纵队' : '红军主线');
-        const kmText = stageKm > 0 ? `本阶段已行约 ${Math.round(stageKm)} km` : '本阶段布防/起始位置';
+        const deployText = info.deploy || lp.current.summary || t('deployFallback');
+        const routeTag = isKmt ? t('routeTagKmt') : (u.parent_id ? t('routeTagCentral') : t('routeTagMain'));
+        const kmText = stageKm > 0 ? t('stageKmFmt', { km: Math.round(stageKm) }) : t('stageKmStart');
         const li = document.createElement('li');
         li.className = `deploy-item${isKmt ? ' is-kmt' : ''}`;
         li.style.borderLeftColor = u.color;
         const activeCmd = resolveCommander(u, currentDate);
         li.innerHTML = `
           <div class="deploy-item-head">
-            <span class="deploy-name">${esc(u.short_name || u.name)} <small style="font-weight:400;color:var(--ink-3);">· ${routeTag}</small></span>
+            <span class="deploy-name">${esc(u.short_name || u.name)} <small style="font-weight:400;color:var(--ink-3);">· ${esc(routeTag)}</small></span>
             <span class="deploy-strength">${esc(strengthText)}</span>
           </div>
-          ${activeCmd ? `<div class="deploy-cmd"><span>当时将领：</span>${esc(activeCmd)}</div>` : ''}
+          ${activeCmd ? `<div class="deploy-cmd"><span>${esc(t('cmdAtTime'))}</span>${esc(activeCmd)}</div>` : ''}
           <p class="deploy-role">${esc(deployText)}</p>
-          <div class="deploy-march">当前：${esc(lp.current.place)} · ${esc(kmText)}</div>`;
+          <div class="deploy-march">${esc(t('currentPlace'))}${esc(lp.current.place)} · ${esc(kmText)}</div>`;
         li.addEventListener('click', () => {
           state.highlightUnitId = u.id;
           actions.flyTo(lp.current.lon, lp.current.lat, Math.max(actions.getZoom(), 7.2));
@@ -249,26 +258,27 @@ function renderDetailTab(el, state, currentDate, camp, actions) {
       const activeCmd = resolveCommander(unit, pt.date);
       const modern = locateModernAdmin(state.admin, pt.lon, pt.lat);
       const quote = findQuote(pt.place);
-      const actText = ACT_LABELS[pt.activity] || pt.activity;
+      const actText = actLabel(pt.activity);
+      const elevVal = pt.elev_m != null ? `${pt.elev_m} m` : '—';
       blocks.push(`
         <div class="detail-box is-dossier">
           <div class="detail-head">
-            <span class="detail-kicker">${esc(unit.short_name || unit.name)} · 逐程行军 (${idx + 1}/${tr.points.length})</span>
+            <span class="detail-kicker">${esc(t('tourKicker', { name: unit.short_name || unit.name, idx: idx + 1, total: tr.points.length }))}</span>
             <div>
-              <button type="button" class="tour-mini-btn" data-act="tour-overview">全程视野</button>
-              <button type="button" class="tour-mini-btn" data-act="tour-exit">退出</button>
+              <button type="button" class="tour-mini-btn" data-act="tour-overview">${esc(t('tourOverview'))}</button>
+              <button type="button" class="tour-mini-btn" data-act="tour-exit">${esc(t('exitBtn'))}</button>
             </div>
           </div>
           <h3>${idx + 1}. ${esc(pt.place)}</h3>
-          <div class="trace-meta">${esc(pt.date)} · ${esc(actText)} · 海拔 ${pt.elev_m != null ? `${pt.elev_m} m` : '—'}${activeCmd ? `<br>当时指挥：${esc(activeCmd)}` : ''}${unit.route_note ? `<br>${esc(unit.route_note)}` : ''}</div>
-          ${modern ? `<div class="trace-modern">现代政区：${esc(modern)}</div>` : ''}
+          <div class="trace-meta">${esc(pt.date)} · ${esc(actText)} · ${esc(t('elevInline', { val: elevVal }))}${activeCmd ? `<br>${esc(t('cmdInline', { cmd: activeCmd }))}` : ''}${unit.route_note ? `<br>${esc(unit.route_note)}` : ''}</div>
+          ${modern ? `<div class="trace-modern">${esc(t('modernAdminPrefix'))}${esc(modern)}</div>` : ''}
           <p>${esc(pt.summary)}</p>
           ${quote ? `<blockquote class="trace-quote">${esc(quote.text)}<cite>—— ${esc(quote.cite)}</cite></blockquote>` : ''}
           ${videoRefHtml(state, matchVideoRefs(camp, pt.place))}
-          <div class="trace-src">可信度：${esc(pt.confidence)} · 来源：${esc(pt.source)}</div>
+          <div class="trace-src">${esc(t('confSourceFmt', { conf: pt.confidence, src: pt.source }))}</div>
           <div class="tour-nav">
-            <button type="button" class="tour-nav-btn" data-act="tour-prev"${idx <= 0 ? ' disabled' : ''}>‹ 上一节点</button>
-            <button type="button" class="tour-nav-btn primary" data-act="tour-next"${idx >= tr.points.length - 1 ? ' disabled' : ''}>下一节点 ›</button>
+            <button type="button" class="tour-nav-btn" data-act="tour-prev"${idx <= 0 ? ' disabled' : ''}>${esc(t('prevStop'))}</button>
+            <button type="button" class="tour-nav-btn primary" data-act="tour-next"${idx >= tr.points.length - 1 ? ' disabled' : ''}>${esc(t('nextStop'))}</button>
           </div>
         </div>`);
     }
@@ -281,26 +291,27 @@ function renderDetailTab(el, state, currentDate, camp, actions) {
       const m = fig.milestones[idx];
       const modern = locateModernAdmin(state.admin, m.lon, m.lat);
       const isKmt = fig.faction === 'kmt';
+      const sideText = isKmt ? t('figSideKmt') : t('figSideRed');
       blocks.push(`
         <div class="detail-box is-figure${isKmt ? ' is-kmt' : ''}">
           <div class="detail-head">
-            <span class="detail-kicker">${esc(fig.name)} · ${isKmt ? '国军对照视角' : '红军人物视角'} (${idx + 1}/${fig.milestones.length})</span>
+            <span class="detail-kicker">${esc(t('figKicker', { name: fig.name, side: sideText, idx: idx + 1, total: fig.milestones.length }))}</span>
             <div>
-              <button type="button" class="tour-mini-btn" data-act="fig-overview">全程足迹</button>
-              <button type="button" class="tour-mini-btn" data-act="fig-exit">退出</button>
+              <button type="button" class="tour-mini-btn" data-act="fig-overview">${esc(t('figOverview'))}</button>
+              <button type="button" class="tour-mini-btn" data-act="fig-exit">${esc(t('exitBtn'))}</button>
             </div>
           </div>
-          <div class="trace-meta">${esc(fig.role)} · ${esc(fig.corps_label)}（${esc(fig.span)}）</div>
+          <div class="trace-meta">${esc(fig.role)} · ${esc(fig.corps_label)} (${esc(fig.span)})</div>
           <p>${esc(fig.bio)}</p>
           <h4>${idx + 1}. ${esc(m.title)}</h4>
           <div class="trace-meta">${esc(m.date)} · ${esc(m.place)}</div>
-          ${modern ? `<div class="trace-modern">现代政区：${esc(modern)}</div>` : ''}
+          ${modern ? `<div class="trace-modern">${esc(t('modernAdminPrefix'))}${esc(modern)}</div>` : ''}
           <p>${esc(m.action)}</p>
-          ${m.decision_or_role ? `<div class="figure-decision"><strong>关键抉择 / 职责：</strong>${esc(m.decision_or_role)}</div>` : ''}
-          <div class="trace-src">来源：${esc(m.source)}</div>
+          ${m.decision_or_role ? `<div class="figure-decision"><strong>${esc(t('figDecision'))}</strong>${esc(m.decision_or_role)}</div>` : ''}
+          <div class="trace-src">${esc(t('sourcePrefix'))}${esc(m.source)}</div>
           <div class="tour-nav">
-            <button type="button" class="tour-nav-btn" data-act="fig-prev"${idx <= 0 ? ' disabled' : ''}>‹ 上一节点</button>
-            <button type="button" class="tour-nav-btn primary" data-act="fig-next"${idx >= fig.milestones.length - 1 ? ' disabled' : ''}>下一节点 ›</button>
+            <button type="button" class="tour-nav-btn" data-act="fig-prev"${idx <= 0 ? ' disabled' : ''}>${esc(t('prevStop'))}</button>
+            <button type="button" class="tour-nav-btn primary" data-act="fig-next"${idx >= fig.milestones.length - 1 ? ' disabled' : ''}>${esc(t('nextStop'))}</button>
           </div>
         </div>`);
     }
@@ -312,48 +323,48 @@ function renderDetailTab(el, state, currentDate, camp, actions) {
       const r = item.data;
       blocks.push(`
         <div class="detail-box">
-          <div class="detail-head"><span class="detail-kicker">水系溯源 · 核心战区河道</span><button type="button" class="tour-mini-btn" data-act="clear-detail">清除</button></div>
+          <div class="detail-head"><span class="detail-kicker">${esc(t('riverKicker'))}</span><button type="button" class="tour-mini-btn" data-act="clear-detail">${esc(t('clearBtn'))}</button></div>
           <h3>${esc(r.name)}</h3>
-          <div class="trace-meta">可信度：${esc(r.confidence)}</div>
+          <div class="trace-meta">${esc(t('confPrefix'))}${esc(r.confidence)}</div>
           <p>${esc(r.note || '')}</p>
-          <div class="trace-src">来源：${esc(r.source)}</div>
+          <div class="trace-src">${esc(t('sourcePrefix'))}${esc(r.source)}</div>
         </div>`);
     } else if (item.type === 'barrier') {
       const b = item.data;
-      const statusText = b.breached ? `已突破（${b.breach_date}）` : '封锁警戒中';
+      const statusText = b.breached ? t('barrierBreachedDate', { date: b.breach_date }) : t('barrierGuarding');
       const modern = b.breach_point ? locateModernAdmin(state.admin, b.breach_point[0], b.breach_point[1]) : null;
       blocks.push(`
         <div class="detail-box is-dossier">
-          <div class="detail-head"><span class="detail-kicker">动态封锁线 · 突破考据</span><button type="button" class="tour-mini-btn" data-act="clear-detail">清除</button></div>
+          <div class="detail-head"><span class="detail-kicker">${esc(t('barrierKicker'))}</span><button type="button" class="tour-mini-btn" data-act="clear-detail">${esc(t('clearBtn'))}</button></div>
           <h3>${esc(b.name)}</h3>
-          <div class="trace-meta">${esc(statusText)} · 守军：${esc(b.defender)}<br>激活区间：${esc(b.from_date)} 至 ${esc(b.to_date)}</div>
-          ${modern ? `<div class="trace-modern">现代政区：${esc(modern)}</div>` : ''}
+          <div class="trace-meta">${esc(statusText)} · ${esc(t('barrierDefender'))}${esc(b.defender)}<br>${esc(t('barrierActiveWindow', { from: b.from_date, to: b.to_date }))}</div>
+          ${modern ? `<div class="trace-modern">${esc(t('modernAdminPrefix'))}${esc(modern)}</div>` : ''}
           <p>${esc(b.summary)}</p>
-          <div class="trace-src">可信度：${esc(b.confidence)} · 来源：${esc(b.source)}</div>
+          <div class="trace-src">${esc(t('confSourceFmt', { conf: b.confidence, src: b.source }))}</div>
         </div>`);
     } else if (item.type === 'point') {
       const p = item.data;
       const unit = item.unit;
-      const actText = ACT_LABELS[p.activity] || p.activity || '行军';
-      const elev = p.elev_m != null ? `${p.elev_m} m` : '待采样';
+      const actText = actLabel(p.activity || 'march');
+      const elev = p.elev_m != null ? `${p.elev_m} m` : t('elevTbd');
       const strength = Array.isArray(p.strength_est) ? fmtStrengthRange(p.strength_est) : null;
       const modern = locateModernAdmin(state.admin, p.lon, p.lat);
       const quote = findQuote(p.place);
       const isMainRoute = MAIN_ROUTES.has(unit.id);
       const isCorps = unit.faction === 'red' && !isMainRoute;
-      const rolePrefix = isMainRoute ? '主线' : (isCorps ? '军团（属中央纵队主线）' : '追堵敌军');
+      const rolePrefix = isMainRoute ? t('roleMain') : (isCorps ? t('roleCorps') : t('roleEnemy'));
       const activeCmd = resolveCommander(unit, p.date);
       blocks.push(`
         <div class="detail-box">
-          <div class="detail-head"><span class="detail-kicker">节点溯源 · ${esc(actText)}</span><button type="button" class="tour-mini-btn" data-act="clear-detail">清除</button></div>
+          <div class="detail-head"><span class="detail-kicker">${esc(t('pointKicker', { act: actText }))}</span><button type="button" class="tour-mini-btn" data-act="clear-detail">${esc(t('clearBtn'))}</button></div>
           <h3>${esc(p.place)}</h3>
-          <div class="trace-meta">${esc(rolePrefix)}：${esc(unit.name)} · ${esc(p.date)}${p.interpolated ? '（日间推算）' : ''}${activeCmd ? `<br>当时主要将领：${esc(activeCmd)}` : ''}${unit.route_note ? `<br>${esc(unit.route_note)}` : ''}<br>参考海拔：${esc(elev)}${strength ? ` · 兵力估计：${esc(strength)}` : ''}</div>
-          ${modern ? `<div class="trace-modern">现代政区：${esc(modern)}</div>` : ''}
+          <div class="trace-meta">${esc(rolePrefix)}: ${esc(unit.name)} · ${esc(p.date)}${p.interpolated ? esc(t('interpNote')) : ''}${activeCmd ? `<br>${esc(t('cmdMajorInline', { cmd: activeCmd }))}` : ''}${unit.route_note ? `<br>${esc(unit.route_note)}` : ''}<br>${esc(t('metricElev'))}: ${esc(elev)}${strength ? esc(t('strengthEstInline', { val: strength })) : ''}</div>
+          ${modern ? `<div class="trace-modern">${esc(t('modernAdminPrefix'))}${esc(modern)}</div>` : ''}
           <p>${esc(p.summary)}</p>
           ${quote ? `<blockquote class="trace-quote">${esc(quote.text)}<cite>—— ${esc(quote.cite)}</cite></blockquote>` : ''}
           ${videoRefHtml(state, matchVideoRefs(findCampaign(p.date), p.place))}
-          <div class="trace-src">可信度：${esc(p.confidence)} · 来源：${esc(p.source)}</div>
-          ${isMainRoute ? `<div class="trace-actions"><button type="button" class="trace-act-btn" data-act="start-tour" data-unit="${esc(unit.id)}" data-date="${esc(p.date)}">逐节点推演 ${esc(unit.short_name || unit.name)} 行军 ›</button></div>` : ''}
+          <div class="trace-src">${esc(t('confSourceFmt', { conf: p.confidence, src: p.source }))}</div>
+          ${isMainRoute ? `<div class="trace-actions"><button type="button" class="trace-act-btn" data-act="start-tour" data-unit="${esc(unit.id)}" data-date="${esc(p.date)}">${esc(t('startTourBtn', { name: unit.short_name || unit.name }))}</button></div>` : ''}
         </div>`);
     }
   }
@@ -369,19 +380,19 @@ function renderDetailTab(el, state, currentDate, camp, actions) {
     const figs = (chosen.figure_ids || []).map((fid) => state.figuresById.get(fid)).filter(Boolean);
     blocks.push(`
       <div class="detail-box is-dossier">
-        <div class="detail-head"><span class="detail-kicker">关键节点纪要 · ${esc(chosen.tag)}</span></div>
+        <div class="detail-head"><span class="detail-kicker">${esc(t('dossierKicker', { tag: chosen.tag }))}</span></div>
         <h4>${esc(chosen.title)}</h4>
-        <div class="trace-meta">${esc(chosen.date)} · ${esc(chosen.place)}<br>主线：${esc(chosen.route_label)} · 关联：${esc(chosen.corps_involved)}</div>
-        <p><strong>危局背景：</strong>${esc(chosen.background)}</p>
-        <p><strong>关键抉择：</strong>${esc(chosen.decision_or_mission)}</p>
-        <p><strong>结果影响：</strong>${esc(chosen.outcome)}</p>
-        ${figs.length ? `<div class="kd-figures"><span>关联人物：</span>${figs.map((f) => `<button type="button" class="kd-fig-chip${f.faction === 'kmt' ? ' is-kmt' : ''}" data-open-figure="${esc(f.id)}">${esc(f.name)}</button>`).join('')}</div>` : ''}
-        <div class="trace-src">可信度：${esc(chosen.confidence)} · 来源：${esc(chosen.source)}</div>
+        <div class="trace-meta">${esc(chosen.date)} · ${esc(chosen.place)}<br>${esc(t('dossierRouteLine', { route: chosen.route_label, corps: chosen.corps_involved }))}</div>
+        <p><strong>${esc(t('dossierBg'))}</strong>${esc(chosen.background)}</p>
+        <p><strong>${esc(t('dossierDecision'))}</strong>${esc(chosen.decision_or_mission)}</p>
+        <p><strong>${esc(t('dossierOutcome'))}</strong>${esc(chosen.outcome)}</p>
+        ${figs.length ? `<div class="kd-figures"><span>${esc(t('dossierFigures'))}</span>${figs.map((f) => `<button type="button" class="kd-fig-chip${f.faction === 'kmt' ? ' is-kmt' : ''}" data-open-figure="${esc(f.id)}">${esc(f.name)}</button>`).join('')}</div>` : ''}
+        <div class="trace-src">${esc(t('confSourceFmt', { conf: chosen.confidence, src: chosen.source }))}</div>
       </div>`);
   }
 
   if (!blocks.length) {
-    blocks.push('<div class="detail-box"><div class="detail-head"><span class="detail-kicker">节点溯源与纪要</span></div><p>单击地图上的行军节点、渡口、封锁线或水系名称，即可在此查看精确坐标、现代政区对照、诗史引文与原始史料出处。</p></div>');
+    blocks.push(`<div class="detail-box"><div class="detail-head"><span class="detail-kicker">${esc(t('detailEmptyKicker'))}</span></div><p>${esc(t('detailEmptyText'))}</p></div>`);
   }
 
   el.detailContainer.innerHTML = blocks.join('');

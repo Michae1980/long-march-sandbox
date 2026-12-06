@@ -1,6 +1,7 @@
 /* Long March Sandbox — Interactive Elevation, Strength & Multi-Front Comparison Charts (MIT) */
 import { svgEl } from '../core/dom.js';
 import { daysDiff, END_DATE, START_DATE } from '../core/geo.js';
+import { fmtCount, t } from '../core/i18n.js';
 import { sampleTrack } from '../map/tactical-layer.js';
 
 export function renderElevationProfile(svgNode, legendNode, track, currentDate, onJumpDate) {
@@ -35,12 +36,12 @@ export function renderElevationProfile(svgNode, legendNode, track, currentDate, 
       'stroke-width': 0.8,
       'stroke-dasharray': refM > 0 ? '3 3' : null,
     }));
-    const t = svgEl('text', {
+    const txt = svgEl('text', {
       x: (padL - 3).toFixed(1), y: (y + 3).toFixed(1),
       'text-anchor': 'end', 'font-size': 8.5, fill: 'var(--ink-3)',
     });
-    t.textContent = refM === 0 ? '0' : `${refM / 1000}k`;
-    frag.appendChild(t);
+    txt.textContent = refM === 0 ? '0' : `${refM / 1000}k`;
+    frag.appendChild(txt);
   }
 
   const coords = pts.map((p) => [xOf(p.date), yOf(p.elev_m)]);
@@ -112,9 +113,9 @@ export function renderStrengthProfile(svgNode, legendNode, track, unit, currentD
     ? track.points.filter((p) => Array.isArray(p.strength_est) && p.strength_est.length === 2)
     : [];
   if (pts.length < 2) {
-    const t = svgEl('text', { x: 158, y: 54, 'text-anchor': 'middle', 'font-size': 10.5, fill: 'var(--ink-3)' });
-    t.textContent = `${unit?.short_name || '当前部队'} 暂无连续兵力节点`;
-    svgNode.appendChild(t);
+    const txt = svgEl('text', { x: 158, y: 54, 'text-anchor': 'middle', 'font-size': 10.5, fill: 'var(--ink-3)' });
+    txt.textContent = t('noStrengthData', { name: unit?.short_name || t('redMainFallback') });
+    svgNode.appendChild(txt);
     return;
   }
 
@@ -144,12 +145,12 @@ export function renderStrengthProfile(svgNode, legendNode, track, unit, currentD
       x1: padL, y1: y.toFixed(1), x2: W - padR, y2: y.toFixed(1),
       stroke: 'var(--line)', 'stroke-width': 0.8, 'stroke-dasharray': refV > 0 ? '3 3' : null,
     }));
-    const t = svgEl('text', {
+    const txt = svgEl('text', {
       x: (padL - 3).toFixed(1), y: (y + 3).toFixed(1),
       'text-anchor': 'end', 'font-size': 8.5, fill: 'var(--ink-3)',
     });
-    t.textContent = refV === 0 ? '0' : (refV >= 10000 ? `${(refV / 10000).toFixed(refV % 10000 === 0 ? 0 : 1)}万` : `${(refV / 1000).toFixed(0)}k`);
-    frag.appendChild(t);
+    txt.textContent = refV === 0 ? '0' : fmtCount(refV);
+    frag.appendChild(txt);
   }
 
   const coords = pts.map((p) => [xOf(p.date), yOf(midVal(p))]);
@@ -168,8 +169,8 @@ export function renderStrengthProfile(svgNode, legendNode, track, unit, currentD
   }));
 
   for (const [label, xPos, anchor] of [
-    [`${spanStart.slice(0, 7).replace('-', '.')} ${(midVal(pts[0]) / 10000).toFixed(1)}万`, padL, 'start'],
-    [`${spanEnd.slice(0, 7).replace('-', '.')} ${(midVal(pts[pts.length - 1]) / 10000).toFixed(1)}万`, W - padR, 'end'],
+    [`${spanStart.slice(0, 7).replace('-', '.')} ${fmtCount(midVal(pts[0]))}`, padL, 'start'],
+    [`${spanEnd.slice(0, 7).replace('-', '.')} ${fmtCount(midVal(pts[pts.length - 1]))}`, W - padR, 'end'],
   ]) {
     const dt = svgEl('text', {
       x: xPos.toFixed(1), y: (H - 4).toFixed(1),
@@ -219,19 +220,19 @@ export function renderCompareProfile(svgNode, legendNode, state, currentDate, on
       x1: padL, y1: y.toFixed(1), x2: W - padR, y2: y.toFixed(1),
       stroke: 'var(--line)', 'stroke-width': 0.8, 'stroke-dasharray': refV > 0 ? '3 3' : null,
     }));
-    const t = svgEl('text', {
+    const txt = svgEl('text', {
       x: (padL - 3).toFixed(1), y: (y + 3).toFixed(1),
       'text-anchor': 'end', 'font-size': 8.5, fill: 'var(--ink-3)',
     });
-    t.textContent = refV === 0 ? '0' : `${refV / 10000}万`;
-    frag.appendChild(t);
+    txt.textContent = refV === 0 ? '0' : fmtCount(refV);
+    frag.appendChild(txt);
   }
 
   const series = [
-    { id: 'red-1-hq', label: '红一方面军' },
-    { id: 'red-4', label: '红四方面军' },
-    { id: 'red-2', label: '红二方面军' },
-    { id: 'red-25', label: '红二十五军' },
+    { id: 'red-1-hq', label: t('cmpRed1') },
+    { id: 'red-4', label: t('cmpRed4') },
+    { id: 'red-2', label: t('cmpRed2') },
+    { id: 'red-25', label: t('cmpRed25') },
   ];
 
   for (const s of series) {

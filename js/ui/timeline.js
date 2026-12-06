@@ -1,13 +1,16 @@
 /* Long March Sandbox — Proportional Timeline, Stage Bands & Hover Tooltip (MIT) */
-import { ACT_LABELS, BAND_COLORS, dateToOffset, MAJOR_ACTIVITIES, MAIN_ROUTES, offsetToDate, TOTAL_DAYS } from '../core/geo.js';
+import { BAND_COLORS, dateToOffset, MAJOR_ACTIVITIES, MAIN_ROUTES, offsetToDate, TOTAL_DAYS } from '../core/geo.js';
+import { actLabel, isEn, t } from '../core/i18n.js';
 import { findCampaign } from '../core/store.js';
 
-const PROPORTIONAL_TICKS = [
-  { date: '1934-10-10', label: '1934.10 瑞金', edge: 'is-start' },
-  { date: '1935-05-29', label: '1935.05 泸定' },
-  { date: '1935-10-19', label: '1935.10 吴起镇' },
-  { date: '1936-10-22', label: '1936.10 会宁', edge: 'is-end' },
-];
+function getProportionalTicks() {
+  return [
+    { date: '1934-10-10', label: t('tickRuijin'), edge: 'is-start' },
+    { date: '1935-05-29', label: t('tickLuding') },
+    { date: '1935-10-19', label: t('tickWuqi') },
+    { date: '1936-10-22', label: t('tickHuining'), edge: 'is-end' },
+  ];
+}
 
 export function buildChronicleAndTimeline(el, state) {
   if (el.stageBands) {
@@ -22,9 +25,10 @@ export function buildChronicleAndTimeline(el, state) {
       band.style.left = `${leftPct}%`;
       band.style.width = `${widthPct}%`;
       band.style.background = BAND_COLORS[i % BAND_COLORS.length];
-      band.title = `${c.name}（${c.from_date} — ${c.to_date}）`;
+      band.title = `${c.name} (${c.from_date} — ${c.to_date})`;
       if (widthPct >= 6.5) {
-        band.textContent = c.name.replace(/（.*?）/g, '').slice(0, 6);
+        const clean = c.name.replace(/（.*?）|\(.*?\)/g, '').trim();
+        band.textContent = isEn() ? clean.slice(0, 12) : clean.slice(0, 6);
       }
       el.stageBands.appendChild(band);
     });
@@ -32,7 +36,7 @@ export function buildChronicleAndTimeline(el, state) {
 
   if (el.railTicks) {
     el.railTicks.replaceChildren();
-    for (const tk of PROPORTIONAL_TICKS) {
+    for (const tk of getProportionalTicks()) {
       const pct = (dateToOffset(tk.date) / Math.max(1, TOTAL_DAYS)) * 100;
       const span = document.createElement('span');
       span.className = `rail-tick${tk.edge ? ' ' + tk.edge : ''}`;
@@ -58,7 +62,7 @@ export function buildChronicleAndTimeline(el, state) {
         place: pt.place,
         unit,
         unitShort: unit.short_name || unit.name,
-        actLabel: ACT_LABELS[pt.activity] || pt.activity,
+        actLabel: actLabel(pt.activity),
         point: pt,
       });
       if (!seenDates.has(pt.date)) {
@@ -127,7 +131,7 @@ export function wireTimeline(el, state, onSetOffset) {
       const camp = findCampaign(hoverDate);
       const nearest = state.majorEvents.find((ev) => Math.abs(ev.offset - hoverOff) <= 3);
       el.railHoverTip.textContent = nearest
-        ? `${hoverDate} · ${nearest.label.split('（')[0]}`
+        ? `${hoverDate} · ${nearest.label.split(/[（(]/)[0].trim()}`
         : (camp ? `${hoverDate} · ${camp.name}` : hoverDate);
       el.railHoverTip.style.left = `${Math.max(10, Math.min(90, ratio * 100))}%`;
       el.railHoverTip.classList.remove('hidden');

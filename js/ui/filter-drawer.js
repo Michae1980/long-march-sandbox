@@ -1,10 +1,11 @@
 /* Long March Sandbox — Unified Perspective & Layer Filter Drawer (MIT) */
 import { esc } from '../core/dom.js';
 import { MAIN_ROUTES } from '../core/geo.js';
+import { t } from '../core/i18n.js';
 import { ensureOverlaysLoaded } from '../data/loader.js';
 
 export function buildFilterDrawerContent(el, state, actions) {
-  // 1. Main Routes (逐程行军导览)
+  // 1. Main Routes (Step-by-step route tour)
   if (el.tourMenuList) {
     const mainUnits = state.units.filter((u) => MAIN_ROUTES.has(u.id));
     el.tourMenuList.innerHTML = mainUnits.map((u) => `
@@ -37,10 +38,10 @@ export function buildFilterDrawerContent(el, state, actions) {
       </button>`;
 
     el.figuresMenuList.innerHTML = `
-      <div class="fig-group-title">红军将领亲历视角（${redFigs.length} 位）</div>
+      <div class="fig-group-title">${esc(t('redFigGroup', { n: redFigs.length }))}</div>
       <div class="menu-list">${redFigs.map(renderBtn).join('')}</div>
       ${kmtFigs.length ? `
-        <div class="fig-group-title">国民党军追堵指挥官对照（${kmtFigs.length} 位）</div>
+        <div class="fig-group-title">${esc(t('kmtFigGroup', { n: kmtFigs.length }))}</div>
         <div class="menu-list">${kmtFigs.map(renderBtn).join('')}</div>
       ` : ''}`;
 

@@ -1,6 +1,7 @@
 /* Long March Sandbox — Native SVG Tactical, Barrier, Track & Tour Renderer (MIT) */
 import { svgEl } from '../core/dom.js';
 import { dateToOffset, daysDiff } from '../core/geo.js';
+import { t } from '../core/i18n.js';
 import { LabelPlacer } from './label-placer.js';
 
 const FRONT_ARMY_IDS = new Set(['red-1-hq', 'red-4', 'red-2']);
@@ -71,7 +72,7 @@ export function interpolateAtDate(points, targetDate) {
         place: `${prev.place} → ${p.place}`,
         activity: prev.activity,
         strength_est: prev.strength_est || null,
-        summary: `行军途中（自 ${prev.date} ${prev.place} 向 ${p.place} 机动）`,
+        summary: t('interpSummary', { date: prev.date, from: prev.place, to: p.place }),
         source: prev.source,
         confidence: 'approx',
         interpolated: true,
@@ -230,7 +231,7 @@ export function renderBarriers(gBarriers, engine, barriers, currentDate, visible
       placer.add({
         x: mid[0],
         y: mid[1],
-        text: breached ? `${b.name}（已突破）` : b.name,
+        text: breached ? t('breachedParen', { name: b.name }) : b.name,
         priority: 72,
         fontSize: 10.5,
         anchorRadius: 5,

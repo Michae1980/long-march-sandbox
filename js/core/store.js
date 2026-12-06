@@ -2,6 +2,7 @@
 import { MAIN_ROUTES, offsetToDate } from './geo.js';
 
 export const state = {
+  lang: 'zh',              // 'zh' | 'en'
   dayOffset: 0,
   trailDays: 15,
   theme: 'light',          // 'light' | 'dark'

@@ -14,14 +14,14 @@
 <body>
   <header id="topbar">
     <div class="brand">
-      <h1>红军长征路线沙盘</h1>
-      <p>1934.10 — 1936.10 · 四路红军逐日机动与三大主力会师推演（MIT）</p>
+      <h1 data-i18n="brandTitle">红军长征路线沙盘</h1>
+      <p data-i18n="brandSub">1934.10 — 1936.10 · 四路红军逐日机动与三大主力会师推演（MIT）</p>
     </div>
 
     <div class="top-center">
       <div id="campaignWidget" class="campaign-widget">
         <button type="button" id="campaignToggle" class="campaign-pill" aria-haspopup="listbox" aria-expanded="false" aria-label="当前战略阶段（点击切换）">
-          <span class="campaign-kicker">当前阶段</span>
+          <span class="campaign-kicker" data-i18n="currentStageKicker">当前阶段</span>
           <span id="campaignCurrentName" class="campaign-name">突围与前三道封锁线</span>
           <span id="campaignCurrentDates" class="campaign-dates">1934-10-10 — 1934-11-24</span>
           <span class="campaign-caret" aria-hidden="true">▾</span>
@@ -33,25 +33,25 @@
     <div class="top-controls">
       <button type="button" id="searchTriggerBtn" class="top-pill" aria-label="打开全图检索面板">
         <span aria-hidden="true">⌕</span>
-        <span>检索</span>
+        <span data-i18n="searchBtn">检索</span>
         <kbd class="pill-kbd">/</kbd>
       </button>
 
       <div id="filterWidget" class="filter-widget">
         <button type="button" id="filterToggle" class="top-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="filterPopover">
-          <span>视角与图层</span>
+          <span data-i18n="filterBtn">视角与图层</span>
           <span class="pill-caret" aria-hidden="true">▾</span>
         </button>
         <div id="filterPopover" class="filter-popover hidden" role="dialog" aria-label="路线、人物、军团与图层控制">
           <div class="fp-tabs" role="tablist">
-            <button type="button" class="fp-tab active" data-fptab="routes" role="tab">主力路线</button>
-            <button type="button" class="fp-tab" data-fptab="figures" role="tab">人物视角</button>
-            <button type="button" class="fp-tab" data-fptab="corps" role="tab">军团筛选</button>
-            <button type="button" class="fp-tab" data-fptab="layers" role="tab">图层底图</button>
+            <button type="button" class="fp-tab active" data-fptab="routes" role="tab" data-i18n="tabRoutes">主力路线</button>
+            <button type="button" class="fp-tab" data-fptab="figures" role="tab" data-i18n="tabFigures">人物视角</button>
+            <button type="button" class="fp-tab" data-fptab="corps" role="tab" data-i18n="tabCorps">军团筛选</button>
+            <button type="button" class="fp-tab" data-fptab="layers" role="tab" data-i18n="tabLayers">图层底图</button>
           </div>
           <div class="fp-body">
             <div class="fp-pane active" data-fppane="routes">
-              <div class="ctl-title">选择主力路线逐程推演</div>
+              <div class="ctl-title" data-i18n="routesTitle">选择主力路线逐程推演</div>
               <div id="tourMenuList" class="menu-list"></div>
             </div>
             <div class="fp-pane" data-fppane="figures">
@@ -59,41 +59,41 @@
             </div>
             <div class="fp-pane" data-fppane="corps">
               <div class="ctl-title-row">
-                <span class="ctl-title" style="margin:0;">红军军团独立显隐</span>
+                <span class="ctl-title" style="margin:0;" data-i18n="corpsTitle">红军军团独立显隐</span>
                 <span class="ctl-mini-actions">
-                  <button type="button" id="corpsAllBtn" class="ctl-mini-btn">全选</button>
-                  <button type="button" id="corpsCentralBtn" class="ctl-mini-btn">仅中央纵队</button>
+                  <button type="button" id="corpsAllBtn" class="ctl-mini-btn" data-i18n="corpsAll">全选</button>
+                  <button type="button" id="corpsCentralBtn" class="ctl-mini-btn" data-i18n="corpsCentral">仅中央纵队</button>
                 </span>
               </div>
               <div id="corpsList"></div>
             </div>
             <div class="fp-pane" data-fppane="layers">
               <div class="lp-section">
-                <div class="ctl-title">战局态势图层</div>
+                <div class="ctl-title" data-i18n="layersBattleTitle">战局态势图层</div>
                 <div class="lp-grid">
-                  <label class="ctl-row"><input type="checkbox" data-layer="red" checked><span>红军轨迹驻地</span></label>
-                  <label class="ctl-row"><input type="checkbox" data-layer="kmt" checked><span>国军追堵态势</span></label>
-                  <label class="ctl-row"><input type="checkbox" data-layer="barriers" checked><span>动态封锁线</span></label>
-                  <label class="ctl-row"><input type="checkbox" data-layer="maneuvers" checked><span>战术态势箭头</span></label>
+                  <label class="ctl-row"><input type="checkbox" data-layer="red" checked><span data-i18n="layerRed">红军轨迹驻地</span></label>
+                  <label class="ctl-row"><input type="checkbox" data-layer="kmt" checked><span data-i18n="layerKmt">国军追堵态势</span></label>
+                  <label class="ctl-row"><input type="checkbox" data-layer="barriers" checked><span data-i18n="layerBarriers">动态封锁线</span></label>
+                  <label class="ctl-row"><input type="checkbox" data-layer="maneuvers" checked><span data-i18n="layerManeuvers">战术态势箭头</span></label>
                 </div>
               </div>
               <div class="lp-section">
-                <div class="ctl-title">底图与专题参照</div>
+                <div class="ctl-title" data-i18n="layersBaseTitle">底图与专题参照</div>
                 <div class="lp-grid">
-                  <label class="ctl-row"><input type="checkbox" data-layer="terrain" checked><span>地形水系融合</span></label>
-                  <label class="ctl-row"><input type="checkbox" data-layer="admin" checked><span>省 · 县级市界</span></label>
-                  <label class="ctl-row"><input type="checkbox" data-layer="grid" checked><span>经纬网标尺</span></label>
-                  <label class="ctl-row" title="默认关闭；叠加北上抗日先遣队与包座战役细化推演"><input type="checkbox" data-layer="deepOverlay"><span>深度战役叠加层</span></label>
-                  <label class="ctl-row" title="默认关闭；在节点详情显示外部 YouTube 参考链接"><input type="checkbox" data-layer="videoRef"><span>视频推演参考</span></label>
+                  <label class="ctl-row"><input type="checkbox" data-layer="terrain" checked><span data-i18n="layerTerrain">地形水系融合</span></label>
+                  <label class="ctl-row"><input type="checkbox" data-layer="admin" checked><span data-i18n="layerAdmin">省 · 县级市界</span></label>
+                  <label class="ctl-row"><input type="checkbox" data-layer="grid" checked><span data-i18n="layerGrid">经纬网标尺</span></label>
+                  <label class="ctl-row" title="默认关闭；叠加北上抗日先遣队与包座战役细化推演"><input type="checkbox" data-layer="deepOverlay"><span data-i18n="layerDeepOverlay">深度战役叠加层</span></label>
+                  <label class="ctl-row" title="默认关闭；在节点详情显示外部 YouTube 参考链接"><input type="checkbox" data-layer="videoRef"><span data-i18n="layerVideoRef">视频推演参考</span></label>
                 </div>
               </div>
               <div class="lp-section">
-                <div class="ctl-title">轨迹拖尾窗口</div>
+                <div class="ctl-title" data-i18n="trailTitle">轨迹拖尾窗口</div>
                 <div id="trailGroup" class="trail-group" role="group" aria-label="轨迹拖尾天数">
-                  <button type="button" data-trail="7">7天</button>
-                  <button type="button" data-trail="15" class="active">15天</button>
-                  <button type="button" data-trail="30">30天</button>
-                  <button type="button" data-trail="0">全程</button>
+                  <button type="button" data-trail="7" data-i18n="trail7">7天</button>
+                  <button type="button" data-trail="15" class="active" data-i18n="trail15">15天</button>
+                  <button type="button" data-trail="30" data-i18n="trail30">30天</button>
+                  <button type="button" data-trail="0" data-i18n="trailAll">全程</button>
                 </div>
               </div>
             </div>
@@ -102,11 +102,12 @@
       </div>
 
       <div class="mode-switch" role="group" aria-label="显示与演示模式">
-        <button type="button" class="mode-btn active" data-mode="command">推演</button>
-        <button type="button" class="mode-btn" data-mode="minimal">看图</button>
-        <button type="button" class="mode-btn" data-mode="autoTour">巡演</button>
+        <button type="button" class="mode-btn active" data-mode="command" data-i18n="modeCommand">推演</button>
+        <button type="button" class="mode-btn" data-mode="minimal" data-i18n="modeMinimal">看图</button>
+        <button type="button" class="mode-btn" data-mode="autoTour" data-i18n="modeAutoTour">巡演</button>
       </div>
 
+      <button type="button" id="langToggleBtn" class="top-pill" aria-label="Switch Language">EN</button>
       <button type="button" id="themeToggleBtn" class="top-pill" aria-label="切换浅色宣纸与深色夜战主题">☾ 暗夜</button>
     </div>
   </header>
@@ -142,9 +143,9 @@
 
       <!-- Top-center non-obstructive key event notification ribbon -->
       <div id="keyRibbon" class="key-ribbon hidden" role="status">
-        <span id="krTag" class="kr-tag">关键节点</span>
+        <span id="krTag" class="kr-tag" data-i18n="keyNodeTag">关键节点</span>
         <button type="button" id="krBtn" class="kr-btn"></button>
-        <span id="krHint" class="kr-hint">查看纪要 ›</span>
+        <span id="krHint" class="kr-hint" data-i18n="keyNodeHint">查看纪要 ›</span>
         <button type="button" id="krClose" class="kr-close" aria-label="忽略本条提示">×</button>
       </div>
 
@@ -152,7 +153,7 @@
 
       <!-- Top-right compass rose & elevation hypsometric scale -->
       <div class="map-compass" aria-hidden="true">
-        <div class="compass-rose" title="正北方向">
+        <div class="compass-rose" title="North">
           <svg width="20" height="20" viewBox="0 0 24 24">
             <path d="M12 2 L15 11 L12 9 L9 11 Z" fill="var(--red)"></path>
             <path d="M12 22 L15 13 L12 15 L9 13 Z" fill="var(--ink-3)" opacity="0.55"></path>
@@ -173,33 +174,33 @@
         </div>
         <div id="legendUnits" class="legend-units"></div>
         <div class="legend-glyphs" aria-hidden="true">
-          <span>★ 会议</span>
-          <span>◆ 激战</span>
-          <span>◎ 抢渡</span>
-          <span>▲ 雪山/草地</span>
-          <span>✦ 会师</span>
+          <span data-i18n="glyphMeeting">★ 会议</span>
+          <span data-i18n="glyphBattle">◆ 激战</span>
+          <span data-i18n="glyphCrossing">◎ 抢渡</span>
+          <span data-i18n="glyphMountain">▲ 雪山/草地</span>
+          <span data-i18n="glyphJoin">✦ 会师</span>
         </div>
       </section>
 
       <!-- Bottom-right zoom + reset + scale bar dock -->
       <div id="mapBrDock" class="map-br-dock">
         <div class="br-zoom-group" role="group" aria-label="地图缩放">
-          <button type="button" id="zoomInBtn" class="br-zoom-btn" title="放大地图" aria-label="放大">+</button>
-          <button type="button" id="zoomOutBtn" class="br-zoom-btn" title="缩小地图" aria-label="缩小">−</button>
+          <button type="button" id="zoomInBtn" class="br-zoom-btn" title="Zoom in" aria-label="放大">+</button>
+          <button type="button" id="zoomOutBtn" class="br-zoom-btn" title="Zoom out" aria-label="缩小">−</button>
         </div>
-        <button type="button" id="resetViewBtn" class="br-reset-btn" title="恢复中国全景视野">中国全景</button>
+        <button type="button" id="resetViewBtn" class="br-reset-btn" data-i18n="resetViewBtn">中国全景</button>
         <div id="scaleBar" class="scale-bar" aria-live="polite">
           <span id="scaleLabel">100 km</span>
           <div id="scaleLine"></div>
         </div>
       </div>
 
-      <button type="button" id="toggleSideBtn" class="toggle-side-btn" title="收起或展开右侧指挥台" aria-expanded="true">
+      <button type="button" id="toggleSideBtn" class="toggle-side-btn" aria-expanded="true">
         <span class="ts-arrow" aria-hidden="true">›</span>
-        <span class="ts-label">全图</span>
+        <span class="ts-label" data-i18n="sideFullMap">全图</span>
       </button>
 
-      <div id="tileStatus" class="tile-status">滚轮缩放 · 拖拽平移 · 悬停查现行政区 · / 检索 · 点击节点查溯源 · ← → 逐日</div>
+      <div id="tileStatus" class="tile-status" data-i18n="tileStatusHint">滚轮缩放 · 拖拽平移 · 悬停查现行政区 · / 检索 · 点击节点查溯源 · ← → 逐日</div>
       <div id="hoverAdminHud" class="hover-admin-hud hidden" aria-live="polite"></div>
     </div>
 
@@ -207,22 +208,22 @@
     <aside id="sidePanel" aria-label="长征战情指挥台">
       <div class="side-sheet-head">
         <span class="side-sheet-handle" aria-hidden="true"></span>
-        <span class="side-sheet-title">长征战情指挥台</span>
+        <span class="side-sheet-title" data-i18n="sideSheetTitle">长征战情指挥台</span>
         <button type="button" id="sideSheetCloseBtn" class="trace-close" aria-label="收起态势面板">×</button>
       </div>
 
       <nav class="side-tabs" role="tablist" aria-label="指挥台分栏">
-        <button type="button" class="side-tab active" data-tab="situation" role="tab" aria-selected="true">态势</button>
-        <button type="button" class="side-tab" data-tab="deploy" role="tab" aria-selected="false">部署<span id="deployTabBadge" class="tab-badge">0</span></button>
-        <button type="button" class="side-tab" data-tab="chronicle" role="tab" aria-selected="false">大事</button>
-        <button type="button" class="side-tab" data-tab="detail" role="tab" aria-selected="false">详情</button>
+        <button type="button" class="side-tab active" data-tab="situation" role="tab" aria-selected="true" data-i18n="sideTabSituation">态势</button>
+        <button type="button" class="side-tab" data-tab="deploy" role="tab" aria-selected="false"><span data-i18n="sideTabDeploy">部署</span><span id="deployTabBadge" class="tab-badge">0</span></button>
+        <button type="button" class="side-tab" data-tab="chronicle" role="tab" aria-selected="false" data-i18n="sideTabChronicle">大事</button>
+        <button type="button" class="side-tab" data-tab="detail" role="tab" aria-selected="false" data-i18n="sideTabDetail">详情</button>
       </nav>
 
       <div class="side-tab-body">
         <!-- Tab 1: Situation -->
         <div class="side-pane active" data-pane="situation">
           <div class="panel-sec">
-            <div class="sec-kicker">当日敌我态势</div>
+            <div class="sec-kicker" data-i18n="sitKicker">当日敌我态势</div>
             <div id="sitDate" class="sit-date">1934-10-10</div>
             <div id="sitCampaign" class="sit-campaign">突围与前三道封锁线</div>
             <p id="sitSummary" class="sit-summary"></p>
@@ -230,18 +231,18 @@
           </div>
           <div class="panel-sec">
             <div class="chronicle-head">
-              <span class="sec-kicker" style="margin:0;">主力剖面（点击跳转日期）</span>
+              <span class="sec-kicker" style="margin:0;" data-i18n="profileKicker">主力剖面（点击跳转日期）</span>
               <div class="chronicle-tabs" role="group" aria-label="剖面图切换">
-                <button type="button" class="chr-tab active" data-chartmode="elev">海拔</button>
-                <button type="button" class="chr-tab" data-chartmode="strength">兵力</button>
-                <button type="button" class="chr-tab" data-chartmode="compare">四路对比</button>
+                <button type="button" class="chr-tab active" data-chartmode="elev" data-i18n="chartElev">海拔</button>
+                <button type="button" class="chr-tab" data-chartmode="strength" data-i18n="chartStrength">兵力</button>
+                <button type="button" class="chr-tab" data-chartmode="compare" data-i18n="chartCompare">四路对比</button>
               </div>
             </div>
             <svg id="elevChart" class="elev-chart" viewBox="0 0 316 104" role="img" aria-label="红军行军海拔、兵力及四路对比剖面图"></svg>
             <div id="chartLegend" class="chart-legend-row"></div>
           </div>
           <div class="panel-sec">
-            <div class="sec-kicker">活跃封锁线</div>
+            <div class="sec-kicker" data-i18n="activeBarriersKicker">活跃封锁线</div>
             <ul id="sitBarriers" class="sit-list"></ul>
           </div>
           <div id="battleComparisonSec" class="panel-sec hidden"></div>
@@ -250,11 +251,11 @@
         <!-- Tab 2: Corps Deployment -->
         <div class="side-pane" data-pane="deploy">
           <div class="chronicle-head">
-            <span class="sec-kicker" style="margin:0;">阶段军团部署与将领</span>
+            <span class="sec-kicker" style="margin:0;" data-i18n="deployKicker">阶段军团部署与将领</span>
             <div class="chronicle-tabs" role="group" aria-label="敌我部署筛选">
-              <button type="button" class="chr-tab active" data-deployfaction="all">全部</button>
-              <button type="button" class="chr-tab" data-deployfaction="red">红军</button>
-              <button type="button" class="chr-tab" data-deployfaction="kmt">国军</button>
+              <button type="button" class="chr-tab active" data-deployfaction="all" data-i18n="factionAll">全部</button>
+              <button type="button" class="chr-tab" data-deployfaction="red" data-i18n="factionRed">红军</button>
+              <button type="button" class="chr-tab" data-deployfaction="kmt" data-i18n="factionKmt">国军</button>
             </div>
           </div>
           <div id="corpsDeployCount" class="deploy-count"></div>
@@ -264,10 +265,10 @@
         <!-- Tab 3: Chronicle Stream -->
         <div class="side-pane" data-pane="chronicle">
           <div class="chronicle-head">
-            <span class="sec-kicker" style="margin:0;">编年大事流</span>
+            <span class="sec-kicker" style="margin:0;" data-i18n="chronicleKicker">编年大事流</span>
             <div class="chronicle-tabs" role="group" aria-label="大事流筛选">
-              <button type="button" class="chr-tab active" data-chrscope="stage">本阶段</button>
-              <button type="button" class="chr-tab" data-chrscope="all">全线</button>
+              <button type="button" class="chr-tab active" data-chrscope="stage" data-i18n="scopeStage">本阶段</button>
+              <button type="button" class="chr-tab" data-chrscope="all" data-i18n="scopeAll">全线</button>
             </div>
           </div>
           <ol id="chronicleList" class="chronicle-list"></ol>
@@ -300,12 +301,12 @@
 
     <div class="tl-right">
       <div class="event-stepper" role="group" aria-label="逐重大事件跳转">
-        <button type="button" id="prevEventBtn" class="step-btn" title="上一重大事件">‹</button>
+        <button type="button" id="prevEventBtn" class="step-btn" title="Previous event">‹</button>
         <strong id="dateLabel">1934-10-10</strong>
-        <button type="button" id="nextEventBtn" class="step-btn" title="下一重大事件">›</button>
+        <button type="button" id="nextEventBtn" class="step-btn" title="Next event">›</button>
       </div>
-      <button type="button" id="mobileSideBtn" class="chip mobile-side-btn" aria-expanded="false">指挥台</button>
-      <button type="button" id="editModeBtn" class="chip">标绘修订</button>
+      <button type="button" id="mobileSideBtn" class="chip mobile-side-btn" aria-expanded="false" data-i18n="mobileSideBtn">指挥台</button>
+      <button type="button" id="editModeBtn" class="chip" data-i18n="editModeBtn">标绘修订</button>
     </div>
   </footer>
 
@@ -314,17 +315,17 @@
     <div class="search-modal">
       <div class="sm-input-row">
         <span class="sm-icon" aria-hidden="true">⌕</span>
-        <input id="cmdSearchInput" type="search" autocomplete="off" placeholder="搜阶段 / 主线 / 军团 / 人物 / 关键节点 / 渡口 / 封锁线…" aria-label="检索长征资料">
+        <input id="cmdSearchInput" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="搜阶段 / 主线 / 军团 / 人物 / 关键节点 / 渡口 / 封锁线…" aria-label="检索长征资料">
         <button type="button" id="searchCloseBtn" class="trace-close" aria-label="关闭检索">×</button>
       </div>
       <div class="sm-cats" role="group" aria-label="检索类别筛选">
-        <button type="button" class="sm-cat active" data-cat="all">全部</button>
-        <button type="button" class="sm-cat" data-cat="campaign">阶段</button>
-        <button type="button" class="sm-cat" data-cat="keyEvent">关键节点</button>
-        <button type="button" class="sm-cat" data-cat="figure">人物</button>
-        <button type="button" class="sm-cat" data-cat="unit">部队</button>
-        <button type="button" class="sm-cat" data-cat="barrier">封锁线</button>
-        <button type="button" class="sm-cat" data-cat="place">地名/水系</button>
+        <button type="button" class="sm-cat active" data-cat="all" data-i18n="catAll">全部</button>
+        <button type="button" class="sm-cat" data-cat="campaign" data-i18n="catCampaign">阶段</button>
+        <button type="button" class="sm-cat" data-cat="keyEvent" data-i18n="catKeyEvent">关键节点</button>
+        <button type="button" class="sm-cat" data-cat="figure" data-i18n="catFigure">人物</button>
+        <button type="button" class="sm-cat" data-cat="unit" data-i18n="catUnit">部队</button>
+        <button type="button" class="sm-cat" data-cat="barrier" data-i18n="catBarrier">封锁线</button>
+        <button type="button" class="sm-cat" data-cat="place" data-i18n="catPlace">地名/水系</button>
       </div>
       <ul id="cmdSearchResults" class="sm-results" role="listbox"></ul>
     </div>

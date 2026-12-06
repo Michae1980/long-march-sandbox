@@ -1,6 +1,7 @@
 /* Long March Sandbox — Application Coordinator (ES Modules, MIT) */
 import { $, esc, isOverlayDrawerViewport, isPhoneViewport } from './core/dom.js';
 import { dateToOffset, DEFAULT_BBOX, expandBboxForContext } from './core/geo.js';
+import { applyStaticI18n, initLangFromUrl, isEn, setLang, t } from './core/i18n.js';
 import { findCampaign, getCurrentDate, markDirty, setFlushHandler, state } from './core/store.js';
 import { locateModernAdminDetail } from './data/admin-index.js';
 import { ensureCountiesLoaded, ensureOverlaysLoaded, loadCoreData } from './data/loader.js';
@@ -39,8 +40,8 @@ function applyTheme(theme) {
   else document.documentElement.removeAttribute('data-theme');
   try { localStorage.setItem('lm-theme', state.theme); } catch { /* ignore */ }
   if (el.themeToggleBtn) {
-    el.themeToggleBtn.textContent = state.theme === 'dark' ? '☀ 宣纸' : '☾ 暗夜';
-    el.themeToggleBtn.title = state.theme === 'dark' ? '切换为宣纸军图浅色主题' : '切换为夜间指挥部暗色主题';
+    el.themeToggleBtn.textContent = state.theme === 'dark' ? t('themeLightBtn') : t('themeDarkBtn');
+    el.themeToggleBtn.title = state.theme === 'dark' ? t('themeToLightTitle') : t('themeToDarkTitle');
   }
 }
 
@@ -93,7 +94,7 @@ function setSideCollapsed(collapsed) {
   if (el.toggleSideBtn) {
     el.toggleSideBtn.setAttribute('aria-expanded', state.sideCollapsed ? 'false' : 'true');
     el.toggleSideBtn.querySelector('.ts-arrow').textContent = state.sideCollapsed ? '‹' : '›';
-    el.toggleSideBtn.querySelector('.ts-label').textContent = state.sideCollapsed ? '态势' : '全图';
+    el.toggleSideBtn.querySelector('.ts-label').textContent = state.sideCollapsed ? t('sideSituation') : t('sideFullMap');
   }
   if (el.mobileSideBtn) {
     el.mobileSideBtn.setAttribute('aria-expanded', state.sideCollapsed ? 'false' : 'true');
@@ -111,6 +112,7 @@ function setSideCollapsed(collapsed) {
 function updateUrl() {
   if (location.protocol === 'file:') return;
   const p = new URLSearchParams();
+  if (isEn()) p.set('lang', 'en');
   p.set('date', getCurrentDate());
   p.set('trail', String(state.trailDays));
   if (state.activeCampaignId) p.set('campaign', state.activeCampaignId);
@@ -154,7 +156,7 @@ function renderKeyRibbon(currentDate) {
 }
 
 function renderCampaignHeader(currentDate, camp) {
-  if (el.campaignCurrentName) el.campaignCurrentName.textContent = camp ? camp.name : '长征机动阶段';
+  if (el.campaignCurrentName) el.campaignCurrentName.textContent = camp ? camp.name : t('defaultStageName');
   if (el.campaignCurrentDates) el.campaignCurrentDates.textContent = camp ? `${camp.from_date} — ${camp.to_date}` : currentDate;
   if (el.campaignMenu) {
     el.campaignMenu.querySelectorAll('button').forEach((btn) => {
@@ -240,7 +242,7 @@ function renderViewport() {
 
   updateScaleBar(el.scaleLabel, el.scaleLine, engine);
   if (el.tileStatus && engine.loadedCount === 0 && engine.missingCount > 0 && state.layers.terrain) {
-    el.tileStatus.textContent = '当前为矢量沙盘基底（离线地形瓦片 tiles/ 生成后自动加载）';
+    el.tileStatus.textContent = t('tileStatusVector');
   }
 }
 
@@ -342,7 +344,7 @@ const appActions = {
     if (el.playBtn) {
       el.playBtn.classList.toggle('playing', state.playing);
       el.playBtn.textContent = state.playing ? '❚❚' : '▶';
-      el.playBtn.setAttribute('aria-label', state.playing ? '暂停' : '播放');
+      el.playBtn.setAttribute('aria-label', state.playing ? t('pauseAria') : t('playAria'));
     }
     document.querySelectorAll('.mode-btn[data-mode]').forEach((b) => {
       const target = state.autoTour ? 'autoTour' : (state.viewMode === 'minimal' ? 'minimal' : 'command');
@@ -373,6 +375,26 @@ function buildCampaignMenu() {
   }
 }
 
+let langSwitching = false;
+async function switchLanguage(nextLang) {
+  if (langSwitching || nextLang === state.lang) return;
+  langSwitching = true;
+  try {
+    setLang(nextLang);
+    applyStaticI18n();
+    state.selectedItem = null;
+    await loadCoreData(state, false, state.lang);
+    buildCampaignMenu();
+    buildFilterDrawerContent(el, state, appActions);
+    buildChronicleAndTimeline(el, state);
+    buildSearchIndex(state, appActions);
+    updateUrl();
+    markDirty('viewport', 'time', 'ui');
+  } finally {
+    langSwitching = false;
+  }
+}
+
 function wireInteractions() {
   if (el.campaignToggle) {
     el.campaignToggle.addEventListener('click', (e) => {
@@ -389,6 +411,12 @@ function wireInteractions() {
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#campaignWidget, #filterWidget')) closeAllTopMenus();
   });
+
+  if (el.langToggleBtn) {
+    el.langToggleBtn.addEventListener('click', () => {
+      switchLanguage(isEn() ? 'zh' : 'en');
+    });
+  }
 
   if (el.themeToggleBtn) {
     el.themeToggleBtn.addEventListener('click', () => {
@@ -497,8 +525,8 @@ function wireInteractions() {
     }
     if (el.hoverAdminHud) {
       if (hit.label) {
-        const lmBadge = hit.county && hit.county._lm ? '<span class="ha-tag">长征相关</span>' : '';
-        el.hoverAdminHud.innerHTML = `<span>今属：${esc(hit.label)}</span>${lmBadge}<span class="ha-coord">${lon.toFixed(2)}°E, ${lat.toFixed(2)}°N</span>`;
+        const lmBadge = hit.county && hit.county._lm ? `<span class="ha-tag">${esc(t('hoverLmBadge'))}</span>` : '';
+        el.hoverAdminHud.innerHTML = `<span>${esc(t('hoverAdminPrefix'))}${esc(hit.label)}</span>${lmBadge}<span class="ha-coord">${lon.toFixed(2)}°E, ${lat.toFixed(2)}°N</span>`;
         el.hoverAdminHud.classList.remove('hidden');
       } else {
         el.hoverAdminHud.classList.add('hidden');
@@ -602,7 +630,7 @@ function wireInteractions() {
   el.playBtn.addEventListener('click', () => tourCtrl.setPlaying(!state.playing, false));
   el.speedBtn.addEventListener('click', () => {
     state.speedDaysPerSec = state.speedDaysPerSec === 1 ? 3 : state.speedDaysPerSec === 3 ? 7 : 1;
-    el.speedBtn.textContent = `${state.speedDaysPerSec}天/秒`;
+    el.speedBtn.textContent = t('speedFmt', { n: state.speedDaysPerSec });
     if (state.playing) tourCtrl.setPlaying(true, state.autoTour);
   });
   el.prevEventBtn.addEventListener('click', () => tourCtrl.stepMajorEvent(-1));
@@ -637,7 +665,7 @@ function wireInteractions() {
   if (el.legendCollapseBtn && el.mapLegend) {
     el.legendCollapseBtn.addEventListener('click', () => {
       const collapsed = el.mapLegend.classList.toggle('is-collapsed');
-      el.legendCollapseBtn.textContent = collapsed ? '展开' : '收起';
+      el.legendCollapseBtn.textContent = collapsed ? t('legendExpand') : t('legendCollapse');
       el.legendCollapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
     });
   }
@@ -695,7 +723,7 @@ async function init() {
     'gOverlays', 'gTracks', 'gUnits', 'gTour', 'gFigure', 'gLabels', 'gEditor',
     'campaignWidget', 'campaignToggle', 'campaignCurrentName', 'campaignCurrentDates', 'campaignMenu',
     'filterWidget', 'filterToggle', 'filterPopover', 'tourMenuList', 'figuresMenuList', 'corpsList',
-    'corpsAllBtn', 'corpsCentralBtn', 'trailGroup', 'searchTriggerBtn', 'themeToggleBtn',
+    'corpsAllBtn', 'corpsCentralBtn', 'trailGroup', 'searchTriggerBtn', 'langToggleBtn', 'themeToggleBtn',
     'searchBackdrop', 'cmdSearchInput', 'cmdSearchResults', 'searchCloseBtn',
     'keyRibbon', 'krTag', 'krBtn', 'krHint', 'krClose', 'autoTourToast',
     'mapLegend', 'legendCollapseBtn', 'legendStageKicker', 'legendUnits',
@@ -712,9 +740,12 @@ async function init() {
 
   el.timelineRail.setAttribute('aria-valuemax', String(dateToOffset('1936-10-22')));
 
+  initLangFromUrl();
+
   let savedTheme = 'light';
   try { savedTheme = localStorage.getItem('lm-theme') || 'light'; } catch { /* ignore */ }
   applyTheme(savedTheme);
+  applyStaticI18n();
 
   setFlushHandler(flushRender);
 
@@ -729,7 +760,7 @@ async function init() {
   if (isOverlayDrawerViewport()) setSideCollapsed(true);
   if (isPhoneViewport() && el.mapLegend && el.legendCollapseBtn) {
     el.mapLegend.classList.add('is-collapsed');
-    el.legendCollapseBtn.textContent = '展开';
+    el.legendCollapseBtn.textContent = t('legendExpand');
     el.legendCollapseBtn.setAttribute('aria-expanded', 'false');
   }
 
@@ -741,9 +772,9 @@ async function init() {
   const preferFresh = params.get('edit') === '1';
 
   try {
-    await loadCoreData(state, preferFresh);
+    await loadCoreData(state, preferFresh, state.lang);
   } catch (err) {
-    if (el.sitSummary) el.sitSummary.textContent = `数据加载失败：${err.message}`;
+    if (el.sitSummary) el.sitSummary.textContent = t('loadError', { msg: err.message });
     return;
   }
 

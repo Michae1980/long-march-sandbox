@@ -38,9 +38,13 @@ function hydrateState(state, docs) {
   state.tracksByUnitId = new Map(state.tracks.map((t) => [t.unit_id, t]));
 }
 
-export async function loadCoreData(state, preferFreshFiles = false) {
+export async function loadCoreData(state, preferFreshFiles = false, lang = 'zh') {
   if (!preferFreshFiles) {
-    const bundle = await fetchJson('data/bundle.json', true);
+    const primaryUrl = lang === 'en' ? 'data/bundle.en.json' : 'data/bundle.json';
+    let bundle = await fetchJson(primaryUrl, true);
+    if (!bundle && lang === 'en') {
+      bundle = await fetchJson('data/bundle.json', true);
+    }
     if (bundle && bundle.units && Array.isArray(bundle.tracks)) {
       hydrateState(state, {
         unitsDoc: bundle.units,

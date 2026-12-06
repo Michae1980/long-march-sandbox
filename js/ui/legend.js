@@ -1,19 +1,22 @@
 /* Long March Sandbox — Compact Bottom-Left Interactive Legend Pill (MIT) */
 import { MAIN_ROUTES } from '../core/geo.js';
+import { t } from '../core/i18n.js';
 import { getCurrentDate, resolveCommander } from '../core/store.js';
 
 export function renderLegend(el, state, camp, livePositions, onToggleHighlight) {
   if (!el.legendUnits) return;
   const campIdx = camp ? state.campaigns.findIndex((c) => c.id === camp.id) + 1 : 0;
   if (el.legendStageKicker) {
-    el.legendStageKicker.textContent = camp ? `阶段 ${campIdx}/${state.campaigns.length} · ${camp.name}` : '长征图例';
+    el.legendStageKicker.textContent = camp
+      ? t('legendStageFmt', { idx: campIdx, total: state.campaigns.length, name: camp.name })
+      : t('legendDefault');
   }
 
   el.legendUnits.replaceChildren();
   const groups = [
-    { label: '主线', items: livePositions.filter((lp) => MAIN_ROUTES.has(lp.unit.id)) },
-    { label: '军团', items: livePositions.filter((lp) => lp.unit.faction === 'red' && !MAIN_ROUTES.has(lp.unit.id)) },
-    { label: '敌军', items: livePositions.filter((lp) => lp.unit.faction === 'kmt') },
+    { label: t('legendMain'), items: livePositions.filter((lp) => MAIN_ROUTES.has(lp.unit.id)) },
+    { label: t('legendCorps'), items: livePositions.filter((lp) => lp.unit.faction === 'red' && !MAIN_ROUTES.has(lp.unit.id)) },
+    { label: t('legendEnemy'), items: livePositions.filter((lp) => lp.unit.faction === 'kmt') },
   ];
   const currentDate = getCurrentDate();
   const frag = document.createDocumentFragment();
@@ -35,11 +38,11 @@ export function renderLegend(el, state, camp, livePositions, onToggleHighlight) 
       chip.className = `legend-chip${isSelected ? ' is-hl' : ''}`;
       chip.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
       const curCmd = resolveCommander(u, currentDate);
-      const cmdNote = curCmd ? ` · 当时将领：${curCmd}` : '';
-      const routeNote = u.route_note ? `（${u.route_note}）` : '';
+      const cmdNote = curCmd ? t('legendCmdNote', { cmd: curCmd }) : '';
+      const routeNote = u.route_note ? ` (${u.route_note})` : '';
       chip.title = isSelected
-        ? `已选中（再次单击取消）· ${u.name}${cmdNote}${routeNote}`
-        : `单击选中并开启动态箭头 · ${u.name}${cmdNote}${routeNote}`;
+        ? t('legendSelectedTip', { name: u.name, cmd: cmdNote, route: routeNote })
+        : t('legendUnselectedTip', { name: u.name, cmd: cmdNote, route: routeNote });
 
       const swatch = document.createElement('span');
       swatch.className = `legend-swatch${u.faction === 'kmt' ? ' is-dashed' : ''}`;

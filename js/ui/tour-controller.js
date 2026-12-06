@@ -1,5 +1,6 @@
 /* Long March Sandbox — Route Tour, Figure Perspective & Dynamic Playback Camera Controller (MIT) */
 import { dateToOffset, expandBboxForTheater, MAIN_ROUTES, TOTAL_DAYS } from '../core/geo.js';
+import { t } from '../core/i18n.js';
 import { interpolateAtDate } from '../map/tactical-layer.js';
 
 function getPrimaryRouteForDate(state, currentDate, camp) {
@@ -255,7 +256,7 @@ export function createTourController(state, engine, actions) {
 
     if (state.autoTour) {
       const initCamp = actions.findCampaign(actions.getCurrentDate());
-      if (initCamp) actions.setToast(`阶段巡演：${initCamp.name}`);
+      if (initCamp) actions.setToast(t('autoTourStageToast', { name: initCamp.name }));
     }
 
     const tickMs = Math.round(1000 / state.speedDaysPerSec);
@@ -281,7 +282,7 @@ export function createTourController(state, engine, actions) {
       if (state.autoTour) {
         if (camp && camp.id !== state.autoTourLastCampId) {
           state.autoTourLastCampId = camp.id;
-          actions.setToast(`阶段巡演：${camp.name}`);
+          actions.setToast(t('autoTourStageToast', { name: camp.name }));
         }
         const hitEv = state.keyEvents.find((ev) => ev.date === curDate && !state.autoTourVisitedEvents.has(ev.id));
         if (hitEv) {
@@ -293,7 +294,7 @@ export function createTourController(state, engine, actions) {
         }
         if (state.autoTourPauseUntil > 0 && now >= state.autoTourPauseUntil) {
           state.autoTourPauseUntil = 0;
-          actions.setToast(camp ? `阶段巡演：${camp.name}` : null);
+          actions.setToast(camp ? t('autoTourStageToast', { name: camp.name }) : null);
         }
       }
 

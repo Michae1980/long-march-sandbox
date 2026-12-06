@@ -1,5 +1,6 @@
 /* Long March Sandbox — Unified Command Palette Search Index (MIT) */
 import { MAIN_ROUTES, dateToOffset, expandBboxForContext } from '../core/geo.js';
+import { t } from '../core/i18n.js';
 
 export function buildSearchIndex(state, actions) {
   const idx = [];
@@ -7,7 +8,7 @@ export function buildSearchIndex(state, actions) {
   for (const c of state.campaigns) {
     idx.push({
       category: 'campaign',
-      kind: '阶段',
+      kind: t('kindCampaign'),
       title: c.name,
       meta: c.from_date.slice(0, 7),
       keywords: `${c.name} ${c.summary} ${c.from_date}`.toLowerCase(),
@@ -24,7 +25,7 @@ export function buildSearchIndex(state, actions) {
   for (const ev of state.keyEvents) {
     idx.push({
       category: 'keyEvent',
-      kind: '关键节点',
+      kind: t('kindKeyEvent'),
       title: ev.title,
       meta: ev.date,
       keywords: `${ev.title} ${ev.tag} ${ev.place} ${ev.corps_involved} ${ev.decision_or_mission}`.toLowerCase(),
@@ -40,7 +41,7 @@ export function buildSearchIndex(state, actions) {
   for (const fig of state.figures) {
     idx.push({
       category: 'figure',
-      kind: fig.faction === 'kmt' ? '国军人物' : '红军人物',
+      kind: fig.faction === 'kmt' ? t('kindKmtFigure') : t('kindRedFigure'),
       title: fig.name,
       meta: fig.corps_label,
       keywords: `${fig.name} ${fig.role} ${fig.route_label} ${fig.corps_label} ${fig.bio}`.toLowerCase(),
@@ -52,7 +53,7 @@ export function buildSearchIndex(state, actions) {
     const unit = state.unitsById.get(tr.unit_id);
     if (!unit) continue;
     const isMainRoute = MAIN_ROUTES.has(unit.id);
-    const unitKind = isMainRoute ? '主线' : (unit.faction === 'red' ? '军团' : '敌军');
+    const unitKind = isMainRoute ? t('kindMainRoute') : (unit.faction === 'red' ? t('kindCorps') : t('kindEnemy'));
     idx.push({
       category: 'unit',
       kind: unitKind,
@@ -92,7 +93,7 @@ export function buildSearchIndex(state, actions) {
   for (const b of state.barriers) {
     idx.push({
       category: 'barrier',
-      kind: '封锁线',
+      kind: t('kindBarrier'),
       title: b.name,
       meta: b.breach_date || b.from_date,
       keywords: `${b.name} ${b.defender} ${b.summary}`.toLowerCase(),
@@ -108,9 +109,9 @@ export function buildSearchIndex(state, actions) {
   for (const r of state.rivers) {
     idx.push({
       category: 'place',
-      kind: '水系',
+      kind: t('kindRiver'),
       title: r.name,
-      meta: '战区河道',
+      meta: t('metaRiver'),
       keywords: `${r.name} ${r.note || ''}`.toLowerCase(),
       action: () => {
         actions.flyTo(r.label_at[0], r.label_at[1], 7.8);

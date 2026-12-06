@@ -1,14 +1,15 @@
 /* Long March Sandbox — Command Palette Search Modal (/, Cmd/Ctrl+K) (MIT) */
 import { esc } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 
-const FEATURED_TITLES = [
-  '湘江战役（第四道封锁线）',
-  '四渡赤水',
-  '贵州遵义（遵义会议）',
-  '四川泸定（飞夺泸定桥）',
-  '四川宝兴—小金（翻越夹金山）',
-  '会宁—将台堡三大主力大会师',
-];
+const FEATURED_DATES = new Set([
+  '1934-11-27', // Xiangjiang
+  '1935-01-15', // Zunyi
+  '1935-01-29', // Four Crossings of Chishui
+  '1935-05-29', // Luding Bridge
+  '1935-06-12', // Jiajin Mountain
+  '1936-10-09', // Huining Linkup
+]);
 
 export function createSearchModal(el, state) {
   let activeCat = 'all';
@@ -34,14 +35,14 @@ export function createSearchModal(el, state) {
 
     if (!q) {
       if (activeCat === 'all') {
-        const featured = pool.filter((it) => FEATURED_TITLES.includes(it.title));
+        const featured = pool.filter((it) => it.category === 'keyEvent' && FEATURED_DATES.has(it.meta));
         currentHits = (featured.length ? featured : pool).slice(0, 8);
       } else {
         currentHits = pool.slice(0, 12);
       }
     } else {
       const terms = q.split(/\s+/).filter(Boolean);
-      currentHits = pool.filter((it) => terms.every((t) => it.keywords.includes(t))).slice(0, 16);
+      currentHits = pool.filter((it) => terms.every((term) => it.keywords.includes(term))).slice(0, 16);
     }
 
     if (activeIdx >= currentHits.length) activeIdx = Math.max(0, currentHits.length - 1);
@@ -50,7 +51,7 @@ export function createSearchModal(el, state) {
     if (!currentHits.length) {
       const li = document.createElement('li');
       li.className = 'sr-empty';
-      li.textContent = '未找到匹配的阶段、部队、人物或地名';
+      li.textContent = t('searchEmpty');
       el.cmdSearchResults.appendChild(li);
       return;
     }
